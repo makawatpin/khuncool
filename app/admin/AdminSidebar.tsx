@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/SiteLink";
 import { TABS, type TabKey } from "./tabsConfig";
 
 function BackIcon() {

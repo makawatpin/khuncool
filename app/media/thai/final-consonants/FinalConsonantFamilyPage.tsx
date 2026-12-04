@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/SiteLink";
 import FinalConsonantsApp from "./FinalConsonantsApp";
 import { CONFUSION_GROUPS, FAMILY_BY_ID } from "./familyData";
 import { WORDS } from "./wordData";

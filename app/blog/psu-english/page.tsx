@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/SiteLink";
 
 export const metadata: Metadata = {
   title: "เรียนภาษาอังกฤษฟรี ออนไลน์ มีใบเซอร์ คอร์ส PSU MOOC | Khuncool",

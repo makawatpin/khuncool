@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/SiteLink";
 import { useAdminFetch } from "../useAdminFetch";
 import { ErrorCard, ListSkeleton } from "./ErrorCard";
 

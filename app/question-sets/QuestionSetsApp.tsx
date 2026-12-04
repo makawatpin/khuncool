@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/SiteLink";
 import { getXlsx } from "@/lib/excel/getXlsx";
 import { useEffect, useRef, useState } from "react";
 import { useQuestionSets } from "@/lib/questionSets/useQuestionSets";

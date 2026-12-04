@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/SiteLink";
 import LawDailyEmbed from "./LawDailyEmbed";
 
 const pageUrl = "https://www.khuncool.com/media/social-studies/law-daily";

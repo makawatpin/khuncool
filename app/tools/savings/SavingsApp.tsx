@@ -11,7 +11,7 @@ import SaveIndicator from "@/components/SaveIndicator";
 import SaveScopeNote from "@/components/SaveScopeNote";
 import { useToolFullscreen } from "@/components/useToolFullscreen";
 import { printSavings } from "@/lib/printSavings";
-import Link from "next/link";
+import Link from "@/components/SiteLink";
 import { useReportHeader } from "@/lib/useReportHeader";
 import { PRINT_BLOCKED_MESSAGE } from "@/lib/printBlocked";
 import { useToday } from "@/lib/useToday";

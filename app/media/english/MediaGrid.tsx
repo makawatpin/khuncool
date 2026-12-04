@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/SiteLink";
 import Image from "next/image";
 import { useState } from "react";
 import { MEDIA, SKILLS, type MediaSkill } from "./data";

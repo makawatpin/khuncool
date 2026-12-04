@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/SiteLink";
 import { useTrackToolUse } from "@/lib/trackToolEvent";
 import { KcSfx, hoverSfxDelegate } from "@/lib/kcSfx";
 import KcFace from "../KcFace";

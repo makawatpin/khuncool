@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/SiteLink";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { useStage } from "../../_stage/useStage";
 import styles from "./ScienceLabGame.module.css";

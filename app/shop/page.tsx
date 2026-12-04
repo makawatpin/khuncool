@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/SiteLink";
 import ProductCard from "@/components/ProductCard";
 import FaqAccordion from "./FaqAccordion";
 import { CATS, FAQS, PRODUCTS, TRUST_CHIPS, priceToNumber } from "./data";

@@ -26,7 +26,7 @@ import { toIsoDate } from "@/lib/dailyCheck/days";
 import { isExportFooterRow } from "@/lib/excelImport";
 import { academicTermFor, termBounds, weekToAdd } from "@/lib/homeroomDates";
 import { PRINT_BLOCKED_MESSAGE } from "@/lib/printBlocked";
-import Link from "next/link";
+import Link from "@/components/SiteLink";
 import { useReportHeader } from "@/lib/useReportHeader";
 import { attendanceForPeriod } from "@/lib/attendanceToday";
 

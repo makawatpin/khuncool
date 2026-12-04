@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/SiteLink";
 import { MOMENTS } from "./data";
 
 /** Pick by what the teacher is about to do; every link opens a tool directly. */

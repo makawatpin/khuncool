@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/SiteLink";
 
 const URL = "https://www.khuncool.com/blog/loy-krathong-online";
 const COVER = "https://www.khuncool.com/assets/loy-krathong-online-cover.webp";

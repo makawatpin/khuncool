@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/SiteLink";
 import ArticleCard from "@/components/ArticleCard";
 import { ALL_ARTICLES, ARTICLES, CATS, FEATURED } from "./data";
 

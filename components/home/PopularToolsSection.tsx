@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/SiteLink";
 import { POPULAR_TOOLS } from "./data";
 
 /** The four tools teachers open most, as cover cards that go straight in. */

@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/SiteLink";
 import { pickSpotlight } from "./seasonal";
 
 /** One banner that follows the calendar; see seasonal.ts for the schedule. */

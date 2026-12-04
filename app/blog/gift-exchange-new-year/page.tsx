@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/SiteLink";
 
 const URL = "https://www.khuncool.com/blog/gift-exchange-new-year";
 const COVER = "https://www.khuncool.com/assets/gift-exchange-new-year-og.jpg";

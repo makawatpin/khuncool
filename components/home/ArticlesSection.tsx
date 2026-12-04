@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/SiteLink";
 import { ALL_ARTICLES, CAT_MAP } from "@/app/articles/data";
 
 const ARTICLES = ALL_ARTICLES.slice(0, 3).map((a) => ({

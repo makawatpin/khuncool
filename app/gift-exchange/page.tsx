@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/SiteLink";
 import GiftExchangeApp from "./GiftExchangeApp";
 
 const TITLE = "จับฉลากแลกของขวัญออนไลน์ ไม่ได้ชื่อตัวเอง ใช้ฟรี | khuncool";

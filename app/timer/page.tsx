@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/SiteLink";
 import TimerApp from "./TimerApp";
 
 export const metadata: Metadata = {

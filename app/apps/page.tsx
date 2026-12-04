@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/SiteLink";
 import FaqAccordion from "./FaqAccordion";
 import SignInCta from "./SignInCta";
 import { APPS, CASES, FAQS, RELATED, TRUST_CHIPS } from "./data";

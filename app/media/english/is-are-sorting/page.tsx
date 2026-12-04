@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/SiteLink";
 import IsAreSortingApp from "./IsAreSortingApp";
 import GameFaq from "../GameFaq";
 import { gameFaqs, gameOgImage } from "../seo";

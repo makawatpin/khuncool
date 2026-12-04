@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/SiteLink";
 import KrathongDesigner from "./KrathongDesigner";
 import { CANDLES, CENTERS, FLOWERS, MATERIALS, PETALS, SHAPES, SLOT_COUNT, TRIMS, shapeLocked } from "./designOptions";
 

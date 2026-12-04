@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/SiteLink";
 import type { Article } from "@/app/articles/data";
 
 type Props = {

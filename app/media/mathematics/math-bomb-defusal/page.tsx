@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/SiteLink";
 import MathBombGame from "./MathBombGame";
 
 const PAGE_URL = "https://www.khuncool.com/media/mathematics/math-bomb-defusal";

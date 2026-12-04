@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/SiteLink";
 import SavingsApp from "./SavingsApp";
 import ToolLandingContent from "../_components/ToolLandingContent";
 

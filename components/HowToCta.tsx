@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/SiteLink";
 import { useAuth } from "@/lib/auth/AuthProvider";
 import { useAccountSheet } from "./AccountSheet";
 

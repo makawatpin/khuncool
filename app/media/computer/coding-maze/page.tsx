@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/SiteLink";
 import CodingMazeGame from "./CodingMazeGame";
 
 const PAGE_URL = "https://www.khuncool.com/media/computer/coding-maze";

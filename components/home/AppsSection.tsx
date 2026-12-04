@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/SiteLink";
 import { APPS } from "./data";
 
 export default function AppsSection() {

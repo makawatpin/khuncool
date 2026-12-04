@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/SiteLink";
 
 export const metadata: Metadata = {
   title: "วิธีแบ่งกลุ่ม/จัดกลุ่มนักเรียนออนไลน์ให้เท่ากัน ใช้เครื่องมือฟรี | Khuncool",

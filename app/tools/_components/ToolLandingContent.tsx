@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/SiteLink";
 
 export type ToolStep = { name: string; text: string };
 export type ToolUseCase = { icon: string; title: string; text: string };

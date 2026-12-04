@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/SiteLink";
 import ScienceLabGame from "./ScienceLabGame";
 
 const URL="https://www.khuncool.com/media/science/science-lab-crisis";

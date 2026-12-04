@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/SiteLink";
 import HalloweenWordleApp from "./HalloweenWordleApp";
 import GameFaq from "../GameFaq";
 import { ENGLISH_AUTHOR, gameFaqs, gameOgImage } from "../seo";

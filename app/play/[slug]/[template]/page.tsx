@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/SiteLink";
 import { notFound } from "next/navigation";
 import MysteryBoardApp from "@/app/mystery-board/MysteryBoardApp";
 import QuestionApp from "@/app/random-question/QuestionApp";

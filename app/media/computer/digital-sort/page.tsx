@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/SiteLink";
 import DigitalSortGame from "./DigitalSortGame";
 
 export const metadata: Metadata = {

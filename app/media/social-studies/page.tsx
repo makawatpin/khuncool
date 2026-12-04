@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/SiteLink";
 import FaqAccordion from "./FaqAccordion";
 import MediaGrid from "./MediaGrid";
 import { CASES, FAQS, MEDIA, RELATED_ARTICLES, RELATED_TOOLS, TOPICS, TRUST_CHIPS } from "./data";

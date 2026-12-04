@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/SiteLink";
 import { GAMES } from "./data";
 
 /** Learning games: a swipeable row on phones, a grid from tablet up. */

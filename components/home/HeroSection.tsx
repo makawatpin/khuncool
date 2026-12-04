@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/SiteLink";
 import HeroVideo from "@/components/home/HeroVideo";
 
 const TRUST = ["ฟรีทุกเครื่องมือ", "ไม่ต้องสมัคร", "ฉายขึ้นจอหน้าห้องได้"];

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/SiteLink";
 import MotionLab from "./MotionLab";
 
 const URL = "https://www.khuncool.com/media/science/motion-lab";

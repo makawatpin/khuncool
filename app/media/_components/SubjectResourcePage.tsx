@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/SiteLink";
 import GamePlaceholderGrid from "./GamePlaceholderGrid";
 import { otherSubjects, type SubjectSlug } from "../catalog";
 

@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/SiteLink";
 
 /** One photo from the classroom, paired with the part of the lesson it shows. */
 export type ClassroomScene = {

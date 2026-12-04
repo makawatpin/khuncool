@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/SiteLink";
 import ThaiIdiomDetective from "./ThaiIdiomDetective";
 
 const URL = "https://www.khuncool.com/media/thai/thai-idiom-detective";

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/SiteLink";
 import WheelApp from "./WheelApp";
 
 export const metadata: Metadata = {

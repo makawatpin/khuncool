@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/SiteLink";
 import SupportPanel from "@/components/support/SupportPanel";
 import SupportStrip from "@/components/support/SupportStrip";
 import { fetchApprovedMessages } from "@/lib/support/store";
