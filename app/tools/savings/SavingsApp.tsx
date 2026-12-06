@@ -1171,41 +1171,86 @@ export default function SavingsApp() {
 
       <div className="md:grid md:grid-cols-[1fr_320px] md:items-start md:gap-7">
         <div>
-          {/* Desktop header row */}
-          <div className="mb-3.5 hidden items-center gap-2.5 md:flex">
-            <h1 className="m-0 flex flex-1 items-center gap-2 text-lg font-bold">
-              <span className="whitespace-nowrap">รายชื่อ · ห้อง</span>
-              <input
-                value={room}
-                onChange={(e) => editRoom(e.target.value)}
-                placeholder="เช่น ป.1"
-                aria-label="ชั้นเรียน/ห้อง (แก้ไขได้)"
-                title="คลิกเพื่อแก้ชั้นเรียน เช่น ป.1"
-                className="w-28 rounded-[10px] border-[1.5px] border-transparent bg-transparent px-2 py-0.5 text-lg font-bold outline-none hover:border-[#D3D8E1] focus:border-[#C2500B] focus:bg-white"
-              />
-            </h1>
-            {backdating && (
-              <span className="flex-none whitespace-nowrap rounded-pill bg-[#C2500B] px-2.5 py-1 text-[11px] font-bold text-white">
-                ● บันทึกย้อนหลัง
-              </span>
-            )}
-            <div
-              className="flex flex-none items-center gap-2 rounded-[10px] px-[11px] py-[7px]"
-              style={{
-                border: `1px solid ${backdating ? "#F2C079" : "#E5E8EE"}`,
-                background: backdating ? "#FFF8EE" : "#F8F9FB",
-              }}
-            >
-              <span className="text-[12.5px] font-semibold text-[#7C8494]">
-                🗓️ วันที่บันทึก
-              </span>
-              <input
-                type="date"
-                value={entryDate}
-                onChange={(e) => setEntryDate(e.target.value || todayISO())}
-                className="rounded-lg border border-[#D3D8E1] bg-white px-[9px] py-1.5 text-[13px] font-semibold text-ink outline-none focus:border-[#C2500B]"
-              />
+          {/* Desktop header row: date, room, import/export, history, help, fullscreen */}
+          <div className="mb-3.5 hidden flex-wrap items-center gap-2 md:flex">
+            <div className="flex flex-1 items-center gap-2.5">
+              <div
+                className="flex flex-none items-center gap-2 rounded-[10px] px-[11px] py-[7px]"
+                style={{
+                  border: `1px solid ${backdating ? "#F2C079" : "#E5E8EE"}`,
+                  background: backdating ? "#FFF8EE" : "#F8F9FB",
+                }}
+              >
+                <span
+                  title="วันที่บันทึก"
+                  className="text-[12.5px] font-semibold text-[#7C8494]"
+                >
+                  🗓️
+                </span>
+                <input
+                  type="date"
+                  value={entryDate}
+                  onChange={(e) => setEntryDate(e.target.value || todayISO())}
+                  className="rounded-lg border border-[#D3D8E1] bg-white px-[9px] py-1.5 text-[13px] font-semibold text-ink outline-none focus:border-[#C2500B]"
+                />
+              </div>
+              {backdating && (
+                <span className="flex-none whitespace-nowrap rounded-pill bg-[#C2500B] px-2.5 py-1 text-[11px] font-bold text-white">
+                  ● บันทึกย้อนหลัง
+                </span>
+              )}
             </div>
+            <input
+              value={room}
+              onChange={(e) => editRoom(e.target.value)}
+              placeholder="ห้อง"
+              aria-label="ชั้นเรียน/ห้อง"
+              className="w-[96px] rounded-[10px] border-[1.5px] border-[#D3D8E1] bg-white px-[11px] py-2.5 text-[13px] font-semibold outline-none focus:border-[#C2500B]"
+            />
+            <button
+              type="button"
+              onClick={() => {
+                setShowImport(true);
+                setImportMsg("");
+                setImportText("");
+              }}
+              className="flex items-center gap-1.5 whitespace-nowrap rounded-[10px] border border-[#E5E8EE] bg-white px-[11px] py-2 text-[13px] font-semibold hover:border-[#F2C079] hover:bg-surface-light"
+            >
+              📥 นำเข้า
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowExport(true)}
+              className="flex items-center gap-1.5 whitespace-nowrap rounded-[10px] border border-[#E5E8EE] bg-white px-[11px] py-2 text-[13px] font-semibold hover:border-[#F2C079] hover:bg-surface-light"
+            >
+              📤 ส่งออก
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowHistory(true)}
+              className="flex items-center gap-1.5 whitespace-nowrap rounded-[10px] border border-[#E5E8EE] bg-white px-[11px] py-2 text-[13px] font-semibold hover:border-[#F2C079] hover:bg-surface-light"
+            >
+              🕑 ประวัติ
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowHelp(true)}
+              className="flex items-center gap-1.5 whitespace-nowrap rounded-[10px] border border-[#E5E8EE] bg-white px-[11px] py-2 text-[13px] font-semibold text-[#C2500B] hover:bg-surface-light"
+            >
+              💡 วิธีใช้
+            </button>
+            <button
+              type="button"
+              onClick={toggleFull}
+              title="เต็มจอ"
+              className="rounded-[10px] border border-[#E5E8EE] bg-white px-3 py-2 text-[13px] hover:bg-surface-light"
+            >
+              ⛶
+            </button>
+          </div>
+
+          {/* Desktop list actions */}
+          <div className="mb-3.5 hidden items-center justify-end gap-2.5 md:flex">
             <button
               type="button"
               onClick={() => setDeleteMode((v) => !v)}
@@ -1509,32 +1554,6 @@ export default function SavingsApp() {
           className="flex items-center gap-1.5 rounded-[10px] border border-border bg-white px-3 py-2 text-xs font-medium text-ink hover:bg-surface-light"
         >
           ⛶ ฉายเต็มจอ
-        </button>
-      </div>
-
-      {/* Desktop: history + help + fullscreen row */}
-      <div className="tool-stage-actions hidden justify-end gap-2 md:flex">
-        <button
-          type="button"
-          onClick={() => setShowHistory(true)}
-          className="flex items-center gap-1.5 whitespace-nowrap rounded-[10px] border border-[#E5E8EE] bg-white px-[13px] py-2 text-[13px] font-semibold hover:border-[#F2C079] hover:bg-surface-light"
-        >
-          🕑 ประวัติ
-        </button>
-        <button
-          type="button"
-          onClick={() => setShowHelp(true)}
-          className="flex items-center gap-1.5 whitespace-nowrap rounded-[10px] border border-[#E5E8EE] bg-white px-[13px] py-2 text-[13px] font-semibold text-[#C2500B] hover:bg-surface-light"
-        >
-          💡 วิธีใช้
-        </button>
-        <button
-          type="button"
-          onClick={toggleFull}
-          title="เต็มจอ"
-          className="rounded-[10px] border border-[#E5E8EE] bg-white px-3 py-2 text-[13px] hover:bg-surface-light"
-        >
-          ⛶
         </button>
       </div>
     </div>
