@@ -14,6 +14,8 @@ Reference videos (match these):
 | ลอยกระทงออนไลน์ (krathong designer) | `videos/krathong.json` | `Krathong` — `src/krathong/Krathong.tsx` |
 | วัดเสียงในห้อง (noise meter) | `videos/noise-meter.json` | `NoiseMeter` — `src/noise/NoiseMeter.tsx` |
 | แปรงฟัน/ดื่มนม/ออมเงิน (daily records) | `videos/daily-records.json` | `DailyRecords` — `src/daily/DailyRecords.tsx` |
+| จับฉลากของขวัญ (gift exchange) | `videos/gift-exchange.json` | `GiftExchange` — `src/gift/GiftExchange.tsx` |
+| Santa's Sleigh | `videos/santa-sleigh.json` | `SantaSleigh` — `src/santa/SantaSleigh.tsx` |
 
 `src/duck/DuckRace.tsx` is the best template for a single-feature video.
 

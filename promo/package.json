@@ -16,7 +16,12 @@
     "render:krathong": "remotion render src/index.ts Krathong out/krathong-raw.mp4",
     "render:noise": "remotion render src/index.ts NoiseMeter out/noise-meter-raw.mp4",
     "render:en-time": "remotion render src/index.ts EnAtOnInTime out/en-at-on-in-time-raw.mp4",
+    "render:en-much": "remotion render src/index.ts EnMuchMany out/en-much-many-raw.mp4",
+    "render:en-do": "remotion render src/index.ts EnDoDoesDid out/en-do-does-did-raw.mp4",
+    "render:en-article": "remotion render src/index.ts EnArticles out/en-a-an-the-raw.mp4",
     "render:daily": "remotion render src/index.ts DailyRecords out/daily-records-raw.mp4",
+    "render:gift": "remotion render src/index.ts GiftExchange out/gift-exchange-raw.mp4",
+    "render:santa": "remotion render src/index.ts SantaSleigh out/santa-sleigh-raw.mp4",
     "still": "remotion still src/index.ts Promo",
     "typecheck": "tsc --noEmit"
   },

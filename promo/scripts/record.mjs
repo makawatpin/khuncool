@@ -409,6 +409,18 @@ const SHOTS = {
     },
     film: async (p) => { await wait(1000); await smoothScroll(p, 500, 3000); await wait(1200); },
   },
+  // Gift exchange promo (gx-): type the class in, spin for the starter, then open every
+  // box in turn until the closing chain shows. Long takes; scenes cut what they need.
+  "gx-d": {
+    device: DESKTOP, url: "/gift-exchange",
+    setup: fullscreen,
+    film: (p) => giftRun(p, 8),
+  },
+  "gx-m": {
+    device: MOBILE, url: "/gift-exchange",
+    setup: fullscreen,
+    film: (p) => giftRun(p, 4),
+  },
   "d-typing": {
     device: DESKTOP, url: "/media/computer/typing-defense",
     setup: fullscreen,
@@ -423,6 +435,17 @@ const SHOTS = {
     device: DESKTOP, url: "/media/english/santa-sleigh",
     setup: fullscreen,
     film: async (p) => { await wait(1800); await btn(p, /ออกเดินทาง/).click(); await wait(5000); },
+  },
+  // Santa's Sleigh promo (ss-): a whole round, the first house with one wrong try.
+  "ss-d": {
+    device: DESKTOP, url: "/media/english/santa-sleigh",
+    setup: fullscreen,
+    film: (p) => santaRun(p, 6),
+  },
+  "ss-m": {
+    device: MOBILE, url: "/media/english/santa-sleigh",
+    setup: fullscreen,
+    film: (p) => santaRun(p, 4),
   },
   "d-vocab": {
     device: DESKTOP, url: "/media/english/vocabulary-arcade",
@@ -490,6 +513,52 @@ const SHOTS = {
     film: async (p) => { await wait(600); await btn(p, /เริ่มจับเวลา/).click(); await wait(4000); },
   },
 };
+
+/**
+ * Plays Santa's Sleigh houses: reads the child's wish from the status line ("เด็กอยากได้ kite (ว่าว)"),
+ * picks that gift (the first house gets one wrong try first, for the "try again" shake), and waits for
+ * the next house. After the last one the summary screen is held for a few seconds.
+ */
+async function santaRun(p, houses, { menuMs = 1800, pickCatalogue = null } = {}) {
+  await wait(menuMs);
+  if (pickCatalogue) { await btn(p, pickCatalogue).click(); await wait(900); }
+  await btn(p, /ออกเดินทาง/).click();
+  const status = p.locator('[role="status"]').first();
+  for (let i = 1; i <= houses; i++) {
+    await p.waitForFunction((n) => document.querySelector('[role="status"]')?.textContent?.includes(`บ้านที่ ${n}`), i, { timeout: 20000 });
+    await wait(1700); // let the sleigh and the wish bubble arrive
+    const word = ((await status.textContent()) ?? "").match(/เด็กอยากได้\s+(.+?)\s*\(/)?.[1]?.trim();
+    const gifts = p.getByRole("button", { name: /^ของขวัญ \d+: / });
+    if (i === 1) {
+      const names = await gifts.evaluateAll((els) => els.map((e) => e.getAttribute("aria-label")));
+      const wrong = names.findIndex((n) => !n.endsWith(`: ${word}`));
+      if (wrong >= 0) { await gifts.nth(wrong).click({ force: true }); await wait(1400); }
+    }
+    await p.getByRole("button", { name: new RegExp(`^ของขวัญ \\d+: ${word}$`) }).click({ force: true });
+    await wait(i === houses ? 1500 : 1800);
+  }
+  await wait(4500);
+}
+
+const GIFT_NAMES = ["ต้น", "ฝน", "บี", "มายด์", "แพรว", "กัปตัน", "ข้าวหอม", "ไอซ์"];
+/** Types the roster, starts, rides the starter slot, then opens `boxes` gift boxes in a row. */
+async function giftRun(p, boxes) {
+  await wait(700);
+  await p.locator("textarea").first().pressSequentially(GIFT_NAMES.join("\n"), { delay: 45 });
+  await wait(900);
+  await btn(p, /เริ่มจับฉลาก/).click();
+  await btn(p, /ไปที่กล่องของขวัญ/).click({ timeout: 15000 });
+  for (let i = 0; i < boxes; i++) {
+    await wait(1300);
+    await btn(p, /เปิดกล่องของขวัญของ/).click();
+    await wait(2600);
+    const next = p.getByRole("button", { name: /^ต่อไป/ });
+    if (i < boxes - 1 && (await next.count())) await next.first().click();
+  }
+  await wait(2500);
+  await btn(p, /ดูวงทั้งห้อง/).click({ timeout: 8000 }).catch(() => {});
+  await wait(7000);
+}
 
 // Headless Chrome otherwise renders on the CPU (SwiftShader); the real GPU
 // keeps canvas/WebGL games smooth while filming. GPU=0 turns this off.
@@ -582,7 +651,7 @@ let failed = 0;
 for (const name of wanted) {
   if (!SHOTS[name]) { console.log(`unknown shot ${name}`); failed++; continue; }
   try { await film(name, SHOTS[name]); }
-  catch (e) { failed++; console.log(`FAILED ${name}: ${e.message.split("\n")[0]}`); }
+  catch (e) { failed++; console.log(`FAILED ${name}: ${e.message.split("\n").slice(0, 6).join(" / ")}`); }
 }
 for (const b of browsers.values()) await b.close();
 process.exit(failed ? 1 : 0);

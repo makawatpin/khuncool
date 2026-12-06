@@ -10,9 +10,12 @@ import type { Beats } from "../timeline";
 
 /**
  * English short: "at / on / in" with time. The teacher's own talking-head
- * clip (public/footage/en-time.mp4, from IMG_7440.MOV) plays full frame; the
- * graphics sit on the empty wall left of her face (x 40–460, y 450–1050), a
- * top bar above her head, and a sentence card over the shirt for the examples.
+ * clip plays full frame: public/footage/en-time.mp4 is IMG_7793.MOV (0–25.55 s,
+ * the rules) followed by IMG_7797.MOV (0.80–11.33 s, the example sentences),
+ * joined at 30 fps. She stands left of centre in those takes, so the clip is
+ * mirrored (MIRROR) to free the wall on the left: the graphics sit there
+ * (x 40–460, y 450–1050), a top bar above her head, and a sentence card over
+ * the shirt for the examples.
  *
  * Voice = the clip's own sound, cleaned and levelled to −16 LUFS in
  * public/footage/en-time-voice.wav (see README). No TTS, no Gemini.
@@ -22,26 +25,30 @@ import type { Beats } from "../timeline";
 
 const sec = (s: number) => Math.round(s * FPS);
 
+/** Flip the clip left–right (she stands left of centre; the graphics need the wall on the left). */
+const MIRROR = true;
+
 /**
- * Word onsets in seconds, measured from the clip's loudness envelope
- * (ffmpeg astats, 50 ms windows). Re-measure if the clip is re-recorded.
+ * Word onsets in seconds on the joined clip: local Whisper (faster-whisper
+ * medium) word times, snapped to the speech starts from ffmpeg silencedetect
+ * (−30 dB). Re-measure if the clip is re-recorded.
  */
 const T = {
-  at0: 1.1, on0: 1.75, in0: 2.4, how: 3.05, // "at, on, in ใช้ยังไง"
-  atSec: 4.35, atTime: 5.25, atClock: 6.35, at6: 8.25, atNight: 10.3, // "at ใช้กับช่วงเวลา หรือกี่โมง" · at 6:00 · at night
-  onSec: 12.1, onDay: 13.0, onMon: 14.4, onBday: 16.45, // "on ใช้กับวัน" · on Monday · on my birthday
-  inSec: 18.45, inMonth: 19.5, inYear: 20.5, inJuly: 21.65, in2026: 23.9, // "in ใช้กับเดือน หรือปี" · in July · in 2026
-  exSec: 26.1, exHead: 26.35, // "ยกตัวอย่างประโยค"
-  ex1: 28.75, ex1at: 29.8, ex2: 33.1, ex2on: 33.8, ex3: 35.8, ex3in: 36.6,
-  end: 38.84, // clip ends; outro holds the last frame
+  at0: 0.76, on0: 1.46, in0: 1.95, how: 2.6, // "at, on, in ใช้ยังไง"
+  atSec: 4.07, atClock: 5.2, at6: 7.86, atNight: 9.6, // "at ใช้กับกี่โมง เช่น" · at 6 o'clock · at night
+  onSec: 11.62, onDay: 12.8, onFri: 15.58, onBday: 16.93, // "on ใช้กับวัน เช่น" · on Friday · on my birthday
+  inSec: 18.96, inMonth: 20.0, inYear: 20.35, inJuly: 22.7, in2026: 23.86, // "in ใช้กับเดือนหรือปี เช่น" · in July · in 2026
+  exSec: 25.6, exHead: 25.76, // "ยกตัวอย่างประโยค เช่น" (second take starts here)
+  ex1: 27.57, ex1on: 27.98, ex2: 29.9, ex2at: 30.62, ex3: 32.63, ex3in: 33.3,
+  end: 36.0, // clip ends; outro holds the last frame
 };
 const OUTRO = 2.7;
 export const EN_TIME_FRAMES = sec(T.end) + sec(OUTRO);
 
 /** Speech stretches (silencedetect −30 dB), used to duck the music under the voice. */
 const SPEECH: [number, number][] = [
-  [1.1, 3.76], [4.55, 7.21], [8.24, 9.22], [10.3, 10.98], [12.3, 13.72], [14.4, 15.24], [16.45, 17.58],
-  [18.7, 20.9], [21.65, 22.56], [23.9, 25.29], [26.35, 27.3], [28.75, 30.79], [33.06, 34.35], [35.8, 37.98],
+  [0.76, 3.39], [4.07, 5.83], [6.41, 6.9], [7.86, 8.9], [9.6, 10.17], [11.62, 13.12], [13.7, 14.19], [15.58, 16.51],
+  [16.93, 18.14], [18.96, 20.88], [21.48, 21.97], [22.7, 25.48], [25.76, 27.08], [27.57, 28.75], [29.9, 31.56], [32.63, 34.66],
 ];
 
 type Prep = "at" | "on" | "in";
@@ -59,8 +66,8 @@ const ACTIVE: [number, Prep[]][] = [
   [T.onSec, ["on"]],
   [T.inSec, ["in"]],
   [T.exSec, []],
-  [T.ex1at, ["at"]],
-  [T.ex2on, ["on"]],
+  [T.ex1on, ["on"]],
+  [T.ex2at, ["at"]],
   [T.ex3in, ["in"]],
   [T.end, ["at", "on", "in"]],
 ];
@@ -157,9 +164,11 @@ const Clip: React.FC = () => {
   const last = [...starts].reverse().find((s) => f >= s);
   const punch = last === undefined ? 0 : Math.max(0, 1 - spring({ frame: f - last, fps, config: { damping: 12, stiffness: 180 } })) * 0.035;
   const outroZoom = interpolate(f, [sec(T.end), EN_TIME_FRAMES], [1, 1.05], { extrapolateLeft: "clamp" });
-  const video = <OffthreadVideo src={staticFile("footage/en-time.mp4")} muted style={{ width: W, height: H, objectFit: "cover" }} />;
+  const video = (
+    <OffthreadVideo src={staticFile("footage/en-time.mp4")} muted style={{ width: W, height: H, objectFit: "cover", transform: MIRROR ? "scaleX(-1)" : undefined }} />
+  );
   return (
-    <AbsoluteFill style={{ transform: `scale(${(1 + punch) * outroZoom})`, transformOrigin: "60% 35%" }}>
+    <AbsoluteFill style={{ transform: `scale(${(1 + punch) * outroZoom})`, transformOrigin: "55% 35%" }}>
       {f < sec(T.end) ? video : <Freeze frame={sec(T.end) - 2}>{video}</Freeze>}
     </AbsoluteFill>
   );
@@ -242,8 +251,8 @@ const RECAP: { p: Prep; th: string }[] = [
 ];
 
 const SENTENCES: { p: Prep; before: string; after: string; th: string; at: number; prepAt: number }[] = [
-  { p: "at", before: "I wake up ", after: " 6:00.", th: "ฉันตื่นนอนตอน 6 โมง", at: T.ex1, prepAt: T.ex1at },
-  { p: "on", before: "See you ", after: " Friday.", th: "เจอกันวันศุกร์นะ", at: T.ex2, prepAt: T.ex2on },
+  { p: "on", before: "See you ", after: " Friday.", th: "เจอกันวันศุกร์นะ", at: T.ex1, prepAt: T.ex1on },
+  { p: "at", before: "I wake up ", after: " 6 o'clock.", th: "ฉันตื่นนอนตอน 6 โมง", at: T.ex2, prepAt: T.ex2at },
   { p: "in", before: "I was born ", after: " 1995.", th: "ฉันเกิดปี 1995", at: T.ex3, prepAt: T.ex3in },
 ];
 
@@ -357,8 +366,8 @@ type Sfx = "pop" | "boom" | "sparkle" | "whoosh";
 const CUES: [number, Sfx, number][] = [
   [T.at0, "pop", 0.3], [T.on0, "pop", 0.3], [T.in0, "pop", 0.3],
   ...[T.atSec, T.onSec, T.inSec, T.exSec, T.ex1 - 0.2, T.end].map((t): [number, Sfx, number] => [t - 0.15, "whoosh", 0.4]),
-  ...[T.at6, T.atNight, T.onMon, T.onBday, T.inJuly, T.in2026].map((t): [number, Sfx, number] => [t, "pop", 0.32]),
-  ...[T.ex1at, T.ex2on, T.ex3in].map((t): [number, Sfx, number] => [t, "sparkle", 0.3]),
+  ...[T.at6, T.atNight, T.onFri, T.onBday, T.inJuly, T.in2026].map((t): [number, Sfx, number] => [t, "pop", 0.32]),
+  ...[T.ex1on, T.ex2at, T.ex3in].map((t): [number, Sfx, number] => [t, "sparkle", 0.3]),
   [T.end + 0.15, "boom", 0.45], [T.end + 0.3, "sparkle", 0.4],
 ];
 
@@ -391,13 +400,13 @@ const AtOnInTime: React.FC<Props> = ({ music, beats }) => {
         {part(0, T.atSec, <Hook />, "hook")}
         {part(T.atSec, T.onSec, (
           <Section p="at" from={T.atSec} to={T.onSec}
-            rule={[{ text: "ช่วงเวลา", at: T.atTime }, { text: "หรือกี่โมง", at: T.atClock }]}
-            examples={[{ rest: " 6:00", emoji: "🕕", at: T.at6 }, { rest: " night", emoji: "🌙", at: T.atNight }]} />
+            rule={[{ text: "กี่โมง", at: T.atClock }]}
+            examples={[{ rest: " 6 o'clock", emoji: "🕕", at: T.at6 }, { rest: " night", emoji: "🌙", at: T.atNight }]} />
         ), "at")}
         {part(T.onSec, T.inSec, (
           <Section p="on" from={T.onSec} to={T.inSec}
             rule={[{ text: "วัน", at: T.onDay }]}
-            examples={[{ rest: " Monday", emoji: "📚", at: T.onMon }, { rest: " my birthday", emoji: "🎂", at: T.onBday }]} />
+            examples={[{ rest: " Friday", emoji: "😎", at: T.onFri }, { rest: " my birthday", emoji: "🎂", at: T.onBday }]} />
         ), "on")}
         {part(T.inSec, T.exSec, (
           <Section p="in" from={T.inSec} to={T.exSec}

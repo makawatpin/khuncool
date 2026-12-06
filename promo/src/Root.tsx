@@ -9,10 +9,15 @@ import React from "react";
 import { Composition, staticFile } from "remotion";
 import { DAILY_RECORDS, DailyRecords } from "./daily/DailyRecords";
 import { DUCK_RACE, DuckRace } from "./duck/DuckRace";
+import { GIFT_EXCHANGE, GiftExchange } from "./gift/GiftExchange";
 import { KRATHONG, Krathong } from "./krathong/Krathong";
 import { EnAtOnInTime } from "./english/AtOnInTime";
+import { EnMuchMany } from "./english/MuchMany";
+import { EnDoDoesDid } from "./english/DoDoesDid";
+import { EnArticles } from "./english/Articles";
 import { NOISE_METER, NoiseMeter } from "./noise/NoiseMeter";
 import { PROMO, Promo } from "./Promo";
+import { SANTA_SLEIGH, SantaSleigh } from "./santa/SantaSleigh";
 import type { ReelConfig, ReelProps } from "./Reel";
 import { FPS, H, W } from "./theme";
 import { buildTimeline, totalFrames, type Beats, type Timings } from "./timeline";
@@ -47,6 +52,11 @@ export const RemotionRoot: React.FC = () => (
     <Reel name="Krathong" config={KRATHONG} component={Krathong} />
     <Reel name="NoiseMeter" config={NOISE_METER} component={NoiseMeter} />
     <Reel name="DailyRecords" config={DAILY_RECORDS} component={DailyRecords} />
+    <Reel name="GiftExchange" config={GIFT_EXCHANGE} component={GiftExchange} />
+    <Reel name="SantaSleigh" config={SANTA_SLEIGH} component={SantaSleigh} />
     <EnAtOnInTime />
+    <EnMuchMany />
+    <EnDoDoesDid />
+    <EnArticles />
   </>
 );

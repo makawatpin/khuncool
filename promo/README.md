@@ -11,6 +11,9 @@ own `package.json`, excluded from the site's `tsconfig.json`, ESLint and git
 | สุ่มเป็ด (duck race) | `videos/duck-race.json` | `DuckRace` (`src/duck/DuckRace.tsx`) | `npm run render:duck` |
 | ลอยกระทงออนไลน์ (krathong designer) | `videos/krathong.json` | `Krathong` (`src/krathong/Krathong.tsx`) | `npm run render:krathong` |
 | at / on / in กับเวลา (English short, teacher on camera) | own recording, word onsets in the file | `EnAtOnInTime` (`src/english/AtOnInTime.tsx`) | `npm run render:en-time` |
+| much / many (English short, teacher on camera) | own recording (IMG_7789), word onsets in the file | `EnMuchMany` (`src/english/MuchMany.tsx`) | `npm run render:en-much` |
+| do / does / did (English short, teacher on camera) | own recording (IMG_7769), word onsets in the file | `EnDoDoesDid` (`src/english/DoDoesDid.tsx`) | `npm run render:en-do` |
+| a / an / the (English short, teacher on camera) | own recording (IMG_7761), word onsets in the file | `EnArticles` (`src/english/Articles.tsx`) | `npm run render:en-article` |
 
 All share one engine (`src/Reel.tsx`): scene order, beat-snapped timing,
 transitions, voice, sound effects and music. A new video is a script in
@@ -70,3 +73,12 @@ Daily records video (`videos/daily-records.json`, `npm run render:daily`) shows
 toothbrushing, milk and savings (`/tools/...`). Footage is filmed with the pages'
 own sample class; the monthly table shot first builds 12 school days through the
 UI (back a day, "all done", ✗ one student now and then). `m-dc-*` / `d-dc-*` shots.
+
+Gift exchange video (`videos/gift-exchange.json`, `npm run render:gift`): `gx-d` / `gx-m`
+shots are long takes (type the class in, starter slot, open every box, then "ดูวงทั้งห้อง");
+the desktop one is filmed with `DSF=1` because the 3D scene only reaches ~17 fps at 1.5x.
+
+Santa's Sleigh video (`videos/santa-sleigh.json`, `npm run render:santa`): `ss-d` / `ss-m`
+play a whole round (`santaRun` in `scripts/record.mjs` reads the child's wish from the status
+line and clicks the matching gift, with one wrong try on house 1). If a render fails with
+"not a valid Remotion project" the site's dev server is on port 3000: add `--port=3187`.
