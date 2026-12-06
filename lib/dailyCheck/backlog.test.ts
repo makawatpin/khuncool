@@ -45,6 +45,23 @@ describe("findBacklog", () => {
     expect(findBacklog({ toothbrushing }, KINDS, FRI)).toEqual([]);
   });
 
+  it("does not flag earlier days for a student added later", () => {
+    const attendance: CheckState = {
+      students: ["ก", "ข", "ใหม่"],
+      room: "ป.5/2",
+      holidays: [],
+      days: {
+        "2026-11-30": full,
+        "2026-12-01": full,
+        "2026-12-02": { ...full, ใหม่: "present" },
+        "2026-12-03": { ก: "present", ใหม่: "present" },
+      },
+    };
+    expect(findBacklog({ attendance }, KINDS, FRI)).toEqual([
+      { date: "2026-12-03", entries: [{ kind: "attendance", done: 2, total: 3 }] },
+    ]);
+  });
+
   it("does not look at the current day itself", () => {
     const attendance = state({ "2026-12-03": full, "2026-12-02": full, "2026-12-01": full, "2026-11-30": full });
     expect(findBacklog({ attendance }, KINDS, FRI)).toEqual([]);

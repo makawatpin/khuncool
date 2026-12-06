@@ -57,7 +57,14 @@ export function findBacklog(
       if (!first || date < first) continue;
       const day = s.days[date] ?? {};
       const done = s.students.filter((n) => day[n]).length;
-      if (done < s.students.length) entries.push({ kind: k, done, total: s.students.length });
+      if (done === s.students.length) continue;
+      // A half-done day only counts when someone missing from it was already
+      // in the class before it: a student added later has no status on the
+      // days before they joined, and those days are not unfinished.
+      const missingKnown =
+        done === 0 ||
+        s.students.some((n) => !day[n] && Object.entries(s.days).some(([d, e]) => d < date && e[n]));
+      if (missingKnown) entries.push({ kind: k, done, total: s.students.length });
     }
     if (entries.length) out.push({ date, entries });
   }
