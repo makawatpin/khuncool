@@ -237,6 +237,16 @@ export default function Header() {
             ))}
           </nav>
 
+          {user && (
+            /* Plain <a>: entering /app is a full page load so AdSense Auto
+               ads do not follow (see components/SiteOnly.tsx). */
+            <a
+              href="/app"
+              className="flex-none rounded-pill bg-primary px-3.5 py-2 text-[13px] font-semibold text-white no-underline hover:bg-primary-hover"
+            >
+              แอปครู
+            </a>
+          )}
           {user ? (
             <Link
               href="/account"

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "@/components/SiteLink";
+import OpenInAppLink from "@/components/OpenInAppLink";
 import HomeroomApp from "./HomeroomApp";
 import ToolLandingContent from "../_components/ToolLandingContent";
 
@@ -125,6 +126,7 @@ export default function HomeroomPage() {
             เป็นชุดเอกสารสิ้นเทอมได้ในคลิกเดียว
           </span>
         </p>
+        <OpenInAppLink href="/app/homeroom" />
         <Link
           href="/blog/homeroom-log-topics"
           className="mt-3 inline-flex rounded-pill bg-[#ECEDFE] px-3 py-2 text-[12.5px] font-semibold text-primary no-underline hover:bg-[#E1E3FD]"

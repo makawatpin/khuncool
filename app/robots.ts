@@ -5,7 +5,9 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: "/account",
+      // "/app" alone would also block "/apps" (rules match by prefix), so the
+      // teacher web app is listed as its exact path plus everything under it.
+      disallow: ["/account", "/app$", "/app/"],
     },
     sitemap: "https://www.khuncool.com/sitemap.xml",
   };

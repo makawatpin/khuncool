@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "@/components/SiteLink";
+import OpenInAppLink from "@/components/OpenInAppLink";
 import DailyCheckApp from "../_daily-check/DailyCheckApp";
 import ToolLandingContent from "../_components/ToolLandingContent";
 
@@ -127,6 +128,7 @@ export default function AttendancePage() {
             บันทึกอัตโนมัติในเครื่องนี้ ล็อกอินเพื่อซิงก์ทุกเครื่อง
           </span>
         </p>
+        <OpenInAppLink href="/app/attendance" />
       </div>
 
       {/* Attendance app */}

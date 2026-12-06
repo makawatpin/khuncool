@@ -9,7 +9,8 @@ import SyncStatus from "@/components/SyncStatus";
 import SaveScopeNote from "@/components/SaveScopeNote";
 import ShareQuestionSetButton from "@/components/ShareQuestionSetButton";
 
-export default function QuestionSetsApp() {
+/** `embedded`: inside the teacher web app (/app), which has its own navigation. */
+export default function QuestionSetsApp({ embedded = false }: { embedded?: boolean } = {}) {
   const {
     store,
     hydrated,
@@ -107,12 +108,14 @@ export default function QuestionSetsApp() {
   };
 
   return (
-    <div className="mx-auto w-[min(1120px,calc(100%-32px))]">
-      <nav className="mb-5 text-xs text-ink-muted" aria-label="Breadcrumb">
-        <Link href="/" className="hover:text-primary">หน้าแรก</Link>
-        <span className="mx-2">›</span>
-        ชุดคำถามของฉัน
-      </nav>
+    <div className={embedded ? "w-full" : "mx-auto w-[min(1120px,calc(100%-32px))]"}>
+      {!embedded && (
+        <nav className="mb-5 text-xs text-ink-muted" aria-label="Breadcrumb">
+          <Link href="/" className="hover:text-primary">หน้าแรก</Link>
+          <span className="mx-2">›</span>
+          ชุดคำถามของฉัน
+        </nav>
+      )}
 
       <div className="mb-6 flex flex-col justify-between gap-4 md:flex-row md:items-end">
         <div>
@@ -293,8 +296,8 @@ export default function QuestionSetsApp() {
         <h2 className="text-base font-bold text-ink">นำชุดคำถามไปใช้</h2>
         <div className="mt-3 grid gap-2 sm:grid-cols-2">
           {[
-            ["🎯 สุ่มคำถามหน้าชั้น", "/random-question"],
-            ["🎁 กระดานป้ายปริศนา", "/mystery-board"],
+            ["🎯 สุ่มคำถามหน้าชั้น", embedded ? "/app/questions" : "/random-question"],
+            ["🎁 กระดานป้ายปริศนา", embedded ? "/app/mystery" : "/mystery-board"],
           ].map(([label, href]) => (
             <Link
               key={href}
@@ -307,7 +310,12 @@ export default function QuestionSetsApp() {
         </div>
         <p className="mt-3 text-xs leading-relaxed text-ink-muted">
           เปิดเครื่องมือแล้วกดปุ่ม “📝 ชุดคำถาม” เพื่อเลือกชุดที่จะใช้ ·{" "}
-          <Link href="/sets" className="font-semibold text-primary">ดูลิงก์ที่เคยแชร์ →</Link>
+          {embedded ? (
+            // Leaves the app for a public page: a full load, see components/SiteOnly.tsx.
+            <a href="/sets" className="font-semibold text-primary">ดูลิงก์ที่เคยแชร์ →</a>
+          ) : (
+            <Link href="/sets" className="font-semibold text-primary">ดูลิงก์ที่เคยแชร์ →</Link>
+          )}
         </p>
       </section>
     </div>

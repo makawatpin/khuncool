@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "@/components/SiteLink";
+import { usePathname } from "next/navigation";
+import { isAppPath } from "@/components/SiteOnly";
 import { useEffect, useRef, useState } from "react";
 import { useQuestionSets } from "@/lib/questionSets/useQuestionSets";
 import { normalizeQuestions } from "@/lib/questionSets/storage";
@@ -23,6 +25,7 @@ export default function QuestionSetPicker({
   buttonLabel = "📝 ชุดคำถาม",
   className = "",
 }: Props) {
+  const inApp = isAppPath(usePathname());
   const [open, setOpen] = useState(false);
   const [saved, setSaved] = useState("");
   const { summaries, hydrated, setActiveSet, createSet } = useQuestionSets();
@@ -167,7 +170,7 @@ export default function QuestionSetPicker({
               )}
 
               <Link
-                href="/question-sets"
+                href={inApp ? "/app/question-sets" : "/question-sets"}
                 className="mt-2.5 flex w-full items-center justify-center rounded-btn bg-primary px-4 py-3 text-sm font-semibold text-white no-underline hover:bg-primary-hover"
               >
                 จัดการชุดคำถามทั้งหมด

@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "@/components/SiteLink";
+import { usePathname } from "next/navigation";
+import { isAppPath } from "@/components/SiteOnly";
 import { useEffect, useRef, useState } from "react";
 import { useClassrooms } from "@/lib/classrooms/useClassrooms";
 import type { ClassroomRoster } from "@/lib/classrooms/types";
@@ -18,6 +20,8 @@ export default function ClassroomRosterPicker({
   buttonLabel = "📚 ห้องเรียน",
   className = "",
 }: Props) {
+  // Inside the teacher web app (/app), cross-links stay in the app.
+  const inApp = isAppPath(usePathname());
   const [open, setOpen] = useState(false);
   const { rosters, hydrated, setActiveClassroom } = useClassrooms();
   const dialogRef = useRef<HTMLDivElement | null>(null);
@@ -128,7 +132,7 @@ export default function ClassroomRosterPicker({
 
             <div className="mt-4 border-t border-border pt-4">
               <Link
-                href="/classrooms"
+                href={inApp ? "/app/classrooms" : "/classrooms"}
                 className="flex w-full items-center justify-center rounded-btn bg-primary px-4 py-3 text-sm font-semibold text-white hover:bg-primary-hover"
               >
                 {rosters.length ? "จัดการห้องเรียนและรายชื่อ" : "สร้างห้องเรียนแรก"}

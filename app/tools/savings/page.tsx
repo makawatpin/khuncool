@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "@/components/SiteLink";
+import OpenInAppLink from "@/components/OpenInAppLink";
 import SavingsApp from "./SavingsApp";
 import ToolLandingContent from "../_components/ToolLandingContent";
 
@@ -125,6 +126,7 @@ export default function SavingsPage() {
             หรือพิมพ์สมุดบัญชีเป็น PDF ได้ทันที
           </span>
         </p>
+        <OpenInAppLink href="/app/savings" />
         <Link
           href="/blog/student-savings-activity"
           className="mt-3 inline-flex rounded-pill bg-[#ECEDFE] px-3 py-2 text-[12.5px] font-semibold text-primary no-underline hover:bg-[#E1E3FD]"

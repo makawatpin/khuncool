@@ -28,6 +28,7 @@ import "@fontsource/ibm-plex-mono/latin-500.css";
 import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import SiteOnly from "@/components/SiteOnly";
 import {
   AccountSheetProvider,
   AccountSheetOverlay,
@@ -72,12 +73,6 @@ export default function RootLayout({
       className="h-full antialiased"
     >
       <head>
-        <Script
-          async
-          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8786409411860828"
-          crossOrigin="anonymous"
-          strategy="afterInteractive"
-        />
         {/* GA4. Absent unless NEXT_PUBLIC_GA_ID is set, so local runs and
             previews stay out of the reporting. Client-side navigations are
             counted by GA4's enhanced measurement (History events) rather than
@@ -124,10 +119,23 @@ gtag('config', '${GA_ID}');`}
         <AuthProvider>
           <AccountSheetProvider>
             <SupportSheetProvider>
-              <Header />
+              {/* AdSense, header and footer belong to the public site only:
+                  the teacher web app under /app has its own shell and no ads
+                  (see components/SiteOnly.tsx). */}
+              <SiteOnly>
+                <Script
+                  async
+                  src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8786409411860828"
+                  crossOrigin="anonymous"
+                  strategy="afterInteractive"
+                />
+                <Header />
+              </SiteOnly>
               <span id="kc-content" tabIndex={-1} />
               {children}
-              <Footer />
+              <SiteOnly>
+                <Footer />
+              </SiteOnly>
               <AccountSheetOverlay />
               <SupportSheetOverlay />
             </SupportSheetProvider>

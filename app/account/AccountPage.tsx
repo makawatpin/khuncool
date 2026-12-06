@@ -30,12 +30,15 @@ const SYNC_ITEMS = [
   { icon: "⏱️", title: "ตั้งค่าเครื่องมือ", sub: "จับเวลา วงล้อ แข่งเป็ด", bg: "bg-[#D0FBEF]" },
 ];
 
+// The daily records open in the teacher web app (/app), entered with a full
+// page load so AdSense Auto ads do not follow (see components/SiteOnly.tsx).
 const QUICK_LINK_APPS = [
-  { icon: "📋", title: "บันทึกโฮมรูม", bg: "bg-[#E1E3FD]", href: "/tools/homeroom" },
-  { icon: "✅", title: "เช็กชื่อนักเรียน", bg: "bg-[#D0FBEF]", href: "/tools/attendance" },
-  { icon: "💰", title: "ออมเงินนักเรียน", bg: "bg-[#FFEAD5]", href: "/tools/savings" },
-  { icon: "🪥", title: "บันทึกการแปรงฟัน", bg: "bg-[#E0F7FA]", href: "/tools/toothbrushing" },
-  { icon: "🥛", title: "บันทึกการดื่มนม", bg: "bg-[#FFF4D6]", href: "/tools/milk" },
+  { icon: "🏠", title: "แอปครู (บันทึกวันนี้)", bg: "bg-[#E1E3FD]", href: "/app" },
+  { icon: "📋", title: "บันทึกโฮมรูม", bg: "bg-[#E1E3FD]", href: "/app/homeroom" },
+  { icon: "✅", title: "เช็กชื่อนักเรียน", bg: "bg-[#D0FBEF]", href: "/app/attendance" },
+  { icon: "💰", title: "ออมเงินนักเรียน", bg: "bg-[#FFEAD5]", href: "/app/savings" },
+  { icon: "🪥", title: "บันทึกการแปรงฟัน", bg: "bg-[#E0F7FA]", href: "/app/toothbrushing" },
+  { icon: "🥛", title: "บันทึกการดื่มนม", bg: "bg-[#FFF4D6]", href: "/app/milk" },
   { icon: "🔀", title: "สุ่มแบ่งกลุ่ม", bg: "bg-[#E1E3FD]", href: "/group-maker" },
   { icon: "🎡", title: "วงล้อสุ่มชื่อ", bg: "bg-[#E1E3FD]", href: "/random-name-picker" },
   { icon: "🎯", title: "สุ่มคำถามหน้าชั้น", bg: "bg-[#FFEAD5]", href: "/random-question" },
@@ -347,8 +350,10 @@ function MemberAccount() {
           <div className="rounded-card-lg border border-border bg-surface-card p-6">
             <h3 className="m-0 mb-3.5 text-base font-bold text-ink">เปิดใช้งานต่อ</h3>
             <div className="flex flex-col gap-2">
-              {QUICK_LINK_APPS.map((ap) => (
-                <Link
+              {QUICK_LINK_APPS.map((ap) => {
+                const LinkTag = ap.href.startsWith("/app") ? "a" : Link;
+                return (
+                <LinkTag
                   key={ap.title}
                   href={ap.href}
                   className="flex items-center gap-2.5 rounded-card-sm border border-border p-2.5 text-ink transition-colors hover:border-[#C6C9FB] hover:bg-surface-light"
@@ -360,8 +365,9 @@ function MemberAccount() {
                   </div>
                   <div className="flex-1 text-[13.5px] font-semibold">{ap.title}</div>
                   <span className="text-ink-faint">›</span>
-                </Link>
-              ))}
+                </LinkTag>
+                );
+              })}
             </div>
           </div>
 

@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "@/components/SiteLink";
+import { usePathname } from "next/navigation";
+import { isAppPath } from "@/components/SiteOnly";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTrackToolUse } from "@/lib/trackToolEvent";
 import { useToolFullscreen } from "@/components/useToolFullscreen";
@@ -15,9 +17,9 @@ const GRAPHICS_KEY = "khuncool.duckrace.graphics";
 
 /** Follow-up links on the winner card. */
 const WINNER_NEXT = [
-  { label: "🔀 แบ่งกลุ่ม", href: "/group-maker" },
-  { label: "⏱️ จับเวลา", href: "/timer" },
-  { label: "🏆 ให้คะแนนกลุ่ม", href: "/group-scoreboard" },
+  { label: "🔀 แบ่งกลุ่ม", href: "/group-maker", appHref: "/app/groups" },
+  { label: "⏱️ จับเวลา", href: "/timer", appHref: "/app/timer" },
+  { label: "🏆 ให้คะแนนกลุ่ม", href: "/group-scoreboard", appHref: "/app/scoreboard" },
 ];
 
 const SAMPLE_NAMES = [
@@ -118,6 +120,7 @@ type Podium = {
 
 export default function DuckRaceApp() {
   useTrackToolUse("duck-race");
+  const inApp = isAppPath(usePathname());
   const [names, setNames] = useState<string[]>(SAMPLE_NAMES);
   const [hydrated, setHydrated] = useState(false);
   const [newName, setNewName] = useState("");
@@ -1332,7 +1335,7 @@ export default function DuckRaceApp() {
               {WINNER_NEXT.map((n) => (
                 <Link
                   key={n.href}
-                  href={n.href}
+                  href={inApp ? n.appHref : n.href}
                   className="rounded-pill border border-border px-2.5 py-1 font-semibold text-ink-secondary no-underline hover:border-primary/40 hover:text-primary"
                 >
                   {n.label}

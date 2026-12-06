@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
+import { isAppPath } from "@/components/SiteOnly";
 import { loadActiveRosterNames } from "@/lib/classrooms/storage";
 import { useTrackToolUse } from "@/lib/trackToolEvent";
 import { useToolFullscreen } from "@/components/useToolFullscreen";
@@ -31,6 +33,8 @@ const DEFAULT_TEAMS: Team[] = [
 ];
 
 export default function ScoreboardApp() {
+  // Inside the teacher web app (/app), cross-links stay in the app.
+  const inApp = isAppPath(usePathname());
   useTrackToolUse("scoreboard");
   const [title, setTitle] = useState("แข่งตอบคำถามประจำสัปดาห์");
   const [step, setStep] = useState(1);
@@ -252,7 +256,7 @@ export default function ScoreboardApp() {
               👥 ดึงรายชื่อจากห้องเรียน
             </button>
             <a
-              href="/group-maker"
+              href={inApp ? "/app/groups" : "/group-maker"}
               className="hidden rounded-xl border border-border bg-white px-[26px] py-[13px] font-sans text-[14.5px] font-semibold text-ink md:inline-block"
             >
               🔀 ไปสุ่มแบ่งกลุ่มก่อน

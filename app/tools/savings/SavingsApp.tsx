@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { shareRoom, sharedRoom } from "@/lib/sharedRoom";
 import { loadActiveRosterNames } from "@/lib/classrooms/storage";
 import { useTrackToolUse } from "@/lib/trackToolEvent";
 import { getXlsx } from "@/lib/excel/getXlsx";
@@ -170,6 +171,7 @@ export default function SavingsApp() {
   const editRoom = useCallback((next: string) => {
     setEdited(true);
     setRoom(next);
+    shareRoom(next, "savings");
   }, []);
 
   const state = { students, balances, txns, room, lastTs };
@@ -193,6 +195,8 @@ export default function SavingsApp() {
             return;
           }
         }
+        const shared = sharedRoom("savings");
+        if (shared) setRoom(shared);
         const r = loadActiveRosterNames();
         if (r.length > 0) {
           setStudents(r);

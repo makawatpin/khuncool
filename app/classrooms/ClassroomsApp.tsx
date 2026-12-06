@@ -8,7 +8,8 @@ import SyncStatus from "@/components/SyncStatus";
 import SaveScopeNote from "@/components/SaveScopeNote";
 import { normalizeStudentNames } from "@/lib/classrooms/storage";
 
-export default function ClassroomsApp() {
+/** `embedded`: inside the teacher web app (/app), which has its own navigation. */
+export default function ClassroomsApp({ embedded = false }: { embedded?: boolean } = {}) {
   const {
     store,
     hydrated,
@@ -108,12 +109,14 @@ export default function ClassroomsApp() {
   };
 
   return (
-    <div className="mx-auto w-[min(1120px,calc(100%-32px))]">
-      <nav className="mb-5 text-xs text-ink-muted" aria-label="Breadcrumb">
-        <Link href="/" className="hover:text-primary">หน้าแรก</Link>
-        <span className="mx-2">›</span>
-        ห้องเรียนของฉัน
-      </nav>
+    <div className={embedded ? "w-full" : "mx-auto w-[min(1120px,calc(100%-32px))]"}>
+      {!embedded && (
+        <nav className="mb-5 text-xs text-ink-muted" aria-label="Breadcrumb">
+          <Link href="/" className="hover:text-primary">หน้าแรก</Link>
+          <span className="mx-2">›</span>
+          ห้องเรียนของฉัน
+        </nav>
+      )}
 
       <div className="mb-6 flex flex-col justify-between gap-4 md:flex-row md:items-end">
         <div>

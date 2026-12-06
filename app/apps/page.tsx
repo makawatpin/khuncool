@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "@/components/SiteLink";
+import OpenInAppLink from "@/components/OpenInAppLink";
 import FaqAccordion from "./FaqAccordion";
 import SignInCta from "./SignInCta";
 import { APPS, CASES, FAQS, RELATED, TRUST_CHIPS } from "./data";
@@ -142,6 +143,9 @@ export default function AppsPage() {
                 {c}
               </span>
             ))}
+          </div>
+          <div className="mt-4 md:mt-5">
+            <OpenInAppLink href="/app" variant="button" />
           </div>
         </div>
 

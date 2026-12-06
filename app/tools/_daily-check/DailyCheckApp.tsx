@@ -1,7 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { shareRoom, sharedRoom } from "@/lib/sharedRoom";
 import Link from "@/components/SiteLink";
+import { usePathname } from "next/navigation";
+import { isAppPath } from "@/components/SiteOnly";
 import { loadActiveRosterNames } from "@/lib/classrooms/storage";
 import { useTrackToolUse } from "@/lib/trackToolEvent";
 import { getXlsx } from "@/lib/excel/getXlsx";
@@ -81,6 +84,8 @@ function defaultStatus(): CheckStatus | null {
 
 export default function DailyCheckApp({ kind }: { kind: DailyCheckKind }) {
   const config = DAILY_CHECKS[kind];
+  // Inside the teacher web app, cross-links stay in the app.
+  const inApp = isAppPath(usePathname());
   const LS_KEY = config.lsKey;
   const defs = config.statuses;
   useTrackToolUse(kind);
@@ -134,7 +139,8 @@ export default function DailyCheckApp({ kind }: { kind: DailyCheckKind }) {
   const editRoom = useCallback((next: string) => {
     setEdited(true);
     setRoom(next);
-  }, []);
+    shareRoom(next, kind);
+  }, [kind]);
 
   const validKeys = useMemo(() => new Set(config.statuses.map((s) => s.key)), [config]);
   const statuses = dayStatuses(days, date, students);
@@ -169,13 +175,29 @@ export default function DailyCheckApp({ kind }: { kind: DailyCheckKind }) {
         }
         const r = loadActiveRosterNames();
         if (r.length > 0) setStudents(r);
+        const shared = sharedRoom(kind);
+        if (shared) setRoom(shared);
       } catch {
         /* ignore */
       }
       setHydrated(true);
     }, 0);
     return () => window.clearTimeout(restoreTimer);
-  }, [pulled, LS_KEY, config.notInClassKey, validKeys]);
+  }, [pulled, LS_KEY, config.notInClassKey, validKeys, kind]);
+
+  // "?date=YYYY-MM-DD" (from the app's "work to come back to" list) opens that
+  // school day instead of today. Read once, in the browser only.
+  useEffect(() => {
+    const t = window.setTimeout(() => {
+      const q = new URLSearchParams(window.location.search).get("date");
+      if (!q || !/^\d{4}-\d{2}-\d{2}$/.test(q)) return;
+      const weekday = fromIsoDate(q).getDay();
+      if (weekday === 0 || weekday === 6 || q > latestSchoolDay(toIsoDate(new Date()))) return;
+      setDate(q);
+      setView("day");
+    }, 0);
+    return () => window.clearTimeout(t);
+  }, []);
 
   // Online/offline banner + cleanup.
   useEffect(() => {
@@ -954,7 +976,7 @@ export default function DailyCheckApp({ kind }: { kind: DailyCheckKind }) {
 
               {config.kind === "attendance" && total > 0 && checked === total && !isHolidayDay && (
                 <Link
-                  href="/tools/homeroom"
+                  href={inApp ? "/app/homeroom" : "/tools/homeroom"}
                   className="mb-3 flex items-center gap-3 rounded-2xl border border-[#C6C9FB] bg-[#F4F5FF] p-3.5 no-underline hover:border-primary md:p-4"
                 >
                   <span className="text-[22px]">📋</span>
