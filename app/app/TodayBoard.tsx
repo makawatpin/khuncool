@@ -141,29 +141,55 @@ function checkStatus(summary: RowSummary | null, loading: boolean) {
   return { done: false, needsAction: false, status: "ยังไม่ได้เริ่มใช้", action: "เริ่มใช้งาน" };
 }
 
+/*
+ * One morning step. Phones get a compact row (icon, title and status, a small
+ * button on the right, the class strip underneath) so the three steps fit
+ * with little scrolling; the whole card is the link there. From md up it is
+ * the tall card laid out three across.
+ */
 function CheckCard({ step, summary, loading }: { step: number; summary: RowSummary | null; loading: boolean }) {
   const nav = DAILY[step - 1];
   const s = checkStatus(summary, loading);
+  const doneText = "text-[#08776B]";
 
   return (
-    <li className="kc-clay relative flex flex-col p-5">
-      <div className="flex items-start justify-between gap-3">
-        <Icon item={nav} size={48} />
+    <li className="kc-clay relative grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 p-4 md:flex md:flex-col md:items-stretch md:p-5">
+      <div className="row-span-2 md:flex md:items-start md:justify-between md:gap-3">
+        <span className="relative block md:hidden">
+          <Icon item={nav} size={40} />
+          <span
+            aria-hidden="true"
+            className={`absolute -top-1.5 -right-1.5 flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[11px] font-bold ring-2 ring-white ${
+              s.done ? "bg-[#08776B] text-white" : "bg-surface-panel text-ink-secondary"
+            }`}
+          >
+            {s.done ? "✓" : step}
+          </span>
+        </span>
+        <span className="hidden md:block">
+          <Icon item={nav} size={48} />
+        </span>
         <span
-          className={`flex h-7 min-w-7 items-center justify-center rounded-full px-2 text-[13px] font-bold ${
-            s.done ? "bg-success-bg text-[#08776B]" : "bg-surface-panel text-ink-secondary"
+          className={`hidden h-7 min-w-7 items-center justify-center rounded-full px-2 text-[13px] font-bold md:flex ${
+            s.done ? `bg-success-bg ${doneText}` : "bg-surface-panel text-ink-secondary"
           }`}
         >
           {s.done ? "✓ เสร็จ" : `ขั้นที่ ${step}`}
         </span>
       </div>
-      <h3 className="m-0 mt-3.5 font-anuphan text-[18px] font-bold leading-snug text-ink">{nav.title}</h3>
-      <p className={`m-0 mt-0.5 text-[14px] ${s.done ? "font-semibold text-[#08776B]" : "text-ink-secondary"}`}>
+      <h3 className="col-start-2 row-start-1 m-0 self-end truncate md:self-auto font-anuphan md:whitespace-normal text-[16px] font-bold leading-snug text-ink md:mt-3.5 md:text-[18px]">
+        {nav.title}
+      </h3>
+      <p
+        className={`col-start-2 row-start-2 m-0 self-start truncate md:self-auto text-[13px] md:whitespace-normal md:mt-0.5 md:text-[14px] ${
+          s.done ? `font-semibold ${doneText}` : "text-ink-secondary"
+        }`}
+      >
         {s.status}
       </p>
 
       {summary && summary.total > 0 && !summary.holiday && (
-        <div className="mt-3.5">
+        <div className="col-span-2 col-start-2 mt-2.5 md:mt-3.5">
           <div
             className="flex flex-wrap gap-[3px]"
             role="img"
@@ -173,13 +199,13 @@ function CheckCard({ step, summary, loading }: { step: number; summary: RowSumma
               <span
                 key={i}
                 title={`${c.name}: ${c.label}`}
-                className="h-[20px] w-[13px] rounded-[4px]"
+                className="h-[14px] w-[10px] rounded-[3px] md:h-[20px] md:w-[13px] md:rounded-[4px]"
                 style={{ background: c.color }}
               />
             ))}
           </div>
           {summary.counts.length > 0 && (
-            <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[12.5px] text-ink-secondary">
+            <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-[12px] text-ink-secondary md:mt-2 md:text-[12.5px]">
               {summary.counts.map((c) => (
                 <span key={c.label} className="flex items-center gap-1.5">
                   <span className="h-2 w-2 rounded-full" style={{ background: c.color }} />
@@ -191,8 +217,14 @@ function CheckCard({ step, summary, loading }: { step: number; summary: RowSumma
         </div>
       )}
 
-      <div className="mt-auto pt-4">
-        <Link href={nav.href} className={`kc-btn w-full ${s.needsAction ? "kc-btn-primary" : "kc-btn-soft"}`}>
+      {/* On phones the link's ::after covers the card, so a tap anywhere opens it. */}
+      <div className="col-start-3 row-span-2 row-start-1 md:mt-auto md:pt-4">
+        <Link
+          href={nav.href}
+          className={`kc-btn min-h-[44px] px-4 py-2 text-[13.5px] after:absolute after:inset-0 after:rounded-[22px] after:content-[''] md:w-full md:px-[18px] md:py-[11px] md:text-[14px] md:after:hidden ${
+            s.needsAction ? "kc-btn-primary" : "kc-btn-soft"
+          }`}
+        >
           {s.action}
         </Link>
       </div>
