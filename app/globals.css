@@ -971,7 +971,10 @@
 }
 
 /* Teacher web app (/app) surfaces: soft "clay" cards and chunky buttons in the
-   khuncool palette. Hover/press motion is dropped for reduced-motion users. */
+   khuncool palette. Hover/press motion is dropped for reduced-motion users.
+   In the components layer so Tailwind utilities on the same element (px-3,
+   text-[13px], w-full…) win over these defaults. */
+@layer components {
 .kc-shell {
   background: #f3f4fb;
 }
@@ -1047,6 +1050,7 @@
   .kc-btn:active {
     transform: none;
   }
+}
 }
 
 /* In the app shell the tool stage is a white card on the grey canvas, so its

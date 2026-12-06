@@ -300,7 +300,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Phone top bar */}
         <header className="sticky top-0 z-20 flex items-center gap-2.5 bg-[#F3F4FB]/90 px-4 pt-[env(safe-area-inset-top)] backdrop-blur lg:hidden">
-          <div className="flex h-14 flex-1 items-center gap-2.5">
+          <div className="flex h-14 min-w-0 flex-1 items-center gap-2.5">
             <Icon item={current} size={32} />
             <span className="truncate font-anuphan text-[17px] font-bold text-ink">{current.title}</span>
           </div>
@@ -314,7 +314,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
               <button
                 type="button"
                 onClick={openAccountSheet}
-                className="kc-btn kc-btn-primary rounded-full px-3 py-1.5 text-[12.5px]"
+                className="kc-btn kc-btn-primary flex-none whitespace-nowrap rounded-full px-3 py-1.5 text-[12.5px]"
               >
                 เข้าสู่ระบบ
               </button>
