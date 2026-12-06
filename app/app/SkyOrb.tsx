@@ -14,13 +14,14 @@ export function skyPhase(hour: number): SkyPhase {
   return "evening";
 }
 
+// Staggered across the 5 s twinkle so no two stars flash together.
 const STARS = [
   { top: "6%", left: "8%", size: 4, delay: "0s" },
-  { top: "20%", left: "88%", size: 3, delay: "0.8s" },
-  { top: "72%", left: "2%", size: 3, delay: "1.6s" },
-  { top: "86%", left: "80%", size: 5, delay: "0.4s" },
-  { top: "-4%", left: "62%", size: 3, delay: "2.1s" },
-  { top: "48%", left: "100%", size: 4, delay: "1.2s" },
+  { top: "20%", left: "88%", size: 3, delay: "1.7s" },
+  { top: "72%", left: "2%", size: 3, delay: "3.4s" },
+  { top: "86%", left: "80%", size: 5, delay: "0.9s" },
+  { top: "-4%", left: "62%", size: 3, delay: "4.2s" },
+  { top: "48%", left: "100%", size: 4, delay: "2.5s" },
 ];
 
 export default function SkyOrb({ phase }: { phase: SkyPhase }) {

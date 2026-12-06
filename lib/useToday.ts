@@ -23,3 +23,25 @@ export function useToday(): string {
   }, []);
   return today;
 }
+
+/**
+ * The local hour (0–23), or null before hydration (the server has no clock
+ * of the visitor's). Refreshed like useToday, so a page left open from the
+ * afternoon into the evening follows the time of day.
+ */
+export function useHour(): number | null {
+  const [hour, setHour] = useState<number | null>(null);
+  useEffect(() => {
+    const check = () => setHour(new Date().getHours());
+    check();
+    const timer = window.setInterval(check, 60_000);
+    document.addEventListener("visibilitychange", check);
+    window.addEventListener("focus", check);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", check);
+      window.removeEventListener("focus", check);
+    };
+  }, []);
+  return hour;
+}

@@ -1073,7 +1073,11 @@
   .kc-shell .tool-stage:not(:fullscreen):not(.tool-mobile-fullscreen) .tool-stage-actions { right: 28px; }
 }
 
-/* ── Sky orb: the 3D sun / moon in the /app Today hero (app/app/SkyOrb.tsx) ── */
+/* ── Sky orb: the 3D sun / moon in the /app Today hero (app/app/SkyOrb.tsx) ──
+   Teachers keep this page open all morning, so the motion stays slow and
+   few: the ball floats, and either the rays turn or the craters roll. The
+   glow is still and the cloud has no backdrop blur (re-blurring a moving
+   layer every frame is costly on budget phones). */
 .sky-orb {
   position: relative;
   flex: none;
@@ -1092,7 +1096,6 @@
   position: absolute;
   inset: -30%;
   border-radius: 9999px;
-  animation: skyPulse 4.5s ease-in-out infinite;
 }
 .sky-orb--morning .sky-glow,
 .sky-orb--afternoon .sky-glow {
@@ -1173,8 +1176,6 @@
   border-radius: 9999px;
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.45));
   border: 1px solid rgba(255, 255, 255, 0.7);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
   box-shadow: 0 8px 18px -8px rgba(20, 20, 80, 0.45);
   animation: skyCloud 9s ease-in-out infinite;
 }
@@ -1193,15 +1194,11 @@
   border-radius: 9999px;
   background: #fff;
   box-shadow: 0 0 6px 2px rgba(255, 255, 255, 0.8);
-  animation: skyTwinkle 2.8s ease-in-out infinite;
+  animation: skyTwinkle 5s ease-in-out infinite;
 }
 @keyframes skyFloat {
   0%, 100% { transform: translateY(0) rotateX(8deg) rotateY(-12deg); }
   50% { transform: translateY(-6px) rotateX(-6deg) rotateY(12deg); }
-}
-@keyframes skyPulse {
-  0%, 100% { opacity: 0.75; transform: scale(0.96); }
-  50% { opacity: 1; transform: scale(1.06); }
 }
 @keyframes skyRoll {
   from { transform: translateX(0); }

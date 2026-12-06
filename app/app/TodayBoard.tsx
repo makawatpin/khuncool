@@ -9,7 +9,7 @@ import { cloudUpdatedAt, decidePull } from "@/lib/cloudSyncPolicy";
 import { DAILY_CHECKS, type DailyCheckKind } from "@/lib/dailyCheck/config";
 import { fromIsoDate, latestSchoolDay, parseCheckState, type CheckState } from "@/lib/dailyCheck/days";
 import { findBacklog, type BacklogDay } from "@/lib/dailyCheck/backlog";
-import { useToday } from "@/lib/useToday";
+import { useHour, useToday } from "@/lib/useToday";
 import { CLASS_TOOLS, DAILY, RECORDS } from "./nav";
 import { Icon } from "./AppShell";
 import { InstallCard } from "./InstallApp";
@@ -270,7 +270,9 @@ function ProgressRing({ done, total }: { done: number; total: number }) {
   );
 }
 
+/** Same buckets as the sun / moon (skyPhase), so the words match the picture. */
 function greeting(hour: number) {
+  if (hour < 5) return "สวัสดีตอนดึก";
   if (hour < 12) return "สวัสดีตอนเช้า";
   if (hour < 17) return "สวัสดีตอนบ่าย";
   return "สวัสดีตอนเย็น";
@@ -297,7 +299,8 @@ export default function TodayBoard() {
   const backlog = states && date ? findBacklog(states, KINDS, date) : [];
   const doneCount = summaries.filter((s) => checkStatus(s, !states).done).length;
   const name = firstName(user?.user_metadata?.full_name as string | undefined);
-  const phase = mounted ? skyPhase(new Date().getHours()) : null;
+  const hour = useHour();
+  const phase = hour === null ? null : skyPhase(hour);
 
   return (
     <div className="w-full px-4 py-4 md:px-6 md:py-6 xl:px-8 xl:py-8">
@@ -318,7 +321,7 @@ export default function TodayBoard() {
               {phase && <SkyOrb phase={phase} />}
               <div className="min-w-0">
                 <p className="m-0 text-[14.5px] text-white/90 md:text-[15.5px]">
-                  {mounted ? `${greeting(new Date().getHours())} ${name ? `ครู${name}` : "คุณครู"}` : "\u00a0"}
+                  {hour !== null ? `${greeting(hour)} ${name ? `ครู${name}` : "คุณครู"}` : "\u00a0"}
                 </p>
                 <h1 className="m-0 mt-1 font-anuphan text-[25px] text-white font-bold leading-[1.2] tracking-tight sm:text-[30px] md:text-[38px]">
                   {mounted ? thaiDate(today, { weekday: "long", day: "numeric", month: "long" }) : "\u00a0"}
