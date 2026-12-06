@@ -11,6 +11,7 @@ import SaveIndicator from "@/components/SaveIndicator";
 import SaveScopeNote from "@/components/SaveScopeNote";
 import { useToolFullscreen } from "@/components/useToolFullscreen";
 import { printSavings } from "@/lib/printSavings";
+import MonthView from "./MonthView";
 import Link from "@/components/SiteLink";
 import { useReportHeader } from "@/lib/useReportHeader";
 import { PRINT_BLOCKED_MESSAGE } from "@/lib/printBlocked";
@@ -128,6 +129,8 @@ export default function SavingsApp() {
   const [showHistory, setShowHistory] = useState(false);
   const [showImport, setShowImport] = useState(false);
   const [showExport, setShowExport] = useState(false);
+  const [view, setView] = useState<"day" | "month">("day");
+  const [month, setMonth] = useState(() => todayISO().slice(0, 7));
   const { printHeader: reportHeader } = useReportHeader();
   const [importText, setImportText] = useState("");
   const [importMsg, setImportMsg] = useState("");
@@ -998,6 +1001,57 @@ export default function SavingsApp() {
         </div>
       )}
 
+      {/* Day / month tabs */}
+      <div
+        role="tablist"
+        className="mb-3 flex gap-1 rounded-xl bg-surface-light p-1 md:mb-3.5 md:w-fit"
+      >
+        {(
+          [
+            ["day", "📅 รายวัน"],
+            ["month", "🗓 ตารางรายเดือน"],
+          ] as const
+        ).map(([key, label]) => (
+          <button
+            key={key}
+            type="button"
+            role="tab"
+            aria-selected={view === key}
+            onClick={() => {
+              if (key === "month") setMonth(entryDate.slice(0, 7));
+              setView(key);
+            }}
+            className={`flex-1 whitespace-nowrap rounded-[9px] px-4 py-2.5 text-[13.5px] font-semibold md:flex-none ${
+              view === key
+                ? "bg-white text-[#C2500B] shadow-[0_2px_8px_-3px_rgba(26,29,38,.25)]"
+                : "text-[#7C8494]"
+            }`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {view === "month" ? (
+        <MonthView
+          students={students}
+          txns={txns}
+          room={room}
+          month={month}
+          today={today}
+          reportHeader={reportHeader}
+          onMonthChange={setMonth}
+          onNotify={flashToast}
+          onPickDay={(iso) => {
+            setEntryDate(iso);
+            setView("day");
+          }}
+          onHistory={() => setShowHistory(true)}
+          onHelp={() => setShowHelp(true)}
+          onFullscreen={toggleFull}
+        />
+      ) : (
+        <>
       {/* Mobile header: room + last updated */}
       <div className="mb-2.5 flex items-center gap-2.5 md:hidden">
         <div className="flex-1">
@@ -1528,6 +1582,9 @@ export default function SavingsApp() {
           </div>
         )}
       </div>
+
+        </>
+      )}
 
       {/* Mobile: history, help + fullscreen row */}
       <div className="tool-stage-actions flex justify-end gap-2 md:hidden">
