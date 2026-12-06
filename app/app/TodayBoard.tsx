@@ -13,6 +13,7 @@ import { useToday } from "@/lib/useToday";
 import { CLASS_TOOLS, DAILY, RECORDS } from "./nav";
 import { Icon } from "./AppShell";
 import { InstallCard } from "./InstallApp";
+import SkyOrb, { skyPhase } from "./SkyOrb";
 
 /*
  * Home of the teacher web app: today's daily records in the order a morning
@@ -296,21 +297,34 @@ export default function TodayBoard() {
   const backlog = states && date ? findBacklog(states, KINDS, date) : [];
   const doneCount = summaries.filter((s) => checkStatus(s, !states).done).length;
   const name = firstName(user?.user_metadata?.full_name as string | undefined);
+  const phase = mounted ? skyPhase(new Date().getHours()) : null;
 
   return (
     <div className="w-full px-4 py-4 md:px-6 md:py-6 xl:px-8 xl:py-8">
       {/* Hero: greeting, date and how much of the morning is done */}
-      <header className="relative overflow-hidden rounded-[28px] bg-[linear-gradient(135deg,#5C5EE6_0%,#4A46D6_45%,#0B7F6C_100%)] p-6 text-white shadow-[0_18px_36px_-22px_rgba(63,65,201,0.75)] md:p-8">
+      <header
+        className={`relative overflow-hidden rounded-[28px] ${
+          phase === "evening"
+            ? "bg-[linear-gradient(135deg,#2B2A7A_0%,#3B37B8_50%,#0E5E63_100%)]"
+            : "bg-[linear-gradient(135deg,#5C5EE6_0%,#4A46D6_45%,#0B7F6C_100%)]"
+        } p-6 text-white shadow-[0_18px_36px_-22px_rgba(63,65,201,0.75)] md:p-8`}
+      >
         <span aria-hidden="true" className="absolute -top-16 -right-10 h-48 w-48 rounded-full bg-white/10" />
         <span aria-hidden="true" className="absolute -bottom-20 right-28 h-40 w-40 rounded-full bg-white/[0.07]" />
         <div className="relative flex items-center gap-5">
           <div className="min-w-0 flex-1">
-            <p className="m-0 text-[14.5px] text-white/90 md:text-[15.5px]">
-              {mounted ? `${greeting(new Date().getHours())} ${name ? `ครู${name}` : "คุณครู"}` : "\u00a0"}
-            </p>
-            <h1 className="m-0 mt-1 font-anuphan text-[25px] text-white font-bold leading-[1.2] tracking-tight sm:text-[30px] md:text-[38px]">
-              {mounted ? thaiDate(today, { weekday: "long", day: "numeric", month: "long" }) : "\u00a0"}
-            </h1>
+            {/* Sun or moon in front of the greeting and the date, as tall as the two lines */}
+            <div className="flex items-center gap-3 md:gap-4">
+              {phase && <SkyOrb phase={phase} />}
+              <div className="min-w-0">
+                <p className="m-0 text-[14.5px] text-white/90 md:text-[15.5px]">
+                  {mounted ? `${greeting(new Date().getHours())} ${name ? `ครู${name}` : "คุณครู"}` : "\u00a0"}
+                </p>
+                <h1 className="m-0 mt-1 font-anuphan text-[25px] text-white font-bold leading-[1.2] tracking-tight sm:text-[30px] md:text-[38px]">
+                  {mounted ? thaiDate(today, { weekday: "long", day: "numeric", month: "long" }) : "\u00a0"}
+                </h1>
+              </div>
+            </div>
             <div className="mt-3 flex flex-wrap items-center gap-2 text-[13px]">
               {room && <span className="rounded-full bg-white/20 px-3 py-1 font-semibold">ห้อง {room}</span>}
               {mounted && (

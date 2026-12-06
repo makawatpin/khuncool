@@ -1072,3 +1072,149 @@
 @media (min-width: 1280px) {
   .kc-shell .tool-stage:not(:fullscreen):not(.tool-mobile-fullscreen) .tool-stage-actions { right: 28px; }
 }
+
+/* ── Sky orb: the 3D sun / moon in the /app Today hero (app/app/SkyOrb.tsx) ── */
+.sky-orb {
+  position: relative;
+  flex: none;
+  width: 50px;
+  height: 50px;
+  perspective: 400px;
+}
+/* As tall as the greeting line plus the date heading beside it. */
+@media (min-width: 640px) {
+  .sky-orb { width: 58px; height: 58px; }
+}
+@media (min-width: 768px) {
+  .sky-orb { width: 68px; height: 68px; }
+}
+.sky-glow {
+  position: absolute;
+  inset: -30%;
+  border-radius: 9999px;
+  animation: skyPulse 4.5s ease-in-out infinite;
+}
+.sky-orb--morning .sky-glow,
+.sky-orb--afternoon .sky-glow {
+  background: radial-gradient(circle, rgba(255, 214, 102, 0.55) 0%, rgba(255, 170, 60, 0.18) 45%, transparent 70%);
+}
+.sky-orb--evening .sky-glow {
+  background: radial-gradient(circle, rgba(200, 210, 255, 0.45) 0%, rgba(150, 160, 255, 0.14) 45%, transparent 70%);
+}
+.sky-tilt {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  animation: skyFloat 6s ease-in-out infinite;
+}
+.sky-ball {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 9999px;
+}
+.sky-sun {
+  background: radial-gradient(circle at 34% 30%, #fffbe0 0%, #ffe066 22%, #ffb627 55%, #f77f00 82%, #d9480f 100%);
+  box-shadow:
+    inset -10px -12px 22px rgba(170, 50, 0, 0.45),
+    inset 6px 8px 14px rgba(255, 255, 230, 0.55),
+    0 12px 28px -8px rgba(120, 40, 0, 0.55);
+}
+.sky-orb--morning .sky-sun {
+  background: radial-gradient(circle at 34% 30%, #fff4e6 0%, #ffd8a8 22%, #ff9f68 55%, #f76707 82%, #c2410c 100%);
+}
+.sky-moon {
+  background: radial-gradient(circle at 34% 30%, #ffffff 0%, #eef0fb 30%, #c9cde6 65%, #8f95bd 100%);
+  box-shadow:
+    inset -14px -12px 24px rgba(28, 24, 92, 0.55),
+    inset 6px 6px 12px rgba(255, 255, 255, 0.7),
+    0 12px 28px -8px rgba(10, 8, 60, 0.6);
+}
+/* Craters twice the ball's width, sliding left: the moon seems to turn. */
+.sky-craters {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 200%;
+  height: 100%;
+  background:
+    radial-gradient(circle at 12% 30%, rgba(120, 126, 170, 0.55) 0 7%, transparent 8%),
+    radial-gradient(circle at 30% 68%, rgba(120, 126, 170, 0.45) 0 10%, transparent 11%),
+    radial-gradient(circle at 40% 22%, rgba(120, 126, 170, 0.4) 0 4.5%, transparent 5.5%),
+    radial-gradient(circle at 62% 30%, rgba(120, 126, 170, 0.55) 0 7%, transparent 8%),
+    radial-gradient(circle at 80% 68%, rgba(120, 126, 170, 0.45) 0 10%, transparent 11%),
+    radial-gradient(circle at 90% 22%, rgba(120, 126, 170, 0.4) 0 4.5%, transparent 5.5%);
+  animation: skyRoll 24s linear infinite;
+}
+/* Glossy highlight on top of everything, so the sphere reads as lit. */
+.sky-shine {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.75) 0 6%, transparent 22%),
+    radial-gradient(circle at 70% 80%, transparent 40%, rgba(0, 0, 40, 0.18) 75%);
+}
+.sky-rays {
+  position: absolute;
+  inset: -26%;
+  border-radius: 9999px;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 236, 153, 0.55) 0deg 7deg, transparent 7deg 30deg);
+  -webkit-mask: radial-gradient(circle, transparent 46%, #000 52%, transparent 72%);
+  mask: radial-gradient(circle, transparent 46%, #000 52%, transparent 72%);
+  animation: spinSlow 28s linear infinite;
+}
+.sky-cloud {
+  position: absolute;
+  bottom: 2%;
+  left: -26%;
+  width: 70%;
+  height: 30%;
+  border-radius: 9999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.45));
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  box-shadow: 0 8px 18px -8px rgba(20, 20, 80, 0.45);
+  animation: skyCloud 9s ease-in-out infinite;
+}
+.sky-cloud::before {
+  content: "";
+  position: absolute;
+  left: 22%;
+  bottom: 40%;
+  width: 52%;
+  height: 120%;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.9);
+}
+.sky-star {
+  position: absolute;
+  border-radius: 9999px;
+  background: #fff;
+  box-shadow: 0 0 6px 2px rgba(255, 255, 255, 0.8);
+  animation: skyTwinkle 2.8s ease-in-out infinite;
+}
+@keyframes skyFloat {
+  0%, 100% { transform: translateY(0) rotateX(8deg) rotateY(-12deg); }
+  50% { transform: translateY(-6px) rotateX(-6deg) rotateY(12deg); }
+}
+@keyframes skyPulse {
+  0%, 100% { opacity: 0.75; transform: scale(0.96); }
+  50% { opacity: 1; transform: scale(1.06); }
+}
+@keyframes skyRoll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@keyframes skyCloud {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(22%); }
+}
+@keyframes skyTwinkle {
+  0%, 100% { opacity: 0.25; transform: scale(0.6); }
+  50% { opacity: 1; transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sky-orb *, .sky-orb *::before { animation: none !important; }
+}
