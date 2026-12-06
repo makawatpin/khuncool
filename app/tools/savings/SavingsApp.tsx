@@ -944,6 +944,15 @@ export default function SavingsApp() {
             <p className="mb-4 text-xs leading-[1.55] text-[#7C8494] md:mb-[18px] md:text-[13.5px]">
               {exportSubtitle}
             </p>
+            <label className="mb-4 flex items-center gap-2 text-[13px] font-semibold text-[#7C8494] md:mb-[18px]">
+              ชั้นเรียน/ห้อง
+              <input
+                value={room}
+                onChange={(e) => editRoom(e.target.value)}
+                placeholder="เช่น ป.1"
+                className="min-w-0 flex-1 rounded-[10px] border-[1.5px] border-[#D3D8E1] bg-white px-[11px] py-1.5 text-sm font-semibold text-ink outline-none focus:border-[#C2500B]"
+              />
+            </label>
             <button
               type="button"
               onClick={exportExcel}
@@ -1164,7 +1173,17 @@ export default function SavingsApp() {
         <div>
           {/* Desktop header row */}
           <div className="mb-3.5 hidden items-center gap-2.5 md:flex">
-            <h1 className="m-0 flex-1 text-lg font-bold">รายชื่อ · ห้อง {room}</h1>
+            <h1 className="m-0 flex flex-1 items-center gap-2 text-lg font-bold">
+              <span className="whitespace-nowrap">รายชื่อ · ห้อง</span>
+              <input
+                value={room}
+                onChange={(e) => editRoom(e.target.value)}
+                placeholder="เช่น ป.1"
+                aria-label="ชั้นเรียน/ห้อง (แก้ไขได้)"
+                title="คลิกเพื่อแก้ชั้นเรียน เช่น ป.1"
+                className="w-28 rounded-[10px] border-[1.5px] border-transparent bg-transparent px-2 py-0.5 text-lg font-bold outline-none hover:border-[#D3D8E1] focus:border-[#C2500B] focus:bg-white"
+              />
+            </h1>
             {backdating && (
               <span className="flex-none whitespace-nowrap rounded-pill bg-[#C2500B] px-2.5 py-1 text-[11px] font-bold text-white">
                 ● บันทึกย้อนหลัง
