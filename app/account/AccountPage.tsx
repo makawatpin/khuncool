@@ -1,18 +1,19 @@
 "use client";
 
 import Link from "@/components/SiteLink";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { PROVINCES, TEACHING_LEVELS } from "@/lib/auth/signupOptions";
 import { useAuth } from "@/lib/auth/AuthProvider";
 import { AccountForm } from "@/components/AccountSheet";
 import ReportHeaderCard from "@/components/ReportHeaderCard";
 import { getKhuncoolLocalStorageKeys } from "@/lib/khuncoolLocalKeys";
+import { getPendingSyncApps } from "@/lib/useCloudSync";
 
 const GUEST_PERKS = [
   { mark: "✓", color: "text-success", text: "ใช้ได้ครบทุกเครื่องมือ ไม่จำกัด" },
   { mark: "✓", color: "text-success", text: "ไม่ต้องกรอกอะไรเลย เปิดใช้ทันที" },
-  { mark: "✗", color: "text-danger", text: "เปลี่ยนเครื่องแล้วข้อมูลไม่ตามไป" },
-  { mark: "✗", color: "text-danger", text: "ล้างเบราว์เซอร์ = ข้อมูลหาย" },
+  { mark: "✗", color: "text-error", text: "เปลี่ยนเครื่องแล้วข้อมูลไม่ตามไป" },
+  { mark: "✗", color: "text-error", text: "ล้างเบราว์เซอร์ = ข้อมูลหาย" },
 ];
 
 const MEMBER_PERKS = [
@@ -175,6 +176,9 @@ function MemberAccount() {
     school?: string;
     province?: string;
     level?: string;
+    consent_at?: string;
+    avatar_url?: string;
+    picture?: string;
   };
   const email = user?.email || "";
   // Lazy-initialized from `user_metadata`/localStorage on first render
@@ -191,6 +195,32 @@ function MemberAccount() {
   const [note, setNote] = useState("");
   const [signingOut, setSigningOut] = useState(false);
   const [keyCount] = useState(() => getKhuncoolLocalStorageKeys().length);
+  const [pendingSync] = useState(() => getPendingSyncApps());
+  // Guard on `window`, not `navigator`: Node has a global `navigator` whose
+  // `onLine` is undefined, which would read as offline.
+  const [online, setOnline] = useState(() =>
+    typeof window === "undefined" ? true : window.navigator.onLine !== false,
+  );
+  useEffect(() => {
+    const up = () => setOnline(true);
+    const down = () => setOnline(false);
+    window.addEventListener("online", up);
+    window.addEventListener("offline", down);
+    return () => {
+      window.removeEventListener("online", up);
+      window.removeEventListener("offline", down);
+    };
+  }, []);
+
+  // Which ways this account can sign in. A Google-only account has no
+  // password, so offering a password-reset link would only confuse.
+  const appMeta = (user?.app_metadata || {}) as { provider?: string; providers?: string[] };
+  const providers = appMeta.providers ?? (appMeta.provider ? [appMeta.provider] : ["email"]);
+  const hasPassword = providers.includes("email");
+  const usesGoogle = providers.includes("google");
+
+  const avatarUrl = meta.avatar_url || meta.picture || "";
+  const [avatarFailed, setAvatarFailed] = useState(false);
 
   const displayName = meta.full_name || "ครูของ khuncool";
   const initial = ((meta.full_name || email || "?").trim().charAt(0) || "?").toUpperCase();
@@ -228,17 +258,13 @@ function MemberAccount() {
 
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState("");
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
 
-  // Typing the words guards against a stray tap: this cannot be undone.
+  // Typing the words (in our own dialog — in-app browsers such as LINE and
+  // Facebook block window.prompt) guards against a stray tap: this cannot be
+  // undone.
   const handleDeleteAccount = async () => {
-    const typed = window.prompt(
-      "ลบบัญชีและข้อมูลทั้งหมดถาวร (รายชื่อ เช็กชื่อ แปรงฟัน ดื่มนม ออมเงิน โฮมรูม ห้องเรียน และคลังคำถาม) กู้คืนไม่ได้\n\nแนะนำให้ส่งออก Excel เก็บไว้ก่อน\n\nพิมพ์คำว่า ลบบัญชี เพื่อยืนยัน",
-    );
-    if (typed === null) return;
-    if (typed.trim() !== "ลบบัญชี") {
-      setDeleteError("พิมพ์ไม่ตรง — ยังไม่ได้ลบบัญชี");
-      return;
-    }
+    setConfirmingDelete(false);
     setDeleting(true);
     setDeleteError("");
     const r = await deleteAccount();
@@ -257,18 +283,50 @@ function MemberAccount() {
   return (
     <main className="flex-1 w-full max-w-[1160px] mx-auto bg-white px-6 py-9 pb-16">
       <div className="mb-5 flex flex-wrap items-center gap-[18px] rounded-card-lg border border-border bg-surface-card p-6">
-        <div className="flex h-16 w-16 flex-none items-center justify-center rounded-full bg-gradient-to-br from-primary to-teal-600 text-[26px] font-bold text-white">
-          {initial}
-        </div>
+        {avatarUrl && !avatarFailed ? (
+          // eslint-disable-next-line @next/next/no-img-element -- small remote Google photo
+          <img
+            src={avatarUrl}
+            alt=""
+            referrerPolicy="no-referrer"
+            onError={() => setAvatarFailed(true)}
+            className="h-16 w-16 flex-none rounded-full border border-border object-cover"
+          />
+        ) : (
+          <div className="flex h-16 w-16 flex-none items-center justify-center rounded-full bg-gradient-to-br from-primary to-teal-600 text-[26px] font-bold text-white">
+            {initial}
+          </div>
+        )}
         <div className="min-w-[200px] flex-1">
           <div className="text-[22px] font-bold tracking-tight text-ink">{displayName}</div>
           <div className="text-[13.5px] text-ink-secondary">{email}</div>
           <div className="mt-0.5 text-[12.5px] text-ink-faint">{schoolLine}</div>
+          <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11.5px] text-ink-faint">
+            {user?.created_at && (
+              <>
+                <span>สมาชิกตั้งแต่ {thaiMonthYear(user.created_at)}</span>
+                <span aria-hidden="true">·</span>
+              </>
+            )}
+            <span>
+              เข้าสู่ระบบด้วย{" "}
+              {[usesGoogle && "Google", hasPassword && "อีเมล"].filter(Boolean).join(" และ ")}
+            </span>
+            {meta.consent_at && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span>
+                  ยอมรับ{" "}
+                  <Link href="/privacy" className="underline hover:text-primary">
+                    นโยบายข้อมูลส่วนบุคคล
+                  </Link>{" "}
+                  เมื่อ {thaiDate(meta.consent_at)}
+                </span>
+              </>
+            )}
+          </div>
         </div>
-        <div className="flex items-center gap-2 whitespace-nowrap rounded-pill bg-success-bg px-[15px] py-[9px] text-[13px] font-semibold text-success">
-          <span className="h-2 w-2 rounded-full bg-success" />
-          ซิงก์ทุกเครื่องแล้ว
-        </div>
+        <SyncBadge online={online} pending={pendingSync} />
       </div>
 
       <div className="grid grid-cols-1 items-start gap-5 [grid-template-columns:repeat(auto-fit,minmax(340px,1fr))]">
@@ -432,13 +490,23 @@ function MemberAccount() {
           <div className="rounded-card-lg border border-border bg-surface-card p-6">
             <h3 className="m-0 mb-2.5 text-base font-bold text-ink">บัญชีและความปลอดภัย</h3>
             <div className="flex flex-col gap-0.5">
-              <button
-                type="button"
-                onClick={sendReset}
-                className="flex w-full items-center gap-2.5 rounded-[11px] px-2.5 py-[11px] text-left text-[13.5px] text-ink transition-colors hover:bg-surface-light"
-              >
-                🔑 ส่งลิงก์เปลี่ยนรหัสผ่านไปที่อีเมล
-              </button>
+              {hasPassword ? (
+                <button
+                  type="button"
+                  onClick={sendReset}
+                  className="flex w-full items-center gap-2.5 rounded-[11px] px-2.5 py-[11px] text-left text-[13.5px] text-ink transition-colors hover:bg-surface-light"
+                >
+                  🔑 ส่งลิงก์เปลี่ยนรหัสผ่านไปที่อีเมล
+                </button>
+              ) : (
+                <div className="flex items-start gap-2.5 rounded-[11px] px-2.5 py-[11px] text-[13.5px] text-ink-secondary">
+                  <span aria-hidden="true">🔐</span>
+                  <span>
+                    บัญชีนี้เข้าสู่ระบบด้วย Google — ไม่มีรหัสผ่านแยก
+                    จัดการความปลอดภัยได้ที่บัญชี Google ของคุณ
+                  </span>
+                </div>
+              )}
               <button
                 type="button"
                 disabled={signingOut}
@@ -451,7 +519,7 @@ function MemberAccount() {
                 type="button"
                 disabled={signingOut}
                 onClick={() => handleSignOut(false)}
-                className="flex w-full items-center gap-2.5 rounded-[11px] px-2.5 py-[11px] text-left text-[13.5px] text-danger transition-colors hover:bg-error-bg disabled:opacity-60"
+                className="flex w-full items-center gap-2.5 rounded-[11px] px-2.5 py-[11px] text-left text-[13.5px] text-error transition-colors hover:bg-error-bg disabled:opacity-60"
               >
                 🚪 ออกจากระบบและล้างข้อมูลในเครื่องนี้
               </button>
@@ -463,8 +531,11 @@ function MemberAccount() {
               <button
                 type="button"
                 disabled={deleting || signingOut}
-                onClick={handleDeleteAccount}
-                className="flex w-full items-center gap-2.5 rounded-[11px] px-2.5 py-[11px] text-left text-[13.5px] font-semibold text-danger transition-colors hover:bg-error-bg disabled:opacity-60"
+                onClick={() => {
+                  setDeleteError("");
+                  setConfirmingDelete(true);
+                }}
+                className="flex w-full items-center gap-2.5 rounded-[11px] px-2.5 py-[11px] text-left text-[13.5px] font-semibold text-error transition-colors hover:bg-error-bg disabled:opacity-60"
               >
                 🗑 {deleting ? "กำลังลบบัญชี…" : "ลบบัญชีและข้อมูลทั้งหมดถาวร"}
               </button>
@@ -472,12 +543,140 @@ function MemberAccount() {
                 ลบบัญชีและข้อมูลที่ซิงก์ไว้ทั้งหมด รวมถึงข้อมูลในเครื่องนี้ กู้คืนไม่ได้
               </p>
               {deleteError && (
-                <p className="mt-1 px-2.5 text-[12px] font-semibold text-danger">{deleteError}</p>
+                <p className="mt-1 px-2.5 text-[12px] font-semibold text-error">{deleteError}</p>
               )}
             </div>
           </div>
         </div>
       </div>
+
+      {confirmingDelete && (
+        <DeleteAccountDialog
+          onCancel={() => setConfirmingDelete(false)}
+          onConfirm={handleDeleteAccount}
+        />
+      )}
     </main>
   );
+}
+
+function SyncBadge({ online, pending }: { online: boolean; pending: string[] }) {
+  const warn = "bg-warning/15 text-warning";
+  const [tone, dot, text, title] = !online
+    ? [warn, "bg-warning", "ออฟไลน์อยู่", "จะซิงก์ให้อัตโนมัติเมื่อกลับมาออนไลน์"]
+    : pending.length
+      ? [
+          warn,
+          "bg-warning",
+          `รอซิงก์ ${pending.length} แอป`,
+          `ยังไม่ได้ส่งขึ้นบัญชี: ${pending.join(", ")} — เปิดแอปนั้นขณะออนไลน์เพื่อส่งขึ้น`,
+        ]
+      : [
+          "bg-success-bg text-success",
+          "bg-success",
+          "ซิงก์อัตโนมัติเปิดอยู่",
+          "ข้อมูลที่แก้ในเครื่องนี้ส่งขึ้นบัญชีครบแล้ว",
+        ];
+  return (
+    <div
+      title={title}
+      className={`flex items-center gap-2 whitespace-nowrap rounded-pill px-[15px] py-[9px] text-[13px] font-semibold ${tone}`}
+    >
+      <span className={`h-2 w-2 rounded-full ${dot}`} />
+      {text}
+    </div>
+  );
+}
+
+const DELETE_WORD = "ลบบัญชี";
+
+function DeleteAccountDialog({
+  onCancel,
+  onConfirm,
+}: {
+  onCancel: () => void;
+  onConfirm: () => void;
+}) {
+  const [typed, setTyped] = useState("");
+  const ok = typed.trim() === DELETE_WORD;
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onCancel();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onCancel]);
+
+  return (
+    <div
+      className="fixed inset-0 z-[9800] flex items-center justify-center bg-ink/50 p-4"
+      onClick={onCancel}
+    >
+      <div
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="delete-account-title"
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-[400px] rounded-card-lg border border-border bg-surface-card p-6 shadow-device-frame"
+      >
+        <h2 id="delete-account-title" className="mb-2 text-[18px] font-bold text-error">
+          ลบบัญชีถาวร?
+        </h2>
+        <p className="mb-3 text-[13.5px] leading-[1.65] text-ink-secondary">
+          ข้อมูลทั้งหมดจะถูกลบและกู้คืนไม่ได้ — รายชื่อ เช็กชื่อ แปรงฟัน ดื่มนม ออมเงิน
+          โฮมรูม ห้องเรียน และคลังคำถาม ทั้งบนบัญชีและในเครื่องนี้
+        </p>
+        <p className="mb-4 rounded-card-sm bg-surface-light px-3 py-2 text-[12.5px] text-ink-secondary">
+          💡 แนะนำให้ส่งออก Excel จากแต่ละแอปเก็บไว้ก่อน
+        </p>
+        <label
+          htmlFor="delete-account-confirm"
+          className="mb-1.5 block text-xs font-semibold text-ink-secondary"
+        >
+          พิมพ์คำว่า <b className="text-error">{DELETE_WORD}</b> เพื่อยืนยัน
+        </label>
+        <input
+          id="delete-account-confirm"
+          value={typed}
+          onChange={(e) => setTyped(e.target.value)}
+          autoFocus
+          autoComplete="off"
+          className="mb-4 w-full rounded-[11px] border border-border-strong bg-surface-card px-3.5 py-2.5 text-sm text-ink outline-none focus:border-error focus:ring-3 focus:ring-error/20"
+        />
+        <div className="flex gap-2.5">
+          <button
+            type="button"
+            onClick={onCancel}
+            className="flex-1 rounded-[11px] border border-border py-2.5 text-sm font-semibold text-ink hover:bg-surface-light"
+          >
+            ยกเลิก
+          </button>
+          <button
+            type="button"
+            onClick={onConfirm}
+            disabled={!ok}
+            className="flex-1 rounded-[11px] bg-error py-2.5 text-sm font-semibold text-white transition-opacity disabled:opacity-40"
+          >
+            ลบบัญชีถาวร
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function thaiMonthYear(iso: string) {
+  return new Date(iso).toLocaleDateString("th-TH", {
+    timeZone: "Asia/Bangkok",
+    month: "short",
+    year: "numeric",
+  });
+}
+
+function thaiDate(iso: string) {
+  return new Date(iso).toLocaleDateString("th-TH", {
+    timeZone: "Asia/Bangkok",
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
 }

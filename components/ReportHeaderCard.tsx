@@ -141,13 +141,13 @@ function HeaderForm({
           <button
             type="button"
             onClick={() => setDraft((d) => ({ ...d, logo: "" }))}
-            className="text-[13px] text-danger"
+            className="text-[13px] text-error"
           >
             ลบโลโก้
           </button>
         )}
       </div>
-      {error && <p className="mb-3 text-xs text-danger">{error}</p>}
+      {error && <p className="mb-3 text-xs text-error">{error}</p>}
 
       <label htmlFor="rh-school" className="mb-1.5 block text-xs font-semibold text-ink-secondary">
         ชื่อโรงเรียน

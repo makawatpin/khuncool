@@ -54,6 +54,29 @@ function backupKey(key: string) {
   return `khuncool.__backup.${key}`;
 }
 
+/**
+ * Apps with changes on this device that have not reached the account yet
+ * (their "dirty" flag is set), named for the teacher. Empty when everything
+ * this device changed has been pushed, or when storage is unavailable.
+ */
+export function getPendingSyncApps(): string[] {
+  if (typeof window === "undefined") return [];
+  const prefix = "khuncool.__dirty.";
+  const names: string[] = [];
+  try {
+    for (let i = 0; i < window.localStorage.length; i++) {
+      const k = window.localStorage.key(i);
+      if (k?.startsWith(prefix)) {
+        const key = k.slice(prefix.length);
+        names.push(APP_NAME[key] ?? key);
+      }
+    }
+  } catch {
+    /* ignore */
+  }
+  return names;
+}
+
 function setDirty(key: string, dirty: boolean) {
   try {
     if (dirty) window.localStorage.setItem(dirtyKey(key), "1");
