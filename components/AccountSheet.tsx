@@ -9,6 +9,15 @@ import {
   type ReactNode,
 } from "react";
 import { useAuth } from "@/lib/auth/AuthProvider";
+import {
+  PROVINCES,
+  REFERRAL_OTHER,
+  REFERRAL_SOURCES,
+  TEACHING_LEVELS,
+} from "@/lib/auth/signupOptions";
+
+const FIELD_CLASS =
+  "w-full rounded-[11px] border border-border-strong bg-surface-card px-3.5 py-2.5 text-sm text-ink outline-none focus:border-primary focus:ring-3 focus:ring-primary/20";
 
 /* ---------------------------------------------------------------------- */
 /* Context                                                                */
@@ -69,6 +78,11 @@ export function AccountForm({
   const [tab, setTab] = useState<AccountTab>("signup");
   const [name, setName] = useState("");
   const [school, setSchool] = useState("");
+  const [province, setProvince] = useState("");
+  const [level, setLevel] = useState("");
+  const [source, setSource] = useState("");
+  const [sourceOther, setSourceOther] = useState("");
+  const [consent, setConsent] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
@@ -80,6 +94,20 @@ export function AccountForm({
       setErr("กรอกอีเมลและรหัสผ่านก่อนนะ");
       return;
     }
+    if (tab === "signup") {
+      if (!name.trim() || !school.trim() || !province || !level || !source) {
+        setErr("กรอกชื่อ โรงเรียน จังหวัด ระดับชั้น และช่องทางที่รู้จักก่อนนะ");
+        return;
+      }
+      if (source === REFERRAL_OTHER && !sourceOther.trim()) {
+        setErr("ระบุช่องทางที่รู้จักด้วยนะ");
+        return;
+      }
+      if (!consent) {
+        setErr("ติ๊กยอมรับนโยบายข้อมูลส่วนบุคคลก่อนสมัครนะ");
+        return;
+      }
+    }
     setBusy(true);
     setErr("");
     setNote("");
@@ -87,7 +115,14 @@ export function AccountForm({
     try {
       const result =
         tab === "signup"
-          ? await signUp(email, password, { fullName: name, school })
+          ? await signUp(email, password, {
+              fullName: name.trim(),
+              school: school.trim(),
+              province,
+              level,
+              source,
+              sourceOther: source === REFERRAL_OTHER ? sourceOther.trim() : "",
+            })
           : tab === "reset"
             ? await resetPassword(email)
             : await signIn(email, password);
@@ -207,8 +242,7 @@ export function AccountForm({
         <>
           <div className="mb-3.5">
             <label className="mb-1.5 block text-xs font-semibold text-ink-secondary">
-              ชื่อ-นามสกุล{" "}
-              <span className="font-normal text-ink-faint">(ไม่ใส่ก็ได้)</span>
+              ชื่อ-นามสกุล
             </label>
             <input
               value={name}
@@ -219,15 +253,76 @@ export function AccountForm({
           </div>
           <div className="mb-3.5">
             <label className="mb-1.5 block text-xs font-semibold text-ink-secondary">
-              โรงเรียน{" "}
-              <span className="font-normal text-ink-faint">(ไม่ใส่ก็ได้)</span>
+              โรงเรียน
             </label>
             <input
               value={school}
               onChange={(e) => setSchool(e.target.value)}
               placeholder="เช่น โรงเรียนบ้านหนองคูล"
-              className="w-full rounded-[11px] border border-border-strong bg-surface-card px-3.5 py-2.5 text-sm text-ink outline-none focus:border-primary focus:ring-3 focus:ring-primary/20"
+              className={FIELD_CLASS}
             />
+          </div>
+          <div className="mb-3.5 grid grid-cols-2 gap-2.5">
+            <div>
+              <label className="mb-1.5 block text-xs font-semibold text-ink-secondary">
+                จังหวัดของโรงเรียน
+              </label>
+              <select
+                value={province}
+                onChange={(e) => setProvince(e.target.value)}
+                className={FIELD_CLASS}
+              >
+                <option value="">เลือกจังหวัด</option>
+                {PROVINCES.map((p) => (
+                  <option key={p} value={p}>
+                    {p}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="mb-1.5 block text-xs font-semibold text-ink-secondary">
+                ระดับชั้นที่สอน
+              </label>
+              <select
+                value={level}
+                onChange={(e) => setLevel(e.target.value)}
+                className={FIELD_CLASS}
+              >
+                <option value="">เลือกระดับชั้น</option>
+                {TEACHING_LEVELS.map((l) => (
+                  <option key={l} value={l}>
+                    {l}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+          <div className="mb-3.5">
+            <label className="mb-1.5 block text-xs font-semibold text-ink-secondary">
+              รู้จัก khuncool จากช่องทางไหน
+            </label>
+            <select
+              value={source}
+              onChange={(e) => setSource(e.target.value)}
+              className={FIELD_CLASS}
+            >
+              <option value="">เลือกช่องทาง</option>
+              {REFERRAL_SOURCES.map((s) => (
+                <option key={s} value={s}>
+                  {s}
+                </option>
+              ))}
+            </select>
+            {source === REFERRAL_OTHER && (
+              <input
+                value={sourceOther}
+                onChange={(e) => setSourceOther(e.target.value)}
+                placeholder="ระบุช่องทาง"
+                maxLength={80}
+                className={`${FIELD_CLASS} mt-2`}
+              />
+            )}
           </div>
         </>
       )}
@@ -265,6 +360,28 @@ export function AccountForm({
             className="w-full rounded-[11px] border border-border-strong bg-surface-card px-3.5 py-2.5 text-sm text-ink outline-none focus:border-primary focus:ring-3 focus:ring-primary/20"
           />
         </div>
+      )}
+
+      {tab === "signup" && (
+        <label className="mb-3.5 flex items-start gap-2 text-[12.5px] leading-relaxed text-ink-secondary">
+          <input
+            type="checkbox"
+            checked={consent}
+            onChange={(e) => setConsent(e.target.checked)}
+            className="mt-0.5 h-4 w-4 flex-none accent-primary"
+          />
+          <span>
+            ฉันยอมรับ{" "}
+            <a
+              href="/privacy"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-primary underline"
+            >
+              นโยบายข้อมูลส่วนบุคคล
+            </a>
+          </span>
+        </label>
       )}
 
       {err && (

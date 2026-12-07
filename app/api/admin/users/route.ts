@@ -24,6 +24,12 @@ export async function GET(request: Request) {
       email: u.email ?? "",
       fullName: (u.user_metadata?.full_name as string) || "",
       school: (u.user_metadata?.school as string) || "",
+      province: (u.user_metadata?.province as string) || "",
+      level: (u.user_metadata?.level as string) || "",
+      source:
+        [u.user_metadata?.source, u.user_metadata?.source_other]
+          .filter((v) => typeof v === "string" && v)
+          .join(": ") || "",
       createdAt: u.created_at,
       lastSignInAt: u.last_sign_in_at ?? null,
     }))

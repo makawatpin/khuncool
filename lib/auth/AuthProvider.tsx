@@ -71,6 +71,11 @@ type AuthResult = { ok: true; confirm?: boolean } | { ok: false; error: string }
 interface ProfileMeta {
   fullName?: string;
   school?: string;
+  /** Sign-up only: extra questions. */
+  province?: string;
+  level?: string;
+  source?: string;
+  sourceOther?: string;
 }
 
 interface AuthContextValue {
@@ -163,6 +168,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             data: {
               full_name: meta?.fullName || "",
               school: meta?.school || "",
+              province: meta?.province || "",
+              level: meta?.level || "",
+              source: meta?.source || "",
+              source_other: meta?.sourceOther || "",
+              consent_at: new Date().toISOString(),
             },
           },
         });

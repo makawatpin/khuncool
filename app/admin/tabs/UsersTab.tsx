@@ -10,6 +10,9 @@ interface AdminUser {
   email: string;
   fullName: string;
   school: string;
+  province: string;
+  level: string;
+  source: string;
   createdAt: string;
   lastSignInAt: string | null;
 }
@@ -68,6 +71,9 @@ export default function UsersTab() {
               <th className="p-3">อีเมล</th>
               <th className="p-3">ชื่อ</th>
               <th className="p-3">โรงเรียน</th>
+              <th className="p-3">จังหวัด</th>
+              <th className="p-3">ระดับชั้น</th>
+              <th className="p-3">รู้จักจาก</th>
               <th className="p-3">สมัครเมื่อ</th>
               <th className="p-3">ล็อกอินล่าสุด</th>
             </tr>
@@ -85,6 +91,9 @@ export default function UsersTab() {
                 </td>
                 <td className="p-3">{u.fullName || "-"}</td>
                 <td className="p-3">{u.school || "-"}</td>
+                <td className="p-3">{u.province || "-"}</td>
+                <td className="p-3">{u.level || "-"}</td>
+                <td className="p-3">{u.source || "-"}</td>
                 {/* Thai calendar days, not the UTC half of the timestamp:
                     slicing it showed anyone who signed up or signed in
                     before 07:00 local under the previous day. */}
