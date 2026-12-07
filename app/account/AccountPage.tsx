@@ -2,6 +2,7 @@
 
 import Link from "@/components/SiteLink";
 import { useState } from "react";
+import { PROVINCES, TEACHING_LEVELS } from "@/lib/auth/signupOptions";
 import { useAuth } from "@/lib/auth/AuthProvider";
 import { AccountForm } from "@/components/AccountSheet";
 import ReportHeaderCard from "@/components/ReportHeaderCard";
@@ -169,7 +170,12 @@ function GuestAccount() {
 
 function MemberAccount() {
   const { user, updateProfile, resetPassword, signOut, deleteAccount } = useAuth();
-  const meta = (user?.user_metadata || {}) as { full_name?: string; school?: string };
+  const meta = (user?.user_metadata || {}) as {
+    full_name?: string;
+    school?: string;
+    province?: string;
+    level?: string;
+  };
   const email = user?.email || "";
   // Lazy-initialized from `user_metadata`/localStorage on first render
   // instead of synced via a `useEffect`+`setState` — this component only
@@ -178,6 +184,8 @@ function MemberAccount() {
   // keeps these in sync with the server after a save.
   const [name, setName] = useState(() => meta.full_name || "");
   const [school, setSchool] = useState(() => meta.school || "");
+  const [province, setProvince] = useState(() => meta.province || "");
+  const [level, setLevel] = useState(() => meta.level || "");
   const [profileSaved, setProfileSaved] = useState("");
   const [savingProfile, setSavingProfile] = useState(false);
   const [note, setNote] = useState("");
@@ -186,11 +194,23 @@ function MemberAccount() {
 
   const displayName = meta.full_name || "ครูของ khuncool";
   const initial = ((meta.full_name || email || "?").trim().charAt(0) || "?").toUpperCase();
-  const schoolLine = meta.school || "ยังไม่ได้ระบุโรงเรียน";
+  const schoolLine =
+    [meta.school, meta.province && `จ.${meta.province}`, meta.level].filter(Boolean).join(" · ") ||
+    "ยังไม่ได้ระบุโรงเรียน";
 
   const saveProfile = async () => {
+    if (!name.trim() || !school.trim() || !province || !level) {
+      setProfileSaved("กรอกให้ครบทุกช่องก่อนนะ");
+      setTimeout(() => setProfileSaved(""), 3000);
+      return;
+    }
     setSavingProfile(true);
-    const r = await updateProfile({ fullName: name, school });
+    const r = await updateProfile({
+      fullName: name.trim(),
+      school: school.trim(),
+      province,
+      level,
+    });
     setSavingProfile(false);
     setProfileSaved(r.ok ? "บันทึกแล้ว ✓" : r.error || "บันทึกไม่สำเร็จ");
     setTimeout(() => setProfileSaved(""), 3000);
@@ -291,7 +311,7 @@ function MemberAccount() {
           <div className="rounded-card-lg border border-border bg-surface-card p-6">
             <h2 className="m-0 mb-1 text-[18px] font-bold text-ink">โปรไฟล์ครู</h2>
             <p className="mb-[18px] text-[13.5px] leading-[1.6] text-ink-secondary">
-              ชื่อและโรงเรียนของคุณ — ไม่กรอกก็ใช้งานได้ปกติ (หัวกระดาษรายงานตั้งได้ในการ์ดด้านล่าง)
+              ชื่อ โรงเรียน จังหวัด และระดับชั้นที่สอน (หัวกระดาษรายงานตั้งได้ในการ์ดด้านล่าง)
             </p>
             <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
               <div>
@@ -316,6 +336,40 @@ function MemberAccount() {
                   className="w-full rounded-[11px] border border-border-strong bg-surface-card px-3.5 py-2.5 text-sm text-ink outline-none focus:border-primary focus:ring-3 focus:ring-primary/20"
                 />
               </div>
+              <div>
+                <label className="mb-1.5 block text-xs font-semibold text-ink-secondary">
+                  จังหวัดของโรงเรียน
+                </label>
+                <select
+                  value={province}
+                  onChange={(e) => setProvince(e.target.value)}
+                  className="w-full rounded-[11px] border border-border-strong bg-surface-card px-3.5 py-2.5 text-sm text-ink outline-none focus:border-primary focus:ring-3 focus:ring-primary/20"
+                >
+                  <option value="">เลือกจังหวัด</option>
+                  {PROVINCES.map((v) => (
+                    <option key={v} value={v}>
+                      {v}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="mb-1.5 block text-xs font-semibold text-ink-secondary">
+                  ระดับชั้นที่สอน
+                </label>
+                <select
+                  value={level}
+                  onChange={(e) => setLevel(e.target.value)}
+                  className="w-full rounded-[11px] border border-border-strong bg-surface-card px-3.5 py-2.5 text-sm text-ink outline-none focus:border-primary focus:ring-3 focus:ring-primary/20"
+                >
+                  <option value="">เลือกระดับชั้น</option>
+                  {TEACHING_LEVELS.map((v) => (
+                    <option key={v} value={v}>
+                      {v}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
             <div className="mt-4 flex items-center gap-3.5">
               <button
@@ -327,7 +381,11 @@ function MemberAccount() {
                 {savingProfile ? "กำลังบันทึก…" : "บันทึกโปรไฟล์"}
               </button>
               {profileSaved && (
-                <span className="text-[12.5px] text-success">{profileSaved}</span>
+                <span
+                  className={`text-[12.5px] ${profileSaved.endsWith("✓") ? "text-success" : "text-error"}`}
+                >
+                  {profileSaved}
+                </span>
               )}
             </div>
           </div>
