@@ -2,6 +2,10 @@ import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin/requireAdmin";
 import { createServiceRoleClient } from "@/lib/supabase/serviceClient";
 import { fetchAllUsers, type UserLister } from "@/lib/admin/fetchAllUsers";
+import { fetchToolEventsDetailed } from "@/lib/admin/fetchAllToolEvents";
+import { toAdminUserRows } from "@/lib/admin/userInsights";
+
+const EVENTS_WINDOW_DAYS = 30;
 
 export async function GET(request: Request) {
   const auth = await requireAdmin(request);
@@ -10,30 +14,24 @@ export async function GET(request: Request) {
   }
 
   const supabase = createServiceRoleClient();
-  let rows;
+  const since = new Date(Date.now() - EVENTS_WINDOW_DAYS * 24 * 60 * 60 * 1000).toISOString();
+
   try {
-    rows = await fetchAllUsers(supabase as unknown as UserLister);
+    const [users, events] = await Promise.all([
+      fetchAllUsers(supabase as unknown as UserLister),
+      fetchToolEventsDetailed(supabase, since),
+    ]);
+    return NextResponse.json({
+      windowDays: EVENTS_WINDOW_DAYS,
+      users: toAdminUserRows(users, events),
+    });
   } catch (error) {
-    const message = error instanceof Error ? error.message : "query failed";
+    const message =
+      error instanceof Error
+        ? error.message
+        : typeof error === "object" && error && "message" in error
+          ? String((error as { message: unknown }).message)
+          : "query failed";
     return NextResponse.json({ error: message }, { status: 500 });
   }
-
-  const users = rows
-    .map((u) => ({
-      id: u.id,
-      email: u.email ?? "",
-      fullName: (u.user_metadata?.full_name as string) || "",
-      school: (u.user_metadata?.school as string) || "",
-      province: (u.user_metadata?.province as string) || "",
-      level: (u.user_metadata?.level as string) || "",
-      source:
-        [u.user_metadata?.source, u.user_metadata?.source_other]
-          .filter((v) => typeof v === "string" && v)
-          .join(": ") || "",
-      createdAt: u.created_at,
-      lastSignInAt: u.last_sign_in_at ?? null,
-    }))
-    .sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
-
-  return NextResponse.json({ users });
 }

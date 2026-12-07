@@ -34,6 +34,7 @@ import {
   AccountSheetOverlay,
 } from "@/components/AccountSheet";
 import { AuthProvider } from "@/lib/auth/AuthProvider";
+import ProfileGate from "@/components/ProfileGate";
 import {
   SupportSheetProvider,
   SupportSheetOverlay,
@@ -137,6 +138,7 @@ gtag('config', '${GA_ID}');`}
                 <Footer />
               </SiteOnly>
               <AccountSheetOverlay />
+              <ProfileGate />
               <SupportSheetOverlay />
             </SupportSheetProvider>
           </AccountSheetProvider>

@@ -81,7 +81,7 @@ export const TABS = [
   {
     key: "users",
     label: "ผู้ใช้",
-    description: "รายชื่อสมาชิกทั้งหมด",
+    description: "สมาชิก ข้อมูลการสมัคร และการใช้งานรายคน",
     Icon: UsersIcon,
   },
   {

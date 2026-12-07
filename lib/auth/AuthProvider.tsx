@@ -76,6 +76,8 @@ interface ProfileMeta {
   level?: string;
   source?: string;
   sourceOther?: string;
+  /** Write consent_at = now (privacy policy accepted). */
+  consent?: boolean;
 }
 
 interface AuthContextValue {
@@ -239,7 +241,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       const supabase = await getSupabase();
       const { data, error } = await supabase.auth.updateUser({
-        data: { full_name: meta.fullName || "", school: meta.school || "" },
+        data: {
+          full_name: meta.fullName || "",
+          school: meta.school || "",
+          // The extra answers are only written when given, so the plain
+          // name/school editor in /account never wipes them.
+          ...(meta.province !== undefined && { province: meta.province }),
+          ...(meta.level !== undefined && { level: meta.level }),
+          ...(meta.source !== undefined && {
+            source: meta.source,
+            source_other: meta.sourceOther || "",
+          }),
+          ...(meta.consent && { consent_at: new Date().toISOString() }),
+        },
       });
       if (error) return { ok: false, error: translate(error.message) };
       setUser(data.user);
