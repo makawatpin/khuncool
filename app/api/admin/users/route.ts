@@ -19,7 +19,8 @@ export async function GET(request: Request) {
   try {
     const [users, events] = await Promise.all([
       fetchAllUsers(supabase as unknown as UserLister),
-      fetchToolEventsDetailed(supabase, since),
+      // Per-user activity only needs signed-in rows; guests are most of the table.
+      fetchToolEventsDetailed(supabase, since, { signedInOnly: true }),
     ]);
     return NextResponse.json({
       windowDays: EVENTS_WINDOW_DAYS,

@@ -23,10 +23,27 @@ function MenuIcon() {
   );
 }
 
+function readTabFromUrl(): TabKey {
+  if (typeof window === "undefined") return "overview";
+  const wanted = new URLSearchParams(window.location.search).get("tab");
+  return TABS.find((t) => t.key === wanted)?.key ?? "overview";
+}
+
 export default function AdminDashboard() {
   const { ready, user } = useAuth();
   const router = useRouter();
-  const [tab, setTab] = useState<TabKey>("overview");
+  // The open tab lives in the URL (?tab=users), so a refresh or a shared link
+  // lands on the same tab instead of jumping back to ภาพรวม. Read lazily:
+  // nothing tab-specific renders until auth is ready, which is client-only,
+  // so there is no server/client mismatch to worry about.
+  const [tab, setTabState] = useState<TabKey>(readTabFromUrl);
+  const setTab = (next: TabKey) => {
+    setTabState(next);
+    const url = new URL(window.location.href);
+    if (next === "overview") url.searchParams.delete("tab");
+    else url.searchParams.set("tab", next);
+    window.history.replaceState(window.history.state, "", url);
+  };
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   useEffect(() => {

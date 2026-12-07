@@ -24,6 +24,12 @@ export type AdminFetchResult<T> = State<T> & {
  *  is visible, and immediately when the tab comes back into view. A failed
  *  background refresh keeps the last good data instead of blanking the
  *  card — a dropped request should not wipe a dashboard someone is reading. */
+/** Last good response per path, kept for the life of the page. Switching
+ *  tabs unmounts a tab and its hook, so without this every return to a tab
+ *  sat on a skeleton while the same data was fetched again. A cached tab now
+ *  shows at once and refreshes in the background. */
+const cache = new Map<string, { data: unknown; at: Date }>();
+
 export function useAdminFetch<T>(
   path: string,
   options: { refreshMs?: number } = {},
@@ -34,10 +40,16 @@ export function useAdminFetch<T>(
   // tools tab's 7/30/90-day toggle) shows "loading" at once rather than the
   // previous range's numbers.
   const [result, setResult] = useState<{ path: string; state: State<T> } | null>(null);
+  const cached = cache.get(path);
   const state: State<T> =
-    result && result.path === path ? result.state : { status: "loading" };
+    result && result.path === path
+      ? result.state
+      : cached
+        ? { status: "ok", data: cached.data as T }
+        : { status: "loading" };
 
-  const [updatedAt, setUpdatedAt] = useState<Date | null>(null);
+  const [fetchedAt, setUpdatedAt] = useState<Date | null>(null);
+  const updatedAt = fetchedAt ?? cached?.at ?? null;
   const [refreshing, setRefreshing] = useState(false);
   const [tick, setTick] = useState(0);
   /** The path whose data is currently on screen, if any. */
@@ -45,7 +57,7 @@ export function useAdminFetch<T>(
 
   useEffect(() => {
     let cancelled = false;
-    const showing = () => shownPath.current === path;
+    const showing = () => shownPath.current === path || cache.has(path);
     const fail = (error: string) => {
       // Keep the last good data on a failed background refresh.
       if (!cancelled && !showing()) setResult({ path, state: { status: "error", error } });
@@ -69,6 +81,7 @@ export function useAdminFetch<T>(
         const json = (await res.json()) as T;
         if (!cancelled) {
           shownPath.current = path;
+          cache.set(path, { data: json, at: new Date() });
           setResult({ path, state: { status: "ok", data: json } });
           setUpdatedAt(new Date());
         }
