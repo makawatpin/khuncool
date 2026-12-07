@@ -203,7 +203,7 @@ export function KhuncoolOverviewArticle({ config }: { config: OverviewArticleCon
             {config.slug === "digital-teaching-media" ? (
               <p className="m-0 mb-4 text-[14.5px] leading-[1.78] text-[#2E3440] md:text-[15.5px] md:leading-[1.85]">
                 ดูความสามารถและตัวอย่างใช้รายเครื่องมือได้ในบทความหลัก{" "}
-                <Link href="/blog/10-free-teaching-tools">10 สื่อการสอนออนไลน์ใช้ฟรีจาก KhunCool</Link>
+                <Link href="/blog/10-free-teaching-tools">10 สื่อการสอนออนไลน์ใช้ฟรี เลือกให้ตรงกับปัญหาในห้องเรียน</Link>
               </p>
             ) : null}
             <p className="m-0 mb-4 text-[14.5px] leading-[1.78] text-[#2E3440] md:text-[15.5px] md:leading-[1.85]">ดูเนื้อหาเพิ่มเติมได้ที่ <Link href="/media">หน้ารวมสื่อการสอน</Link> หรืออ่าน <Link href="/articles">บทความสำหรับครู</Link> จากทีมคุณคูล</p>

@@ -5,6 +5,8 @@ import { APPS, TOOLS } from "./tools/data";
 
 const BASE_URL = "https://www.khuncool.com";
 
+const NOINDEX_TOOL_ROUTES = new Set(["/classrooms", "/question-sets"]);
+
 export default function sitemap(): MetadataRoute.Sitemap {
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: `${BASE_URL}/`, priority: 1.0 },
@@ -25,7 +27,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: href.split("/").length > 3 ? 0.7 : 0.9,
   }));
 
-  const toolRoutes: MetadataRoute.Sitemap = TOOLS.map((t) => ({
+  /* "My classrooms" and "My question sets" are private workspaces marked
+     noindex in their own metadata. Listing them here would ask Google to
+     index pages that tell it not to, which Search Console flags. */
+  const toolRoutes: MetadataRoute.Sitemap = TOOLS.filter(
+    (t) => !NOINDEX_TOOL_ROUTES.has(t.href),
+  ).map((t) => ({
     url: `${BASE_URL}${t.href}`,
     priority: 0.7,
   }));

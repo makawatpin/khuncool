@@ -132,8 +132,14 @@ export const seoClusterConfigs: Record<string, SeoClusterArticleConfig> = {
      * the head terms belong to the tool page and the numbered-roll queries
      * belong here. Hence "เลขที่" leads every heading below, and the
      * standalone phrase "เกมเป็ดสุ่ม" is gone.
+     *
+     * Dec 2026: three weeks after that change the article still drew
+     * สุ่มเป็ด (64 impressions) and เป็ดสุ่ม (27), down from ~5 a day each.
+     * Thai has no word breaks, so the old leading "เป็ดสุ่มเลขที่" still
+     * contained the head term "เป็ดสุ่ม" verbatim. The title now leads with
+     * "สุ่มเลขที่นักเรียน" and asks the how-to question the page answers.
      */
-    title: "เป็ดสุ่มเลขที่ วิธีสุ่มเลขที่นักเรียน 1-40 ด้วยเป็ดวิ่งแข่ง",
+    title: "สุ่มเลขที่นักเรียน 1-40 ด้วยเป็ดวิ่งแข่ง ทำยังไง ทีละขั้นตอน",
     description: "วิธีสุ่มเลขที่นักเรียนด้วยเป็ดวิ่งแข่ง ใส่เลขที่ 1-30 หรือ 1-40 แล้วปล่อยเป็ดว่ายเข้าเส้นชัย พร้อมขั้นตอนใช้งานจริงและเทียบว่าเมื่อไรควรสุ่มด้วยเลขที่ เมื่อไรควรสุ่มด้วยชื่อ",
     cover: "/assets/duck-race-roll-number-cover.webp",
     coverAlt: "สุ่มเลขที่นักเรียน 1-40 ด้วยเป็ดวิ่งแข่ง",
@@ -168,7 +174,7 @@ export const seoClusterConfigs: Record<string, SeoClusterArticleConfig> = {
       { q: "ถ้ามีนักเรียนขาดเรียนบางเลขที่ ต้องทำยังไง", a: "ลบเลขที่ของคนที่ขาดเรียนออกจากรายการก่อนกดเริ่ม เพื่อไม่ให้สุ่มได้เลขที่ที่ไม่มีคนตอบ" },
       { q: "สุ่มเลขที่กับสุ่มชื่อ ใช้เครื่องมือเดียวกันได้ไหม", a: "ได้ เครื่องมือไม่ได้จำกัดรูปแบบข้อมูล ใส่เป็นตัวเลขหรือชื่อก็สุ่มได้เหมือนกัน เลือกใช้ตามความสะดวกของแต่ละกิจกรรม" },
     ],
-    tags: ["สุ่มเลขที่นักเรียน", "เป็ดสุ่มเลขที่", "สุ่มเลขที่เป็ด", "Duck Race", "เครื่องมือครู"],
+    tags: ["สุ่มเลขที่นักเรียน", "สุ่มเลขที่ 1-40", "สุ่มเลขที่เป็ด", "Duck Race", "เครื่องมือครู"],
   },
   "english-vocabulary-games": {
     slug: "english-vocabulary-games",
