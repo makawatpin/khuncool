@@ -46,6 +46,7 @@ export const CLASS_TOOLS: AppNavItem[] = [
   { href: "/app/questions", title: "สุ่มคำถามหน้าชั้น", short: "สุ่มคำถาม", icon: "🎯", tint: "#FFE4E6" },
   { href: "/app/mystery", title: "กระดานป้ายปริศนา", short: "ป้ายปริศนา", icon: "🎁", tint: "#E1E3FD" },
   { href: "/app/duck-race", title: "แข่งเป็ดสุ่มชื่อ", short: "แข่งเป็ด", icon: "🦆", tint: "#FFF4D6" },
+  { href: "/app/mountain-climb", title: "แข่งปีนเขาสุ่มชื่อ", short: "ปีนเขา", icon: "🧗", tint: "#D0FBEF" },
 ];
 
 export const ALL_APP_PAGES: AppNavItem[] = [HOME, ...DAILY, ...RECORDS, ...CLASS_TOOLS];

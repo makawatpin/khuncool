@@ -39,6 +39,7 @@ export const MOMENTS = [
     links: [
       { label: "วงล้อสุ่มชื่อ", href: "/random-name-picker" },
       { label: "เกมเป็ดสุ่มชื่อ", href: "/duck-race" },
+      { label: "เกมแข่งปีนเขา", href: "/mountain-climb" },
       { label: "สุ่มคำถาม", href: "/random-question" },
     ],
   },
