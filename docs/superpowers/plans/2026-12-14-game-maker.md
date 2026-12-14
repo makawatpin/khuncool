@@ -22,6 +22,7 @@
 - Track use with `useTrackToolUse("game-maker")`.
 - Page name shown to teachers: **"สร้างเกมจากคำศัพท์ของครู"**. Game names: จับคู่ / ตอบคำถาม / บัตรคำพลิก / เรียงตัวอักษร.
 - Minimum items: matching 3, quiz 2, flashcards 1, anagram 1. Matching ≤ 6 pairs per round; quiz ≤ 4 choices; anagram ≤ 14 graphemes.
+- Design rules: spec §5.8. No new theme, no new graphics library; colours/fonts/radii from `app/globals.css` tokens; motion via transform/opacity, 200–300 ms step transitions, 400 ms shake/flip, honour `prefers-reduced-motion`; celebrations via `sideCannons`/`fireworks`/`clearFx` from `app/gift-exchange/fx.ts`. UI tasks (3–7, 9) invoke skills `frontend-design` and `design-taste-frontend` before writing UI, check against `ui-ux-pro-max` (run `python "C:/Users/ErosOwl/.claude/skills/ui-ux-pro-max/scripts/search.py" "<query>" --domain ux`), and finish with `impeccable` polish.
 - Verify each task with `npm test`, `npm run typecheck`, `npm run lint`.
 
 ## Review Focus
