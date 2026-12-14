@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { createElement, type ComponentType } from "react";
+import type { ComponentType } from "react";
 import type { ActivitySet } from "@/lib/activitySets/types";
 import { TEMPLATE_META, type TemplateMeta } from "./meta";
 
@@ -25,17 +25,13 @@ export type GameProps = {
 
 export type TemplateDef = TemplateMeta & { Component: ComponentType<GameProps> };
 
-function ComingSoon() {
-  return createElement("p", null, "เร็ว ๆ นี้");
-}
-
 /* Each game is code-split so the home page and editor never download them.
-   Tasks 4–7 replace these placeholders with import("./<game>/<Game>"). */
+   Games load through import("./<game>/<Game>"). */
 const COMPONENTS: Record<TemplateMeta["id"], ComponentType<GameProps>> = {
   matching: dynamic(() => import("./matching/MatchingGame")),
   quiz: dynamic(() => import("./quiz/QuizGame")),
   flashcards: dynamic(() => import("./flashcards/FlashcardsGame")),
-  anagram: dynamic(async () => ComingSoon),
+  anagram: dynamic(() => import("./anagram/AnagramGame")),
 };
 
 export const TEMPLATES: TemplateDef[] = TEMPLATE_META.map((meta) => ({

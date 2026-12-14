@@ -21,6 +21,7 @@ import {
 } from "@/lib/activitySets/storage";
 import type { ActivityItem, ActivitySet, TemplateId } from "@/lib/activitySets/types";
 import { KcSfx } from "@/lib/kcSfx";
+import { MAX_GRAPHEMES, tooLongCount } from "./templates/anagram/anagramModel";
 import { TEMPLATE_META, missingItems, templateMeta } from "./templates/meta";
 import styles from "./GameMaker.module.css";
 
@@ -159,6 +160,8 @@ export default function SetEditor({
     templateConfig: {},
   };
   const dupes = duplicateOf(rows);
+  const anagramSide = set?.templateConfig.anagram?.side === "b" ? "b" : "a";
+  const tooLong = tooLongCount(validItems, anagramSide);
   const hasContent = rows.some((row) => !isBlank(row));
 
   /** Saves rows (and creates the set from the draft on its first complete row). */
@@ -456,6 +459,12 @@ export default function SetEditor({
             );
           })}
         </ol>
+
+        {tooLong > 0 && (
+          <p className={styles.hint}>
+            ข้อที่ยาวเกิน {MAX_GRAPHEMES} ตัวจะถูกข้ามในเกมเรียงตัวอักษร ({tooLong} ข้อ)
+          </p>
+        )}
 
         <div className={styles.rowTools}>
           <button type="button" className={styles.btnGhost} onClick={addRow} disabled={rows.length >= MAX_ITEMS}>
