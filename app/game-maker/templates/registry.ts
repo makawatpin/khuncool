@@ -32,7 +32,7 @@ function ComingSoon() {
 /* Each game is code-split so the home page and editor never download them.
    Tasks 4–7 replace these placeholders with import("./<game>/<Game>"). */
 const COMPONENTS: Record<TemplateMeta["id"], ComponentType<GameProps>> = {
-  matching: dynamic(async () => ComingSoon),
+  matching: dynamic(() => import("./matching/MatchingGame")),
   quiz: dynamic(() => import("./quiz/QuizGame")),
   flashcards: dynamic(() => import("./flashcards/FlashcardsGame")),
   anagram: dynamic(async () => ComingSoon),
