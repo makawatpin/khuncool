@@ -809,6 +809,22 @@
   font-size: 14.5px;
 }
 
+.chip:disabled {
+  color: var(--color-ink-muted);
+  cursor: wait;
+}
+
+.handoffMsg {
+  margin: 0;
+  color: var(--color-ink-secondary);
+  font-size: 14.5px;
+  font-weight: 700;
+}
+
+.handoffMsg:empty {
+  display: none;
+}
+
 .chip:hover:not([aria-disabled="true"]):not([aria-current="true"]) {
   border-color: var(--color-primary);
   color: var(--color-primary-hover);

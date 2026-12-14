@@ -5,6 +5,7 @@ import { useTrackToolUse } from "@/lib/trackToolEvent";
 import ToolFullscreenFrame from "@/components/ToolFullscreenFrame";
 import ShareActivityButton from "@/components/ShareActivityButton";
 import QuestionSetPicker from "@/components/QuestionSetPicker";
+import { questionsForSet, readFromSetParam } from "@/lib/questionSets/fromSet";
 import stageStyles from "@/components/ToolPresentationLayouts.module.css";
 
 const SAMPLE_QUESTIONS = [
@@ -21,6 +22,15 @@ export default function QuestionApp({ initialQuestions }: { initialQuestions?: r
   const [questions, setQuestions] = useState<string[]>(() =>
     initialQuestions ? [...initialQuestions] : SAMPLE_QUESTIONS,
   );
+  // Handed off from the game maker: only when the page supplied no questions.
+  useEffect(() => {
+    if (initialQuestions !== undefined) return;
+    const id = readFromSetParam(window.location.search);
+    const handed = id ? questionsForSet(id) : null;
+    if (!handed) return;
+    const timer = window.setTimeout(() => setQuestions(handed), 0);
+    return () => window.clearTimeout(timer);
+  }, [initialQuestions]);
   const [used, setUsed] = useState<string[]>([]);
   const [current, setCurrent] = useState("กดปุ่มเพื่อสุ่มคำถาม");
   const [newQ, setNewQ] = useState("");

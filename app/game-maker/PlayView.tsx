@@ -1,9 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useQuestionSets } from "@/lib/questionSets/useQuestionSets";
 import type { ActivitySet, TemplateId } from "@/lib/activitySets/types";
 import { KcSfx } from "@/lib/kcSfx";
 import GameShell from "./GameShell";
+import { HANDOFF_FULL_MESSAGE, planHandoff } from "./handoff";
 import { TEMPLATES, missingItems, templateDef } from "./templates/registry";
 import type { View } from "./view";
 import styles from "./GameMaker.module.css";
@@ -15,15 +18,27 @@ type Props = {
   /** Must be stable (it feeds the game's stable onConfigChange). */
   onConfigChange(setId: string, template: TemplateId, config: Record<string, unknown>): void;
   onNavigate(view: View): void;
+  /** Remembers which question set this activity set was sent to. */
+  onLinkQuestionSet(setId: string, questionSetId: string): void;
 };
 
-export default function PlayView({ set, template, onStart, onConfigChange, onNavigate }: Props) {
+type Tool = { path: string; label: string };
+const TOOLS: Tool[] = [
+  { path: "/random-question", label: "สุ่มคำถาม" },
+  { path: "/mystery-board", label: "Mystery Board" },
+];
+
+export default function PlayView({ set, template, onStart, onConfigChange, onNavigate, onLinkQuestionSet }: Props) {
   const def = templateDef(template);
   const need = missingItems(template, set);
   const [run, setRun] = useState(0);
   const [finished, setFinished] = useState(false);
   const [progress, setProgress] = useState<{ done: number; total: number } | undefined>();
   const [shownTemplate, setShownTemplate] = useState(template);
+  const router = useRouter();
+  const questionSets = useQuestionSets();
+  const [sending, setSending] = useState(false);
+  const [handoffFull, setHandoffFull] = useState(false);
 
   // A new game from the bar or the end screen starts fresh.
   if (shownTemplate !== template) {
@@ -63,6 +78,32 @@ export default function PlayView({ set, template, onStart, onConfigChange, onNav
     KcSfx.play("click");
     onNavigate({ kind: "play", setId: set.id, template: id });
   };
+  // Click-only: writes the a-values to the question library, then opens the tool.
+  const sendTo = (tool: Tool) => {
+    if (sending || !questionSets.hydrated) return;
+    const { store } = questionSets;
+    const plan = planHandoff(
+      set,
+      store.sets.map((q) => q.id),
+      store.sets.length,
+    );
+    if (plan.action === "full") {
+      setHandoffFull(true);
+      return;
+    }
+    setHandoffFull(false);
+    setSending(true);
+    const questions = set.items.map((item) => item.a);
+    let questionSetId: string;
+    if (plan.action === "update") {
+      questionSetId = plan.id;
+      questionSets.updateSet(questionSetId, { name: set.name, questions });
+    } else {
+      questionSetId = questionSets.createSet(set.name, questions);
+      onLinkQuestionSet(set.id, questionSetId);
+    }
+    router.push(`${tool.path}?fromSet=${encodeURIComponent(questionSetId)}`);
+  };
   const edit = () => onNavigate({ kind: "edit", setId: set.id });
   const others = TEMPLATES.filter((t) => t.id !== template && missingItems(t.id, set) === 0);
   const Game = def.Component;
@@ -96,7 +137,24 @@ export default function PlayView({ set, template, onStart, onConfigChange, onNav
             );
           })}
         </div>
+        <div className={styles.switcher}>
+          <span className={styles.switcherLabel}>ส่งไปเครื่องมือ</span>
+          {TOOLS.map((tool) => (
+            <button
+              key={tool.path}
+              type="button"
+              className={styles.chip}
+              disabled={sending || !questionSets.hydrated}
+              onClick={() => sendTo(tool)}
+            >
+              {tool.label}
+            </button>
+          ))}
+        </div>
       </nav>
+      <p className={styles.handoffMsg} role="status">
+        {handoffFull ? HANDOFF_FULL_MESSAGE : ""}
+      </p>
 
       <GameShell title={def.name} progress={progress} onRestart={restart}>
         {need > 0 ? (
@@ -118,6 +176,22 @@ export default function PlayView({ set, template, onStart, onConfigChange, onNav
               <button type="button" className={`${styles.btnGhost} ${styles.stageBtn}`} onClick={edit}>
                 แก้ชุดนี้
               </button>
+            </div>
+            <div className={styles.endOthers}>
+              <p className={styles.endLabel}>ส่งไปเครื่องมืออื่น</p>
+              <div className={styles.endOtherList}>
+                {TOOLS.map((tool) => (
+                  <button
+                    key={tool.path}
+                    type="button"
+                    className={`${styles.btnGhost} ${styles.stageBtn}`}
+                    disabled={sending || !questionSets.hydrated}
+                    onClick={() => sendTo(tool)}
+                  >
+                    {tool.label}
+                  </button>
+                ))}
+              </div>
             </div>
             {others.length > 0 && (
               <div className={styles.endOthers}>

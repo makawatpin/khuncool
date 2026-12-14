@@ -27,6 +27,11 @@ export default function GameMakerApp() {
   const [pendingId, setPendingId] = useState<string | null>(null);
   const [createError, setCreateError] = useState<string | null>(null);
 
+  const linkQuestionSet = useCallback(
+    (setId: string, questionSetId: string) => updateSet(setId, { questionSetId }),
+    [updateSet],
+  );
+
   const navigate = useCallback(
     (next: View, opts: { replace?: boolean } = {}) => {
       const href = `${PATH}${viewToSearch(next)}`;
@@ -114,6 +119,7 @@ export default function GameMakerApp() {
           onStart={onStart}
           onConfigChange={updateTemplateConfig}
           onNavigate={navigate}
+          onLinkQuestionSet={linkQuestionSet}
         />
       </div>
     );

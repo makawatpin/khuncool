@@ -21,6 +21,7 @@ import {
   type Settings,
   type Tile,
 } from "./boardModel";
+import { questionsForSet, readFromSetParam } from "@/lib/questionSets/fromSet";
 import { useBoardSound } from "./useBoardSound";
 
 type Phase = "setup" | "board";
@@ -78,12 +79,25 @@ export default function MysteryBoardApp({ initialSettings, isShared = false }: M
     styles.fsFallback,
   );
 
+  // True while showing questions handed off from the game maker: not written
+  // to saved settings until the teacher edits something.
+  const ephemeralRef = useRef(false);
+
   // โหลดค่าที่บันทึกไว้หลัง mount เท่านั้น กัน hydration mismatch
   useEffect(() => {
     const restoreTimer = window.setTimeout(() => {
-      const restored = initialSettings
-        ? { ...DEFAULT_SETTINGS, ...initialSettings, questions: initialSettings.questions ?? [] }
-        : loadSettings();
+      let restored: Settings;
+      if (initialSettings) {
+        restored = { ...DEFAULT_SETTINGS, ...initialSettings, questions: initialSettings.questions ?? [] };
+      } else {
+        restored = loadSettings();
+        const id = readFromSetParam(window.location.search);
+        const handed = id ? questionsForSet(id) : null;
+        if (handed) {
+          restored = { ...restored, mode: "question", questions: handed };
+          ephemeralRef.current = true;
+        }
+      }
       setSettings(restored);
       setQuestionText(restored.questions.join("\n"));
       setHydrated(true);
@@ -92,11 +106,12 @@ export default function MysteryBoardApp({ initialSettings, isShared = false }: M
   }, [initialSettings]);
 
   useEffect(() => {
-    if (!hydrated || isShared) return;
+    if (!hydrated || isShared || ephemeralRef.current) return;
     saveSettings(settings);
   }, [settings, hydrated, isShared]);
 
   const patchSettings = useCallback((patch: Partial<Settings>) => {
+    ephemeralRef.current = false;
     setSettings((s) => ({ ...s, ...patch }));
   }, []);
 
@@ -240,6 +255,7 @@ export default function MysteryBoardApp({ initialSettings, isShared = false }: M
 
   const handleQuestionText = useCallback((text: string) => {
     setQuestionText(text);
+    ephemeralRef.current = false;
     setSettings((s) => ({ ...s, questions: parseQuestions(text) }));
   }, []);
 
