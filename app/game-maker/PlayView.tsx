@@ -9,9 +9,12 @@ import GameShell from "./GameShell";
 import { HANDOFF_FULL_MESSAGE, planHandoff } from "./handoff";
 import { TEMPLATES, missingItems, templateDef } from "./templates/registry";
 import type { View } from "./view";
+import type { GameMakerRoutes } from "./routes";
 import styles from "./GameMaker.module.css";
 
 type Props = {
+  /** Where the hand-off buttons go (public tools or their /app pages). */
+  routes: GameMakerRoutes;
   set: ActivitySet;
   template: TemplateId;
   onStart(setId: string, template: TemplateId): void;
@@ -23,13 +26,14 @@ type Props = {
 };
 
 type Tool = { path: string; label: string };
-const TOOLS: Tool[] = [
-  { path: "/random-question", label: "สุ่มคำถาม" },
-  { path: "/mystery-board", label: "Mystery Board" },
+const handoffTools = (routes: GameMakerRoutes): Tool[] => [
+  { path: routes.randomQuestion, label: "สุ่มคำถาม" },
+  { path: routes.mysteryBoard, label: "Mystery Board" },
 ];
 
-export default function PlayView({ set, template, onStart, onConfigChange, onNavigate, onLinkQuestionSet }: Props) {
+export default function PlayView({ routes, set, template, onStart, onConfigChange, onNavigate, onLinkQuestionSet }: Props) {
   const def = templateDef(template);
+  const TOOLS = handoffTools(routes);
   const need = missingItems(template, set);
   const [run, setRun] = useState(0);
   const [finished, setFinished] = useState(false);

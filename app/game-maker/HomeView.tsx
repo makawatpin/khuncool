@@ -9,6 +9,8 @@ import styles from "./GameMaker.module.css";
 type Props = {
   sets: ActivitySet[];
   hydrated: boolean;
+  /** Path of the game maker page (public or inside /app). */
+  basePath: string;
   onNavigate(view: View): void;
   onDelete(set: ActivitySet): void;
 };
@@ -25,7 +27,7 @@ export function resumeView(set: ActivitySet): View {
     : { kind: "edit", setId: set.id };
 }
 
-export default function HomeView({ sets, hydrated, onNavigate, onDelete }: Props) {
+export default function HomeView({ sets, hydrated, basePath, onNavigate, onDelete }: Props) {
   return (
     <div className={styles.home}>
       {hydrated && sets.length > 0 && (
@@ -78,7 +80,7 @@ export default function HomeView({ sets, hydrated, onNavigate, onDelete }: Props
           {TEMPLATE_META.map((t) => (
             <li key={t.id}>
               <Link
-                href={`/game-maker${viewToSearch({ kind: "new", template: t.id })}`}
+                href={`${basePath}${viewToSearch({ kind: "new", template: t.id })}`}
                 prefetch={false}
                 className={styles.card}
                 data-template={t.id}

@@ -311,8 +311,8 @@ export default function QuestionSetsApp({ embedded = false }: { embedded?: boole
         <p className="mt-3 text-sm leading-relaxed text-ink-secondary">
           อยากเล่นเป็นเกมจับคู่หรือตอบคำถาม →{" "}
           {embedded ? (
-            // Leaves the app for a public page: a full load, see components/SiteOnly.tsx.
-            <a href="/game-maker" className="font-semibold text-primary">สร้างเกมจากคำศัพท์ของครู</a>
+            // Inside the app the game maker has its own /app page, so stay in the shell.
+            <Link href="/app/game-maker" className="font-semibold text-primary">สร้างเกมจากคำศัพท์ของครู</Link>
           ) : (
             <Link href="/game-maker" className="font-semibold text-primary">สร้างเกมจากคำศัพท์ของครู</Link>
           )}

@@ -10,14 +10,14 @@ import HomeView from "./HomeView";
 import PlayView from "./PlayView";
 import SetEditor, { type CreateInput } from "./SetEditor";
 import { parseView, viewToSearch, type View } from "./view";
+import { PUBLIC_ROUTES, type GameMakerRoutes } from "./routes";
 import styles from "./GameMaker.module.css";
 
-const PATH = "/game-maker";
 const CREATE_FAILED = `สร้างชุดใหม่ไม่ได้ เพราะมีครบ ${MAX_SETS} ชุดแล้ว ลบชุดที่ไม่ใช้ในหน้าแรกก่อน แล้วลองอีกครั้ง`;
 
 /** Home → editor → play, with the view in the query string so Back and
  *  reload both work. */
-export default function GameMakerApp() {
+export default function GameMakerApp({ routes = PUBLIC_ROUTES }: { routes?: GameMakerRoutes } = {}) {
   useTrackToolUse("game-maker");
   const router = useRouter();
   const params = useSearchParams();
@@ -34,11 +34,11 @@ export default function GameMakerApp() {
 
   const navigate = useCallback(
     (next: View, opts: { replace?: boolean } = {}) => {
-      const href = `${PATH}${viewToSearch(next)}`;
+      const href = `${routes.home}${viewToSearch(next)}`;
       if (opts.replace) router.replace(href, { scroll: false });
       else router.push(href);
     },
-    [router],
+    [router, routes.home],
   );
 
   // A draft becomes ?set=<id> only once the new set is really in the store.
@@ -84,7 +84,13 @@ export default function GameMakerApp() {
   if (view.kind === "home") {
     return (
       <div className={styles.app}>
-        <HomeView sets={store.sets} hydrated={hydrated} onNavigate={navigate} onDelete={deleteSet} />
+        <HomeView
+          sets={store.sets}
+          hydrated={hydrated}
+          basePath={routes.home}
+          onNavigate={navigate}
+          onDelete={deleteSet}
+        />
       </div>
     );
   }
@@ -114,6 +120,7 @@ export default function GameMakerApp() {
     return (
       <div className={styles.app}>
         <PlayView
+          routes={routes}
           set={set}
           template={view.template}
           onStart={onStart}
