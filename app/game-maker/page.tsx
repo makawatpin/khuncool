@@ -8,6 +8,12 @@ const TITLE = "สร้างเกมจากคำศัพท์ของ�
 const DESCRIPTION =
   "พิมพ์คำศัพท์หรือโจทย์ของคุณครั้งเดียว แล้วเล่นเป็นเกมจับคู่ ตอบคำถาม บัตรคำพลิก หรือเรียงตัวอักษรบนจอหน้าห้องได้ทันที ใช้ฟรี ไม่ต้องสมัคร วางจาก Excel ได้";
 const URL = "https://www.khuncool.com/game-maker";
+const OG_IMAGE = {
+  url: "https://www.khuncool.com/assets/game-maker/og.jpg",
+  width: 1200,
+  height: 630,
+  alt: "กระดานหน้าห้องที่เล่นได้ 4 เกม จับคู่ ตอบคำถาม บัตรคำพลิก เรียงตัวอักษร จากชุดคำศัพท์ชุดเดียว",
+};
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -22,8 +28,8 @@ export const metadata: Metadata = {
     "สื่อการสอนภาษาอังกฤษ",
   ],
   alternates: { canonical: URL },
-  openGraph: { type: "website", title: TITLE, description: DESCRIPTION, url: URL, locale: "th_TH" },
-  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
+  openGraph: { type: "website", title: TITLE, description: DESCRIPTION, url: URL, locale: "th_TH", images: [OG_IMAGE] },
+  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION, images: [OG_IMAGE.url] },
 };
 
 const HOWTO_STEPS = [

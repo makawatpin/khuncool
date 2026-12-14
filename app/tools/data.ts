@@ -94,7 +94,7 @@ export const TOOLS = [
     title: "สร้างเกมจากคำศัพท์ของครู",
     href: "/game-maker",
     bg: "#E1E3FD",
-    image: "/assets/tool-covers/question-sets.webp",
+    image: "/assets/tool-covers/game-maker.webp",
     short: "พิมพ์คำครั้งเดียว เล่นได้ 4 เกม",
     desc: "พิมพ์หรือวางคำศัพท์กับโจทย์ครั้งเดียว แล้วเล่นเป็นเกมจับคู่ ตอบคำถาม บัตรคำพลิก หรือเรียงตัวอักษรบนจอหน้าห้องได้ทันที",
   },
