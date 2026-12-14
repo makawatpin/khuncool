@@ -18,7 +18,7 @@
 /* The root only holds focus so the keys work; a faint inset ring is
    enough. Controls inside keep the strong 3px ring. */
 .game:focus-visible {
-  outline: 2px solid color-mix(in srgb, var(--color-primary) 30%, transparent);
+  outline: 2px solid color-mix(in srgb, var(--color-primary) 55%, transparent);
   outline-offset: -2px;
   border-radius: var(--radius-card-lg);
 }
@@ -103,12 +103,10 @@
 .faceLabel {
   font-size: var(--kc-fs-body);
   font-weight: 700;
-  opacity: 0.85;
 }
 
 .faceFront .faceLabel {
   color: var(--color-ink-secondary);
-  opacity: 1;
 }
 
 /* Small "tap to flip" cue pinned to the card's foot. Decorative for
@@ -129,7 +127,6 @@
 
 .faceBack .faceHint {
   color: var(--color-surface-card);
-  opacity: 0.85;
 }
 
 /* Short landscape: the card is too low for a footer line; the controls
