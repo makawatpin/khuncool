@@ -73,6 +73,7 @@ export default function FlashcardsGame({ set, config, onConfigChange, onProgress
   const frontLabel = front === "a" ? set.labelA : set.labelB;
   const backLabel = back === "a" ? set.labelA : set.labelB;
   const shownText = state.flipped ? backText : frontText;
+  const shownLabel = state.flipped ? backLabel : frontLabel;
   const last = isLast(state);
 
   const doFlip = useCallback(() => {
@@ -154,7 +155,7 @@ export default function FlashcardsGame({ set, config, onConfigChange, onProgress
             rootRef.current?.focus({ preventScroll: true });
             doFlip();
           }}
-          aria-label={state.flipped ? "พลิกกลับไปหน้าแรก" : "พลิกดูอีกด้าน"}
+          aria-label={`${shownLabel}: ${shownText}. กดเพื่อพลิก`}
         >
           <span className={styles.flipper}>
             <span className={`${styles.face} ${styles.faceFront}`} aria-hidden={state.flipped} style={fs(frontText)}>
@@ -168,6 +169,10 @@ export default function FlashcardsGame({ set, config, onConfigChange, onProgress
           </span>
         </button>
       </div>
+
+      <span className={styles.srOnly} aria-live="polite">
+        {shownLabel}: {shownText}
+      </span>
 
       <div className={styles.controls}>
         <button
