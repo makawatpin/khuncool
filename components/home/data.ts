@@ -40,6 +40,7 @@ export const MOMENTS = [
       { label: "วงล้อสุ่มชื่อ", href: "/random-name-picker" },
       { label: "เกมเป็ดสุ่มชื่อ", href: "/duck-race" },
       { label: "เกมแข่งปีนเขา", href: "/mountain-climb" },
+      { label: "เกมปาโป่ง", href: "/balloon-darts" },
       { label: "สุ่มคำถาม", href: "/random-question" },
     ],
   },

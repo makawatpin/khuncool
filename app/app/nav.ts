@@ -48,6 +48,7 @@ export const CLASS_TOOLS: AppNavItem[] = [
   { href: "/app/game-maker", title: "สร้างเกมจากคำศัพท์", short: "สร้างเกม", icon: "🎮", tint: "#E1E3FD" },
   { href: "/app/duck-race", title: "แข่งเป็ดสุ่มชื่อ", short: "แข่งเป็ด", icon: "🦆", tint: "#FFF4D6" },
   { href: "/app/mountain-climb", title: "แข่งปีนเขาสุ่มชื่อ", short: "ปีนเขา", icon: "🧗", tint: "#D0FBEF" },
+  { href: "/app/balloon-darts", title: "เกมปาโป่งงานวัด", short: "ปาโป่ง", icon: "🎈", tint: "#FFE4E6" },
 ];
 
 export const ALL_APP_PAGES: AppNavItem[] = [HOME, ...DAILY, ...RECORDS, ...CLASS_TOOLS];

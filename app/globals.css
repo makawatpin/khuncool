@@ -1215,3 +1215,117 @@
 @media (prefers-reduced-motion: reduce) {
   .sky-orb *, .sky-orb *::before { animation: none !important; }
 }
+
+/* ---- Balloon darts (/balloon-darts) ---- */
+.darts-stage {
+  cursor: grab;
+  background:
+    radial-gradient(120% 70% at 50% 100%, rgba(255, 150, 70, .32) 0, transparent 55%),
+    radial-gradient(60% 40% at 80% 10%, rgba(120, 90, 255, .25) 0, transparent 70%),
+    linear-gradient(180deg, #1c1447 0%, #2b1a5e 48%, #4a2160 100%);
+}
+.darts-stage:active { cursor: grabbing; }
+.darts-chip {
+  z-index: 10;
+  border-radius: 999px;
+  padding: 6px 13px;
+  background: rgba(28, 16, 60, .62);
+  border: 1px solid rgba(255, 220, 160, .35);
+  color: #fff4dc;
+  font-size: clamp(12px, 1.3vw, 17px);
+  backdrop-filter: blur(6px);
+}
+.darts-chip b { color: #ffd15c; font-size: 1.15em; }
+.darts-hint {
+  border-radius: 999px;
+  padding: 7px 15px;
+  background: rgba(28, 16, 60, .7);
+  color: #fff4dc;
+  font-size: clamp(12px, 1.4vw, 18px);
+  font-weight: 600;
+}
+.darts-hand {
+  font-size: clamp(28px, 3.6vw, 48px);
+  animation: darts-flick 1.6s cubic-bezier(.3, .7, .3, 1) infinite;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .4));
+}
+@keyframes darts-flick {
+  0%, 15% { transform: translateY(18px); opacity: 0; }
+  25% { opacity: 1; }
+  55% { transform: translateY(-46px); opacity: 1; }
+  75%, 100% { transform: translateY(-60px); opacity: 0; }
+}
+.darts-toast {
+  position: absolute;
+  z-index: 12;
+  left: 50%;
+  top: auto;
+  bottom: 22%;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  padding: 8px 18px;
+  background: #fff4dc;
+  color: #7a2a12;
+  font-weight: 700;
+  font-size: clamp(13px, 1.6vw, 21px);
+  box-shadow: 0 10px 30px -8px rgba(0, 0, 0, .5);
+  animation: darts-toast-in .28s cubic-bezier(.2, 1.4, .4, 1);
+  white-space: nowrap;
+}
+@keyframes darts-toast-in { from { transform: translate(-50%, -10px) scale(.9); opacity: 0; } }
+.darts-reveal { background: rgba(20, 10, 40, .45); }
+/* A fair ticket: notched sides, perforation under the header, balloon colour on top. */
+.darts-ticket {
+  --balloon: #e3263f;
+  position: relative;
+  width: min(520px, 86%);
+  border-radius: 18px;
+  background: #fff6e4;
+  box-shadow: 0 30px 60px -18px rgba(0, 0, 0, .6), inset 0 0 0 3px rgba(122, 74, 30, .12);
+  text-align: center;
+  animation: darts-ticket-in .5s cubic-bezier(.2, 1.5, .35, 1);
+  -webkit-mask: radial-gradient(circle 16px at 0 58%, transparent 98%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle 16px at 100% 58%, transparent 98%, #000) right / 51% 100% no-repeat;
+  mask: radial-gradient(circle 16px at 0 58%, transparent 98%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle 16px at 100% 58%, transparent 98%, #000) right / 51% 100% no-repeat;
+}
+@keyframes darts-ticket-in {
+  from { transform: translateY(40px) rotate(-6deg) scale(.7); opacity: 0; }
+}
+.darts-ticket-head {
+  border-radius: 18px 18px 0 0;
+  background: var(--balloon);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, .28), rgba(0, 0, 0, .08));
+  color: #fff;
+  padding: clamp(12px, 2vw, 20px) 16px clamp(10px, 1.8vw, 18px);
+  font-weight: 700;
+  font-size: clamp(15px, 2vw, 24px);
+  text-shadow: 0 2px 0 rgba(0, 0, 0, .18);
+  border-bottom: 3px dashed rgba(122, 74, 30, .35);
+}
+.darts-ticket-body { padding: clamp(18px, 3vw, 34px) clamp(18px, 3vw, 34px) clamp(18px, 2.6vw, 28px); }
+.darts-ticket-text {
+  font-family: var(--font-anuphan, "Anuphan"), sans-serif;
+  font-weight: 700;
+  color: #4a230c;
+  font-size: clamp(26px, 5vw, 64px);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  margin-bottom: clamp(14px, 2.4vw, 26px);
+}
+.darts-ticket-btn {
+  border: 0;
+  border-radius: 999px;
+  padding: clamp(10px, 1.4vw, 15px) clamp(22px, 3vw, 36px);
+  background: #e3263f;
+  color: #fff;
+  font-weight: 700;
+  font-size: clamp(14px, 1.6vw, 20px);
+  cursor: pointer;
+  box-shadow: 0 6px 0 #9e1427;
+}
+.darts-ticket-btn:active { transform: translateY(3px); box-shadow: 0 3px 0 #9e1427; }
+.darts-ticket-btn:focus-visible { outline: 3px solid #ffd15c; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  .darts-hand, .darts-toast, .darts-ticket { animation: none; }
+}
