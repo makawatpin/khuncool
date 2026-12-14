@@ -1,0 +1,324 @@
+/* Quiz. Sizes are stage units (cqi/cqb) and the --kc-* tokens from the
+   stage; colours are site tokens only. Motion is transform/opacity. */
+
+.game {
+  --q-slide: 260ms;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--kc-gap);
+  width: 100%;
+  height: 100%;
+  outline: none;
+  font-family: var(--font-anuphan), sans-serif;
+}
+
+.game:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+  border-radius: var(--radius-card-lg);
+}
+
+.question {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--kc-gap);
+  animation: qIn var(--q-slide) cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.promptArea {
+  flex: 1 1 36%;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  padding: 0 var(--kc-pad);
+}
+
+.prompt {
+  margin: 0;
+  max-width: 100%;
+  text-align: center;
+  color: var(--color-ink);
+  font-family: var(--font-fredoka), var(--font-anuphan), sans-serif;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+  font-size: min(calc(var(--q-fs) * 1cqi), calc(var(--q-fs) * 1.7cqb));
+}
+
+.choices {
+  flex: 1 1 64%;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-auto-rows: minmax(0, 1fr);
+  gap: var(--kc-gap);
+}
+
+.choice {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--kc-gap) * 0.8);
+  min-height: max(44px, var(--kc-tap));
+  min-width: 0;
+  padding: var(--kc-pad);
+  border: 2px solid var(--color-border-strong);
+  border-radius: var(--radius-card);
+  background: var(--color-surface-card);
+  color: var(--color-ink);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    transform 160ms ease,
+    border-color 160ms ease,
+    background-color 160ms ease,
+    opacity 160ms ease;
+}
+
+.choice[data-state="idle"]:hover {
+  border-color: var(--color-primary);
+}
+
+.choice[data-state="idle"]:active {
+  transform: scale(0.97);
+}
+
+.choice:focus-visible,
+.next:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+.choice[aria-disabled="true"] {
+  cursor: default;
+}
+
+.letter {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: calc(var(--kc-fs-body) * 1.9);
+  height: calc(var(--kc-fs-body) * 1.9);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-panel);
+  color: var(--color-ink);
+  font-size: var(--kc-fs-body);
+  font-weight: 700;
+}
+
+.choiceText {
+  min-width: 0;
+  font-family: var(--font-fredoka), var(--font-anuphan), sans-serif;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+  font-size: max(var(--kc-fs-body), min(calc(var(--c-fs) * 1cqi), calc(var(--c-fs) * 1.9cqb)));
+}
+
+/* Result: colour AND a text/icon mark inside the tile. */
+.choice[data-state="right"] {
+  border-color: var(--color-success);
+  background: var(--color-success-bg);
+  animation: qPop 320ms cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+.choice[data-state="wrong"] {
+  border-color: var(--color-error-strong);
+  background: var(--color-error-bg);
+  animation: qShake 400ms ease;
+}
+
+.choice[data-state="dim"] {
+  opacity: 0.55;
+}
+
+.mark {
+  position: absolute;
+  top: calc(var(--kc-pad) * 0.5);
+  right: calc(var(--kc-pad) * 0.6);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--color-ink);
+  font-size: var(--kc-fs-label);
+  font-weight: 700;
+}
+
+.choice[data-state="right"] .markIcon {
+  color: var(--color-success);
+}
+
+.choice[data-state="wrong"] .markIcon {
+  color: var(--color-error-strong);
+}
+
+.markIcon {
+  flex: none;
+}
+
+.footer {
+  flex: none;
+  display: flex;
+  justify-content: center;
+  min-height: max(44px, var(--kc-tap));
+}
+
+.next {
+  min-height: max(44px, var(--kc-tap));
+  padding: 0 calc(var(--kc-pad) * 1.8);
+  border: 1px solid var(--color-primary-hover);
+  border-radius: var(--radius-btn);
+  background: var(--color-primary-hover);
+  color: var(--color-surface-card);
+  font: inherit;
+  font-size: var(--kc-fs-body);
+  font-weight: 700;
+  box-shadow: var(--shadow-cta);
+  cursor: pointer;
+  transition:
+    transform 200ms ease,
+    opacity 200ms ease,
+    background-color 160ms ease;
+}
+
+.next:hover {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.next:active {
+  transform: scale(0.96);
+}
+
+.footer .next[data-ready="false"] {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(8px);
+}
+
+.summary {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--kc-gap) * 2);
+  animation: qIn var(--q-slide) cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.summaryScore {
+  margin: 0;
+  text-align: center;
+  color: var(--color-ink);
+  font-family: var(--font-fredoka), var(--font-anuphan), sans-serif;
+  font-weight: 600;
+  line-height: 1.3;
+  font-size: min(7cqi, 12cqb);
+}
+
+.summaryNum {
+  color: var(--color-primary-hover);
+  font-size: 1.5em;
+}
+
+.fx {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Portrait: one column of tiles. */
+@container kcstage (aspect-ratio < 0.9) {
+  .choices {
+    grid-template-columns: 1fr;
+  }
+
+  .promptArea {
+    flex-basis: 28%;
+  }
+
+  .prompt {
+    font-size: min(calc(var(--q-fs) * 1.1cqi), calc(var(--q-fs) * 1.2cqb));
+  }
+
+  .choiceText {
+    font-size: max(var(--kc-fs-body), min(calc(var(--c-fs) * 1.3cqi), calc(var(--c-fs) * 1.5cqb)));
+  }
+}
+
+@keyframes qIn {
+  from {
+    opacity: 0;
+    transform: translateX(6cqi);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes qPop {
+  0% {
+    transform: scale(1);
+  }
+  55% {
+    transform: scale(1.04);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes qShake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  18% {
+    transform: translateX(-1.4cqi);
+  }
+  36% {
+    transform: translateX(1.2cqi);
+  }
+  54% {
+    transform: translateX(-0.9cqi);
+  }
+  72% {
+    transform: translateX(0.6cqi);
+  }
+}
+
+/* Colour change only. */
+@media (prefers-reduced-motion: reduce) {
+  .question,
+  .summary,
+  .choice[data-state="right"],
+  .choice[data-state="wrong"] {
+    animation: none;
+  }
+
+  .choice,
+  .next {
+    transition: none;
+  }
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
