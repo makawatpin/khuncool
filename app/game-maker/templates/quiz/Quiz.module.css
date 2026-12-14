@@ -14,8 +14,10 @@
   font-family: var(--font-anuphan), sans-serif;
 }
 
+/* The root only holds focus so the keys work; a faint inset ring is
+   enough. Controls inside keep the strong 3px ring. */
 .game:focus-visible {
-  outline: 2px solid var(--color-primary);
+  outline: 2px solid color-mix(in srgb, var(--color-primary) 30%, transparent);
   outline-offset: -2px;
   border-radius: var(--radius-card-lg);
 }
@@ -78,8 +80,7 @@
   transition:
     transform 160ms ease,
     border-color 160ms ease,
-    background-color 160ms ease,
-    opacity 160ms ease;
+    background-color 160ms ease;
 }
 
 .choice[data-state="idle"]:hover {
@@ -94,6 +95,13 @@
 .next:focus-visible {
   outline: 3px solid var(--color-primary);
   outline-offset: 3px;
+}
+
+/* An odd tile out (3 choices) sits centred under the pair, same width. */
+.choice:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+  justify-self: center;
+  width: calc((100% - var(--kc-gap)) / 2);
 }
 
 .choice[aria-disabled="true"] {
@@ -135,8 +143,16 @@
   animation: qShake 400ms ease;
 }
 
+/* Not picked: recede through border and surface, never through text
+   opacity, so the choice still reads at full contrast. */
 .choice[data-state="dim"] {
-  opacity: 0.55;
+  border-color: var(--color-border);
+  background: var(--color-surface-light);
+}
+
+.choice[data-state="dim"] .letter {
+  background: var(--color-border);
+  color: var(--color-ink-secondary);
 }
 
 .mark {
@@ -197,10 +213,16 @@
   transform: scale(0.96);
 }
 
+/* Before answering: gone from view, the tab order and the a11y tree. */
 .footer .next[data-ready="false"] {
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
   transform: translateY(8px);
+  transition:
+    transform 200ms ease,
+    opacity 200ms ease,
+    visibility 0s linear 200ms;
 }
 
 .summary {
@@ -239,6 +261,11 @@
 @container kcstage (aspect-ratio < 0.9) {
   .choices {
     grid-template-columns: 1fr;
+  }
+
+  .choice:last-child:nth-child(odd) {
+    width: auto;
+    justify-self: stretch;
   }
 
   .promptArea {

@@ -29,7 +29,7 @@ export default function HomeView({ sets, hydrated, onNavigate, onDelete }: Props
   return (
     <div className={styles.home}>
       {hydrated && sets.length > 0 && (
-        <section aria-labelledby="gm-my-sets" className={styles.mySets}>
+        <section aria-labelledby="gm-my-sets">
           <h2 id="gm-my-sets" className={styles.sectionTitle}>
             เกมของฉัน
           </h2>
@@ -70,7 +70,7 @@ export default function HomeView({ sets, hydrated, onNavigate, onDelete }: Props
         </section>
       )}
 
-      <section aria-labelledby="gm-pick" className={styles.pick}>
+      <section aria-labelledby="gm-pick">
         <h2 id="gm-pick" className={styles.sectionTitle}>
           {sets.length > 0 ? "สร้างชุดใหม่ เลือกเกม" : "เลือกเกม แล้วกรอกคำของครู"}
         </h2>

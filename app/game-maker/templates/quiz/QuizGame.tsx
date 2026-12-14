@@ -125,7 +125,7 @@ export default function QuizGame({ set, onProgress, onFinish }: GameProps) {
         </div>
       ) : (
         q && (
-          <div key={state.index} className={styles.question} aria-hidden={false}>
+          <div key={state.index} className={styles.question}>
             <div className={styles.promptArea}>
               <p
                 className={styles.prompt}
@@ -182,6 +182,7 @@ export default function QuizGame({ set, onProgress, onFinish }: GameProps) {
             className={styles.next}
             data-ready={answered}
             aria-disabled={!answered || undefined}
+            aria-hidden={!answered || undefined}
             tabIndex={answered ? 0 : -1}
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => {

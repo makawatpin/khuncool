@@ -14,9 +14,12 @@
   font-family: var(--font-anuphan), sans-serif;
 }
 
+/* The root only holds focus so the keys work; a faint inset ring is
+   enough. Controls inside keep the strong 3px ring. */
 .game:focus-visible {
-  outline: 3px solid var(--color-primary);
-  outline-offset: -3px;
+  outline: 2px solid color-mix(in srgb, var(--color-primary) 30%, transparent);
+  outline-offset: -2px;
+  border-radius: var(--radius-card-lg);
 }
 
 .bar {

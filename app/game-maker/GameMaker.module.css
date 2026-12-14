@@ -111,7 +111,7 @@
   padding: 0 22px;
   border: 0;
   background: var(--color-primary);
-  color: #fff;
+  color: var(--color-surface-card);
   font-family: var(--font-fredoka), var(--font-anuphan), sans-serif;
   font-size: 17px;
   font-weight: 600;
@@ -135,7 +135,7 @@
   padding: 0 16px;
   border: 0;
   background: var(--color-primary);
-  color: #fff;
+  color: var(--color-surface-card);
 }
 
 .btnPrimarySm:hover {
@@ -145,12 +145,12 @@
 .btnSecondary {
   padding: 0 16px;
   border: 0;
-  background: #ecedfe;
-  color: #4a46d6;
+  background: color-mix(in srgb, var(--color-primary) 12%, var(--color-surface-card));
+  color: var(--color-primary-hover);
 }
 
 .btnSecondary:hover:not(:disabled) {
-  background: #e1e3fd;
+  background: color-mix(in srgb, var(--color-primary) 18%, var(--color-surface-card));
 }
 
 .btnGhost {
@@ -162,7 +162,7 @@
 
 .btnGhost:hover:not(:disabled) {
   border-color: var(--color-primary);
-  color: #4a46d6;
+  color: var(--color-primary-hover);
 }
 
 .btnSecondary:disabled,
@@ -283,8 +283,8 @@
 }
 
 .card {
-  --tint: #ecedfe;
-  --tint-ink: #4a46d6;
+  --tint: color-mix(in srgb, var(--color-primary) 12%, var(--color-surface-card));
+  --tint-ink: var(--color-primary-hover);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -320,7 +320,7 @@
   color: var(--color-ink);
   border-color: var(--tint-ink);
   transform: translateY(-2px);
-  box-shadow: 0 14px 28px -18px rgba(26, 29, 38, 0.35);
+  box-shadow: 0 14px 28px -18px color-mix(in srgb, var(--color-ink) 35%, transparent);
 }
 
 .card:active {
@@ -447,7 +447,7 @@
 .textarea:focus {
   outline: none;
   border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px rgba(92, 94, 230, 0.22);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 22%, transparent);
 }
 
 .input[aria-invalid="true"] {
@@ -493,7 +493,7 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius-card);
   background: var(--color-surface-card);
-  box-shadow: 0 18px 36px -18px rgba(26, 29, 38, 0.4);
+  box-shadow: 0 18px 36px -18px color-mix(in srgb, var(--color-ink) 40%, transparent);
   transform-origin: top right;
   animation: gmMenuIn 180ms var(--gm-ease) both;
 }
@@ -811,13 +811,13 @@
 
 .chip:hover:not([aria-disabled="true"]):not([aria-current="true"]) {
   border-color: var(--color-primary);
-  color: #4a46d6;
+  color: var(--color-primary-hover);
 }
 
 .chip[aria-current="true"] {
   border-color: var(--color-primary);
-  background: #ecedfe;
-  color: #4a46d6;
+  background: color-mix(in srgb, var(--color-primary) 12%, var(--color-surface-card));
+  color: var(--color-primary-hover);
   cursor: default;
 }
 
@@ -867,8 +867,8 @@
   margin: 0;
   padding: 2px 10px;
   border-radius: var(--radius-pill);
-  background: #ecedfe;
-  color: #4a46d6;
+  background: color-mix(in srgb, var(--color-primary) 12%, var(--color-surface-card));
+  color: var(--color-primary-hover);
   font-size: var(--kc-fs-body);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -933,6 +933,9 @@
   flex: 1;
   min-height: 0;
   display: grid;
+  /* One cell exactly the size of the play area, so a game's height: 100%
+     is the space left under the bar and never grows with its content. */
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   place-items: center;
   padding: var(--kc-pad);
   font-size: var(--kc-fs-title);

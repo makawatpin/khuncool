@@ -161,10 +161,12 @@ export default function FlashcardsGame({ set, config, onConfigChange, onProgress
             <span className={`${styles.face} ${styles.faceFront}`} aria-hidden={state.flipped} style={fs(frontText)}>
               <span className={styles.faceLabel}>{frontLabel}</span>
               <span className={styles.faceText}>{frontText}</span>
+              <span className={styles.faceHint}>แตะการ์ดเพื่อพลิก</span>
             </span>
             <span className={`${styles.face} ${styles.faceBack}`} aria-hidden={!state.flipped} style={fs(backText)}>
               <span className={styles.faceLabel}>{backLabel}</span>
               <span className={styles.faceText}>{backText}</span>
+              <span className={styles.faceHint}>แตะการ์ดเพื่อพลิก</span>
             </span>
           </span>
         </button>

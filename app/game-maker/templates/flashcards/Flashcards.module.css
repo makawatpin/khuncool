@@ -15,8 +15,10 @@
   font-family: var(--font-anuphan), sans-serif;
 }
 
+/* The root only holds focus so the keys work; a faint inset ring is
+   enough. Controls inside keep the strong 3px ring. */
 .game:focus-visible {
-  outline: 2px solid var(--color-primary);
+  outline: 2px solid color-mix(in srgb, var(--color-primary) 30%, transparent);
   outline-offset: -2px;
   border-radius: var(--radius-card-lg);
 }
@@ -79,7 +81,7 @@
   align-items: center;
   justify-content: center;
   gap: calc(var(--kc-gap) * 0.6);
-  padding: var(--kc-pad);
+  padding: var(--kc-pad) var(--kc-pad) calc(var(--kc-pad) + var(--kc-fs-label) * 1.8);
   border-radius: var(--radius-card-lg);
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
@@ -107,6 +109,39 @@
 .faceFront .faceLabel {
   color: var(--color-ink-secondary);
   opacity: 1;
+}
+
+/* Small "tap to flip" cue pinned to the card's foot. Decorative for
+   assistive tech: the card's own label already says so. */
+.faceHint {
+  position: absolute;
+  left: var(--kc-pad);
+  right: var(--kc-pad);
+  bottom: calc(var(--kc-pad) * 0.6);
+  font-size: var(--kc-fs-label);
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.faceFront .faceHint {
+  color: var(--color-ink-secondary);
+}
+
+.faceBack .faceHint {
+  color: var(--color-surface-card);
+  opacity: 0.85;
+}
+
+/* Short landscape: the card is too low for a footer line; the controls
+   underneath already say what to do. */
+@container kcstage (aspect-ratio >= 0.9) and (height < 480px) {
+  .face {
+    padding-bottom: var(--kc-pad);
+  }
+
+  .faceHint {
+    display: none;
+  }
 }
 
 /* Text size: stage-width based, but never taller than the card allows. */

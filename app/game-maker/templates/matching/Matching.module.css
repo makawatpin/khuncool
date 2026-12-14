@@ -38,6 +38,7 @@
   min-height: 0;
   display: grid;
   grid-template-columns: 1fr 1fr;
+  grid-template-rows: minmax(0, 1fr);
   gap: calc(var(--kc-gap) * 2);
   animation: mIn 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
@@ -55,7 +56,9 @@
   align-items: center;
   justify-content: center;
   min-width: 0;
-  min-height: 44px;
+  /* 44px where the row allows it, never taller than its row: six rows on a
+     short stage would otherwise push the last pair out of the stage. */
+  min-height: min(44px, 100%);
   padding: calc(var(--kc-pad) * 0.6) var(--kc-pad);
   border: 2px solid var(--color-border-strong);
   border-radius: var(--radius-card);
@@ -203,6 +206,17 @@
   inset: 0;
   overflow: hidden;
   pointer-events: none;
+}
+
+/* Short landscape (phone on its side, ~300px stage): six rows of one
+   column leave ~25px per card. Each side becomes a 2-column grid instead,
+   so a round of six is three rows tall. */
+@container kcstage (aspect-ratio >= 0.9) and (height < 480px) {
+  .col {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: none;
+    grid-auto-rows: minmax(0, 1fr);
+  }
 }
 
 /* Portrait: columns stay side by side but tighter, smaller type. */
