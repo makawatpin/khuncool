@@ -361,7 +361,9 @@
 .cardMin {
   margin-top: auto;
   padding-top: 12px;
-  color: var(--tint-ink);
+  /* Text stays neutral: the tints (e.g. success #0a9380, ~3.8:1 on white)
+     are for the icon panel and hover border only. */
+  color: var(--color-ink-secondary);
   font-size: 13.5px;
   font-weight: 700;
 }
@@ -883,8 +885,7 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-width: 44px;
-  min-height: 44px;
+  /* Size floor comes from .kc-tap-chrome (40px, stage contract §3). */
   padding: 0 10px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-btn);

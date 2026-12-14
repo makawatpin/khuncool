@@ -26,14 +26,14 @@ export const TEMPLATE_META: readonly TemplateMeta[] = [
   },
   {
     id: "flashcards",
-    name: "บัตรคำ",
+    name: "บัตรคำพลิก",
     blurb: "บัตรคำตัวใหญ่ แตะเพื่อพลิกดูคำตอบ",
     icon: "🃏",
     minItems: 1,
   },
   {
     id: "anagram",
-    name: "เรียงอักษร",
+    name: "เรียงตัวอักษร",
     blurb: "สลับตัวอักษรให้นักเรียนเรียงเป็นคำที่ถูก",
     icon: "🔤",
     minItems: 1,

@@ -58,7 +58,7 @@ export default function GameShell({ title, progress, onRestart, children }: Prop
           <div className={styles.shellActions}>
             <button
               type="button"
-              className={styles.chromeBtn}
+              className={`kc-tap-chrome ${styles.chromeBtn}`}
               onClick={() => {
                 KcSfx.play("click");
                 onRestart();
@@ -69,7 +69,7 @@ export default function GameShell({ title, progress, onRestart, children }: Prop
             </button>
             <button
               type="button"
-              className={styles.chromeBtn}
+              className={`kc-tap-chrome ${styles.chromeBtn}`}
               aria-pressed={muted}
               aria-label="ปิดเสียง"
               onClick={() => {
@@ -81,7 +81,7 @@ export default function GameShell({ title, progress, onRestart, children }: Prop
             </button>
             <button
               type="button"
-              className={styles.chromeBtn}
+              className={`kc-tap-chrome ${styles.chromeBtn}`}
               aria-label={isFull ? "ออกจากเต็มจอ" : "เต็มจอ"}
               onClick={() => void toggle()}
             >

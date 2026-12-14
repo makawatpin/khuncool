@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { ActivitySet, TemplateId } from "@/lib/activitySets/types";
 import { KcSfx } from "@/lib/kcSfx";
 import GameShell from "./GameShell";
@@ -12,7 +12,8 @@ type Props = {
   set: ActivitySet;
   template: TemplateId;
   onStart(setId: string, template: TemplateId): void;
-  onConfigChange(template: TemplateId, config: Record<string, unknown>): void;
+  /** Must be stable (it feeds the game's stable onConfigChange). */
+  onConfigChange(setId: string, template: TemplateId, config: Record<string, unknown>): void;
   onNavigate(view: View): void;
 };
 
@@ -21,21 +22,41 @@ export default function PlayView({ set, template, onStart, onConfigChange, onNav
   const need = missingItems(template, set);
   const [run, setRun] = useState(0);
   const [finished, setFinished] = useState(false);
+  const [progress, setProgress] = useState<{ done: number; total: number } | undefined>();
   const [shownTemplate, setShownTemplate] = useState(template);
 
   // A new game from the bar or the end screen starts fresh.
   if (shownTemplate !== template) {
     setShownTemplate(template);
     setFinished(false);
+    setProgress(undefined);
   }
+
+  // Stable callbacks: games may put them in effect deps without looping.
+  const setId = set.id;
+  const handleConfigChange = useCallback(
+    (config: Record<string, unknown>) => onConfigChange(setId, template, config),
+    [onConfigChange, setId, template],
+  );
+  const handleProgress = useCallback((done: number, total: number) => {
+    setProgress((current) =>
+      current && current.done === done && current.total === total ? current : { done, total },
+    );
+  }, []);
+  const handleFinish = useCallback(() => {
+    KcSfx.play("win");
+    setFinished(true);
+  }, []);
 
   // Starting a game remembers it as the set's lastTemplate for "เล่นต่อ".
   useEffect(() => {
     if (need === 0 && set.lastTemplate !== template) onStart(set.id, template);
   }, [need, set.id, set.lastTemplate, template, onStart]);
 
+  // Restart remounts the game through its key.
   const restart = () => {
     setFinished(false);
+    setProgress(undefined);
     setRun((n) => n + 1);
   };
   const switchTo = (id: TemplateId) => {
@@ -77,7 +98,7 @@ export default function PlayView({ set, template, onStart, onConfigChange, onNav
         </div>
       </nav>
 
-      <GameShell title={def.name} onRestart={restart}>
+      <GameShell title={def.name} progress={progress} onRestart={restart}>
         {need > 0 ? (
           <div className={styles.endScreen}>
             <p className={styles.endTitle}>
@@ -121,11 +142,9 @@ export default function PlayView({ set, template, onStart, onConfigChange, onNav
             key={`${template}-${run}`}
             set={set}
             config={set.templateConfig[template] ?? {}}
-            onConfigChange={(config) => onConfigChange(template, config)}
-            onFinish={() => {
-              KcSfx.play("win");
-              setFinished(true);
-            }}
+            onConfigChange={handleConfigChange}
+            onProgress={handleProgress}
+            onFinish={handleFinish}
           />
         )}
       </GameShell>

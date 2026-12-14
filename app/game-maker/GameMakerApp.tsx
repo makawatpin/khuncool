@@ -112,7 +112,7 @@ export default function GameMakerApp() {
           set={set}
           template={view.template}
           onStart={onStart}
-          onConfigChange={(template, config) => updateTemplateConfig(set.id, template, config)}
+          onConfigChange={updateTemplateConfig}
           onNavigate={navigate}
         />
       </div>

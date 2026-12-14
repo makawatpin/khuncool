@@ -8,10 +8,18 @@ import { TEMPLATE_META, type TemplateMeta } from "./meta";
 export { TEMPLATE_IDS, isTemplateId, missingItems, templateMeta } from "./meta";
 export type { TemplateMeta } from "./meta";
 
+/**
+ * What every game receives. Games render inside GameShell's .kc-stage-body
+ * (PlayView owns the shell); they never render GameShell or call useStage.
+ * All callbacks are stable across renders, so games may list them as effect
+ * dependencies. Restart remounts the game, so it needs no reset API.
+ */
 export type GameProps = {
   set: ActivitySet;
   config: Record<string, unknown>;
   onConfigChange(config: Record<string, unknown>): void;
+  /** Shown as "done/total" in the shell bar. */
+  onProgress(done: number, total: number): void;
   onFinish(): void;
 };
 

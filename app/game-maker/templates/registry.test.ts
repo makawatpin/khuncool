@@ -48,6 +48,15 @@ describe("TEMPLATE_META", () => {
     expect(TEMPLATE_IDS).toEqual(expected);
   });
 
+  it("uses the agreed Thai game names", () => {
+    expect(TEMPLATE_META.map((t) => t.name)).toEqual([
+      "จับคู่",
+      "ตอบคำถาม",
+      "บัตรคำพลิก",
+      "เรียงตัวอักษร",
+    ]);
+  });
+
   it("gives each template Thai copy and a minimum", () => {
     for (const t of TEMPLATE_META) {
       expect(t.name).toBeTruthy();
