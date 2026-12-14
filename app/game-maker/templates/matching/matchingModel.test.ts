@@ -70,6 +70,24 @@ describe("select", () => {
     const r = select(select(s, key("1", "a")).state, key("2", "b"));
     expect(r.result).toBe("match");
   });
+  it("accepts an equivalent pair in either click order", () => {
+    const dup = [item("a", "cat", "แมว"), item("b", "kitty", "แมว"), item("c", "dog", "หมา")];
+    let s = startMatch(dup, 6, seeded(4), 0);
+    let r = select(select(s, key("b", "b")).state, key("a", "a"));
+    expect(r.result).toBe("match");
+    s = r.state;
+    r = select(select(s, key("b", "a")).state, key("a", "b"));
+    expect(r.result).toBe("match");
+  });
+  it("accepts duplicate prompts in reverse order and leaves the rest matchable", () => {
+    const dup = [item("1", "cat", "แมว"), item("2", "cat", "เหมียว"), item("3", "dog", "หมา")];
+    let s = startMatch(dup, 6, seeded(4), 0);
+    let r = select(select(s, key("2", "a")).state, key("1", "b"));
+    expect(r.result).toBe("match");
+    s = r.state;
+    r = select(select(s, key("1", "a")).state, key("2", "b"));
+    expect(r.result).toBe("match");
+  });
   it("ignores matched cards", () => {
     const m = select(select(start(), key("1", "a")).state, key("1", "b")).state;
     expect(select(m, key("1", "a")).result).toBe("ignored");

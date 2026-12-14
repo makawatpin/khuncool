@@ -62,7 +62,7 @@ export function patchSet(
 ): ActivitySetStore {
   return mapSet(store, id, (set) => {
     const next: ActivitySet = { ...set, updatedAt: now };
-    if (patch.name !== undefined) next.name = cleanName(patch.name, "ชุดกิจกรรม");
+    if (patch.name !== undefined) next.name = cleanName(patch.name, DEFAULT_NAME);
     if (patch.labelA !== undefined) next.labelA = cleanLabel(patch.labelA, DEFAULT_LABEL_A);
     if (patch.labelB !== undefined) next.labelB = cleanLabel(patch.labelB, DEFAULT_LABEL_B);
     if (patch.items !== undefined) next.items = normalizeItems(patch.items);

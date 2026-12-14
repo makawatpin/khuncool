@@ -8,6 +8,7 @@ import {
   type ClipboardEvent,
   type KeyboardEvent as ReactKeyboardEvent,
 } from "react";
+import { insertPasted } from "@/lib/activitySets/insertPasted";
 import { parsePaste } from "@/lib/activitySets/parsePaste";
 import { SAMPLE_SETS, sampleToItems, type SampleSet } from "@/lib/activitySets/samples";
 import {
@@ -49,7 +50,7 @@ type Props = {
 };
 
 type Row = ActivityItem;
-type PasteResult = { added: number; skipped: number[] };
+type PasteResult = { added: number; skipped: number[]; dropped: number };
 
 const blankRow = (): Row => ({ id: createItemId(), a: "", b: "" });
 const isBlank = (row: Row) => !row.a.trim() && !row.b.trim();
@@ -219,15 +220,11 @@ export default function SetEditor({
     const parsed = parsePaste(text);
     const pasted = parsed.items.map((pair) => ({ id: createItemId(), ...pair }));
     const at = atRowId ? rows.findIndex((row) => row.id === atRowId) : -1;
-    const before = at >= 0 ? rows.slice(0, at) : rows;
-    const after = at >= 0 ? rows.slice(at) : [];
-    const next = [...before.filter((row) => !isBlank(row)), ...pasted, ...after.filter((row) => !isBlank(row))];
-    const capped = next.slice(0, MAX_ITEMS);
-    const added = Math.max(0, capped.length - (next.length - pasted.length));
-    setPasteResult({ added, skipped: parsed.skipped });
+    const { rows: next, added, dropped } = insertPasted(rows, at, pasted);
+    setPasteResult({ added, skipped: parsed.skipped, dropped });
     if (pasted.length) {
       KcSfx.play("pop");
-      persist(capped.length ? capped : [blankRow()]);
+      persist(next.length ? next : [blankRow()]);
     }
     return pasted.length;
   }
@@ -518,6 +515,7 @@ export default function SetEditor({
         {pasteResult && (
           <p className={styles.pasteResult} role="status">
             เพิ่ม {pasteResult.added} ข้อ
+            {pasteResult.dropped > 0 && ` · ไม่ได้เพิ่ม ${pasteResult.dropped} ข้อ เพราะครบ ${MAX_ITEMS} ข้อ`}
             {pasteResult.skipped.length > 0 &&
               ` · ข้าม ${pasteResult.skipped.length} บรรทัด (บรรทัดที่ ${pasteResult.skipped.join(", ")}) เพราะไม่มีตัวคั่นหรือมีช่องว่าง`}
           </p>

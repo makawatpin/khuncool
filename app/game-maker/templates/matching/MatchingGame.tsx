@@ -36,6 +36,8 @@ export default function MatchingGame({ set, config, onProgress, onFinish }: Game
   const fxRef = useRef<HTMLDivElement>(null);
   const finishBtnRef = useRef<HTMLButtonElement>(null);
   const finishedRef = useRef(false);
+  const boardRef = useRef<HTMLDivElement>(null);
+  const lastRound = useRef(0);
 
   const setState = useCallback((s: MatchState) => {
     stateRef.current = s;
@@ -61,8 +63,7 @@ export default function MatchingGame({ set, config, onProgress, onFinish }: Game
     if (state.roundIndex < roundTotal - 1) sideCannons(host, 40);
     const t = window.setTimeout(() => {
       const next = nextRound(stateRef.current);
-      if (isDone(next)) setEndedAt(Date.now());
-      else setStatus(`เริ่มรอบที่ ${next.roundIndex + 1} จาก ${next.rounds.length}`);
+      if (!isDone(next)) setStatus(`เริ่มรอบที่ ${next.roundIndex + 1} จาก ${next.rounds.length}`);
       setState(next);
     }, ROUND_PAUSE_MS);
     return () => window.clearTimeout(t);
@@ -76,6 +77,16 @@ export default function MatchingGame({ set, config, onProgress, onFinish }: Game
     }
     return () => clearFx(host);
   }, [done]);
+
+  // The board remounts each round, so a focused card disappears; hand focus to
+  // the first card of the new round so keyboard play carries on.
+  useEffect(() => {
+    if (lastRound.current === state.roundIndex) return;
+    lastRound.current = state.roundIndex;
+    const active = document.activeElement;
+    if (active && active !== document.body && active.isConnected) return;
+    boardRef.current?.querySelector<HTMLButtonElement>("button")?.focus({ preventScroll: true });
+  }, [state.roundIndex]);
 
   useEffect(() => {
     if (!missKeys.length) return;
@@ -100,6 +111,7 @@ export default function MatchingGame({ set, config, onProgress, onFinish }: Game
         if (isRoundDone(next)) {
           const last = next.roundIndex >= next.rounds.length - 1;
           KcSfx.play(last ? "win" : "star");
+          if (last) setEndedAt(Date.now());
           setStatus(last ? "จับคู่ครบทุกรอบแล้ว" : `จบรอบที่ ${next.roundIndex + 1} จาก ${next.rounds.length}`);
         } else {
           setStatus(`จับคู่ถูก: ${textOf(prevKey)} – ${textOf(key)} (${next.matched.size / 2} จาก ${next.left.length})`);
@@ -204,7 +216,7 @@ export default function MatchingGame({ set, config, onProgress, onFinish }: Game
           ผิด {state.mistakes}
         </span>
       </div>
-      <div key={state.roundIndex} className={styles.board} style={{ ["--rows" as string]: rows }}>
+      <div key={state.roundIndex} ref={boardRef} className={styles.board} style={{ ["--rows" as string]: rows }}>
         <div className={styles.col} role="group" aria-label="คำ">
           {state.left.map(renderCard)}
         </div>

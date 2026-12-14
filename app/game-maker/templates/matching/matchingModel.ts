@@ -69,10 +69,14 @@ export function startMatch(items: ActivityItem[], perRound: number, rng: () => n
 }
 
 function isPair(s: MatchState, x: Card, y: Card): boolean {
+  if (x.side === y.side) return false;
   if (x.itemId === y.itemId) return true;
-  // Duplicate meanings: x's own opposite-side text equals y's text.
-  const own = (s.left.concat(s.right)).find((c) => c.itemId === x.itemId && c.side === y.side);
-  return !!own && normalizeAnswer(own.text) === normalizeAnswer(y.text);
+  // Equivalent meanings: one card's item shows the other card's text on that side.
+  const all = s.left.concat(s.right);
+  const textOf = (itemId: string, side: "a" | "b") => all.find((c) => c.itemId === itemId && c.side === side)?.text;
+  const eq = (p: string | undefined, q: string | undefined) =>
+    p !== undefined && q !== undefined && normalizeAnswer(p) === normalizeAnswer(q);
+  return eq(textOf(x.itemId, y.side), y.text) || eq(textOf(y.itemId, x.side), x.text);
 }
 
 export function select(state: MatchState, cardKey: string): { state: MatchState; result: SelectResult } {

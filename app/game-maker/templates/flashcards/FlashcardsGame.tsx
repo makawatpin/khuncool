@@ -103,6 +103,7 @@ export default function FlashcardsGame({ set, config, onConfigChange, onProgress
   };
   const swapFront = () => {
     KcSfx.play("click");
+    setState((s) => (s.flipped ? { ...s, flipped: false } : s));
     onConfigChange({ ...config, front: front === "a" ? "b" : "a" });
   };
   const reshuffle = () => {

@@ -59,6 +59,10 @@ describe("addSet", () => {
 });
 
 describe("patchSet", () => {
+  it("stores the default name when the name is cleared", () => {
+    const { store, id } = addSet(EMPTY_ACTIVITY_SET_STORE, { name: "x" }, 1);
+    expect(patchSet(store, id!, { name: "  " }, 2).sets[0].name).toBe("ชุดกิจกรรมใหม่");
+  });
   it("normalizes items and bumps updatedAt", () => {
     const { store, id } = addSet(EMPTY_ACTIVITY_SET_STORE, { name: "A" }, 10);
     const next = patchSet(
