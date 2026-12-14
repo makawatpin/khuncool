@@ -1,0 +1,41 @@
+import type { TemplateId } from "@/lib/activitySets/types";
+import { isTemplateId } from "./templates/meta";
+
+/** Which screen of /game-maker is showing. Lives in the query string so the
+ *  browser's Back button and a reload both land where the teacher was. */
+export type View =
+  | { kind: "home" }
+  | { kind: "new"; template: TemplateId }
+  | { kind: "edit"; setId: string }
+  | { kind: "play"; setId: string; template: TemplateId };
+
+export function parseView(params: URLSearchParams): View {
+  const setId = params.get("set");
+  if (setId) {
+    const play = params.get("play");
+    return isTemplateId(play) ? { kind: "play", setId, template: play } : { kind: "edit", setId };
+  }
+  const fresh = params.get("new");
+  if (isTemplateId(fresh)) return { kind: "new", template: fresh };
+  return { kind: "home" };
+}
+
+/** Query string for a view, "" for home. Append to the page path. */
+export function viewToSearch(view: View): string {
+  const params = new URLSearchParams();
+  switch (view.kind) {
+    case "home":
+      return "";
+    case "new":
+      params.set("new", view.template);
+      break;
+    case "edit":
+      params.set("set", view.setId);
+      break;
+    case "play":
+      params.set("set", view.setId);
+      params.set("play", view.template);
+      break;
+  }
+  return `?${params.toString()}`;
+}

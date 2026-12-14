@@ -1,0 +1,303 @@
+/* Flash cards. Sizes are stage units (cqi/cqb) and the --kc-* tokens from
+   the stage; colours are site tokens only. Motion is transform/opacity. */
+
+.game {
+  --fc-flip: 400ms;
+  --fc-slide: 260ms;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--kc-gap);
+  width: 100%;
+  height: 100%;
+  outline: none;
+  font-family: var(--font-anuphan), sans-serif;
+}
+
+/* The root only holds focus so the keys work; a faint inset ring is
+   enough. Controls inside keep the strong 3px ring. */
+.game:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--color-primary) 55%, transparent);
+  outline-offset: -2px;
+  border-radius: var(--radius-card-lg);
+}
+
+.cardArea {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  display: grid;
+  place-items: center;
+  perspective: 160cqi;
+}
+
+/* One card: the button is the click target; it slides in when it mounts. */
+.card {
+  position: relative;
+  width: min(86cqi, 150cqb);
+  height: 100%;
+  max-height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  border-radius: var(--radius-card-lg);
+  animation: fcIn var(--fc-slide) cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.card[data-dir="back"] {
+  animation-name: fcInBack;
+}
+
+.card:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 4px;
+}
+
+.flipper {
+  position: absolute;
+  inset: 0;
+  display: block;
+  transform-style: preserve-3d;
+  transition: transform var(--fc-flip) cubic-bezier(0.4, 0.2, 0.2, 1);
+}
+
+.card[data-flipped="true"] .flipper {
+  transform: rotateY(180deg);
+}
+
+.card:active .flipper {
+  transition-duration: 160ms;
+}
+
+.face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--kc-gap) * 0.6);
+  padding: var(--kc-pad) var(--kc-pad) calc(var(--kc-pad) + var(--kc-fs-label) * 1.8);
+  border-radius: var(--radius-card-lg);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  box-shadow: 0 0 0 1px var(--color-border-strong);
+  text-align: center;
+}
+
+.faceFront {
+  background: var(--color-surface-card);
+  color: var(--color-ink);
+}
+
+.faceBack {
+  background: var(--color-primary-hover);
+  color: var(--color-surface-card);
+  transform: rotateY(180deg);
+}
+
+.faceLabel {
+  font-size: var(--kc-fs-body);
+  font-weight: 700;
+}
+
+.faceFront .faceLabel {
+  color: var(--color-ink-secondary);
+}
+
+/* Small "tap to flip" cue pinned to the card's foot. Decorative for
+   assistive tech: the card's own label already says so. */
+.faceHint {
+  position: absolute;
+  left: var(--kc-pad);
+  right: var(--kc-pad);
+  bottom: calc(var(--kc-pad) * 0.6);
+  font-size: var(--kc-fs-label);
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.faceFront .faceHint {
+  color: var(--color-ink-secondary);
+}
+
+.faceBack .faceHint {
+  color: var(--color-surface-card);
+}
+
+/* Short landscape: the card is too low for a footer line; the controls
+   underneath already say what to do. */
+@container kcstage (aspect-ratio >= 0.9) and (height < 480px) {
+  .face {
+    padding-bottom: var(--kc-pad);
+  }
+
+  .faceHint {
+    display: none;
+  }
+}
+
+/* Text size: stage-width based, but never taller than the card allows. */
+.faceText {
+  max-width: 100%;
+  font-family: var(--font-fredoka), var(--font-anuphan), sans-serif;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  font-size: min(calc(var(--fc-fs) * 1cqi), calc(var(--fc-fs) * 1.7cqb));
+}
+
+.controls,
+.options {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--kc-gap);
+  flex-wrap: wrap;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: max(44px, var(--kc-tap));
+  min-width: max(44px, var(--kc-tap));
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-btn);
+  background: var(--color-surface-card);
+  color: var(--color-ink);
+  font: inherit;
+  font-size: var(--kc-fs-body);
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    transform 160ms ease,
+    border-color 160ms ease,
+    background-color 160ms ease;
+}
+
+.btn:hover:not(:disabled) {
+  border-color: var(--color-primary);
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.btn:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.btn:disabled {
+  color: var(--color-ink-muted);
+  background: var(--color-surface-panel);
+  cursor: not-allowed;
+}
+
+.btnRound {
+  padding: 0;
+  border-radius: var(--radius-pill);
+}
+
+.btnMain {
+  padding: 0 calc(var(--kc-pad) * 1.4);
+  border-color: var(--color-primary-hover);
+  background: var(--color-primary-hover);
+  color: var(--color-surface-card);
+  box-shadow: var(--shadow-cta);
+}
+
+.btnMain:hover:not(:disabled) {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.btnText {
+  padding: 0 calc(var(--kc-pad) * 0.8);
+  background: transparent;
+  color: var(--color-ink-secondary);
+  font-weight: 600;
+}
+
+.icon {
+  flex: none;
+}
+
+@keyframes fcIn {
+  from {
+    opacity: 0;
+    transform: translateX(8cqi);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fcInBack {
+  from {
+    opacity: 0;
+    transform: translateX(-8cqi);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* No rotation: the two faces swap instantly. */
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    animation: none;
+  }
+
+  .flipper {
+    transition: none;
+    transform-style: flat;
+  }
+
+  .card[data-flipped="true"] .flipper {
+    transform: none;
+  }
+
+  .face {
+    backface-visibility: visible;
+    -webkit-backface-visibility: visible;
+    transform: none;
+  }
+
+  .faceBack {
+    visibility: hidden;
+  }
+
+  .card[data-flipped="true"] .faceBack {
+    visibility: visible;
+  }
+
+  .card[data-flipped="true"] .faceFront {
+    visibility: hidden;
+  }
+
+  .btn {
+    transition: none;
+  }
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}

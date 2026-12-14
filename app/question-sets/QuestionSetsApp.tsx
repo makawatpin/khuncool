@@ -308,6 +308,15 @@ export default function QuestionSetsApp({ embedded = false }: { embedded?: boole
             </Link>
           ))}
         </div>
+        <p className="mt-3 text-sm leading-relaxed text-ink-secondary">
+          อยากเล่นเป็นเกมจับคู่หรือตอบคำถาม →{" "}
+          {embedded ? (
+            // Inside the app the game maker has its own /app page, so stay in the shell.
+            <Link href="/app/game-maker" className="font-semibold text-primary">สร้างเกมจากคำศัพท์ของครู</Link>
+          ) : (
+            <Link href="/game-maker" className="font-semibold text-primary">สร้างเกมจากคำศัพท์ของครู</Link>
+          )}
+        </p>
         <p className="mt-3 text-xs leading-relaxed text-ink-muted">
           เปิดเครื่องมือแล้วกดปุ่ม “📝 ชุดคำถาม” เพื่อเลือกชุดที่จะใช้ ·{" "}
           {embedded ? (

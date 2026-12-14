@@ -1,0 +1,1039 @@
+/* Game maker: home, editor and play views.
+   Colours, radii and shadow are the site tokens from app/globals.css; the
+   game stage below sizes itself from .kc-stage container units only. */
+
+.app {
+  --gm-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --gm-view: 260ms;
+  font-family: var(--font-sarabun), sans-serif;
+  color: var(--color-ink);
+}
+
+/* One entrance per view change: a short rise and fade. */
+.home,
+.editor,
+.play,
+.notFound {
+  animation: gmViewIn var(--gm-view) var(--gm-ease) both;
+}
+
+@keyframes gmViewIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.loading {
+  min-height: 240px;
+  margin: 0;
+  color: var(--color-ink-secondary);
+}
+
+.notFound {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 24px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface-light);
+}
+
+.notFound p {
+  margin: 0;
+}
+
+/* ---------- buttons ---------- */
+
+.btnPlay,
+.btnPrimarySm,
+.btnSecondary,
+.btnGhost,
+.btnBack,
+.btnIcon,
+.chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  border-radius: var(--radius-btn);
+  font: inherit;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+  transition:
+    transform 160ms var(--gm-ease),
+    background-color 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.btnPlay:focus-visible,
+.btnPrimarySm:focus-visible,
+.btnSecondary:focus-visible,
+.btnGhost:focus-visible,
+.btnBack:focus-visible,
+.btnIcon:focus-visible,
+.chip:focus-visible,
+.card:focus-visible,
+.menuItem:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.btnPlay:active:not([aria-disabled="true"]),
+.btnPrimarySm:active,
+.btnSecondary:active:not(:disabled),
+.btnGhost:active:not(:disabled),
+.btnIcon:active,
+.chip:active:not([aria-disabled="true"]) {
+  transform: scale(0.97);
+}
+
+.btnPlay {
+  padding: 0 22px;
+  border: 0;
+  background: var(--color-primary);
+  color: var(--color-surface-card);
+  font-family: var(--font-fredoka), var(--font-anuphan), sans-serif;
+  font-size: 17px;
+  font-weight: 600;
+  box-shadow: var(--shadow-cta);
+}
+
+.btnPlay:hover:not([aria-disabled="true"]) {
+  background: var(--color-primary-hover);
+  transform: translateY(-1px);
+}
+
+/* Not playable yet: still focusable so the "ต้องมีอีก N ข้อ" line is read. */
+.btnPlay[aria-disabled="true"] {
+  background: var(--color-border-strong);
+  color: var(--color-ink-secondary);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.btnPrimarySm {
+  padding: 0 16px;
+  border: 0;
+  background: var(--color-primary);
+  color: var(--color-surface-card);
+}
+
+.btnPrimarySm:hover {
+  background: var(--color-primary-hover);
+}
+
+.btnSecondary {
+  padding: 0 16px;
+  border: 0;
+  background: color-mix(in srgb, var(--color-primary) 12%, var(--color-surface-card));
+  color: var(--color-primary-hover);
+}
+
+.btnSecondary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--color-primary) 18%, var(--color-surface-card));
+}
+
+.btnGhost {
+  padding: 0 14px;
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-surface-card);
+  color: var(--color-ink);
+}
+
+.btnGhost:hover:not(:disabled) {
+  border-color: var(--color-primary);
+  color: var(--color-primary-hover);
+}
+
+.btnSecondary:disabled,
+.btnGhost:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btnBack {
+  padding: 0 12px 0 6px;
+  border: 0;
+  background: transparent;
+  color: var(--color-ink-secondary);
+}
+
+.btnBack:hover {
+  color: var(--color-ink);
+  background: var(--color-surface-panel);
+}
+
+.btnIcon {
+  width: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-ink-muted);
+  font-size: 22px;
+  font-weight: 500;
+}
+
+.btnIcon:hover {
+  background: var(--color-error-bg);
+  color: var(--color-error);
+}
+
+/* ---------- home ---------- */
+
+.home {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.sectionTitle {
+  margin: 0 0 12px;
+  font-size: 18px;
+}
+
+.setList {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+}
+
+.setRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  padding: 10px 10px 10px 18px;
+  background: var(--color-surface-card);
+}
+
+.setRow + .setRow {
+  border-top: 1px solid var(--color-border);
+}
+
+.setInfo {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+}
+
+.setName {
+  font-weight: 700;
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+
+.setCount {
+  flex: none;
+  color: var(--color-ink-secondary);
+  font-size: 14px;
+}
+
+.setActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (max-width: 900px) {
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  .cards {
+    grid-template-columns: 1fr;
+  }
+}
+
+.card {
+  --tint: color-mix(in srgb, var(--color-primary) 12%, var(--color-surface-card));
+  --tint-ink: var(--color-primary-hover);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  height: 100%;
+  padding: 18px 18px 20px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface-card);
+  color: var(--color-ink);
+  text-decoration: none;
+  transition:
+    transform 200ms var(--gm-ease),
+    box-shadow 200ms ease,
+    border-color 200ms ease;
+}
+
+.card[data-template="quiz"] {
+  --tint: var(--color-success-bg);
+  --tint-ink: var(--color-success);
+}
+
+.card[data-template="flashcards"] {
+  --tint: var(--color-warning-bg);
+  --tint-ink: var(--color-warning);
+}
+
+.card[data-template="anagram"] {
+  --tint: var(--color-surface-panel);
+  --tint-ink: var(--color-ink);
+}
+
+.card:hover {
+  color: var(--color-ink);
+  border-color: var(--tint-ink);
+  transform: translateY(-2px);
+  box-shadow: 0 14px 28px -18px color-mix(in srgb, var(--color-ink) 35%, transparent);
+}
+
+.card:active {
+  transform: translateY(0) scale(0.99);
+}
+
+.cardIcon {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  margin-bottom: 14px;
+  border-radius: var(--radius-card-sm);
+  background: var(--tint);
+  font-size: 44px;
+  line-height: 1;
+  transition: transform 200ms var(--gm-ease);
+}
+
+.card:hover .cardIcon {
+  transform: scale(1.02);
+}
+
+.cardName {
+  font-family: var(--font-fredoka), var(--font-anuphan), sans-serif;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.cardBlurb {
+  margin-top: 4px;
+  color: var(--color-ink-secondary);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.cardMin {
+  margin-top: auto;
+  padding-top: 12px;
+  /* Text stays neutral: the tints (e.g. success #0a9380, ~3.8:1 on white)
+     are for the icon panel and hover border only. */
+  color: var(--color-ink-secondary);
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+/* ---------- editor ---------- */
+
+.editor {
+  container: gmeditor / inline-size;
+}
+
+.editorTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.saveNote {
+  margin: 0;
+  color: var(--color-ink-secondary);
+  font-size: 13.5px;
+  text-align: right;
+}
+
+.panel {
+  padding: 20px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card-lg);
+  background: var(--color-surface-card);
+}
+
+.headRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px 24px;
+  padding-bottom: 18px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.field {
+  flex: 1 1 280px;
+  max-width: 460px;
+}
+
+.label {
+  display: block;
+  margin: 0 0 6px;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--color-ink);
+}
+
+.hint {
+  margin: 6px 0 0;
+  color: var(--color-ink-secondary);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.input,
+.textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 12px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-btn);
+  background: var(--color-surface-card);
+  color: var(--color-ink);
+  font: inherit;
+  font-size: 16px;
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.input:focus,
+.textarea:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 22%, transparent);
+}
+
+.input[aria-invalid="true"] {
+  border-color: var(--color-warning);
+}
+
+.textarea {
+  resize: vertical;
+  line-height: 1.6;
+}
+
+.playGroup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 26px;
+}
+
+.needLine {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--color-ink-secondary);
+  font-size: 13.5px;
+  font-weight: 700;
+  text-align: right;
+}
+
+.menuWrap {
+  position: relative;
+}
+
+.menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 20;
+  min-width: 240px;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface-card);
+  box-shadow: 0 18px 36px -18px color-mix(in srgb, var(--color-ink) 40%, transparent);
+  transform-origin: top right;
+  animation: gmMenuIn 180ms var(--gm-ease) both;
+}
+
+@keyframes gmMenuIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.menuItem {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: var(--radius-btn);
+  background: transparent;
+  color: var(--color-ink);
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.menuItem:hover {
+  background: var(--color-surface-panel);
+}
+
+.menuItem[aria-disabled="true"] {
+  color: var(--color-ink-secondary);
+}
+
+.menuIcon {
+  font-size: 20px;
+}
+
+.menuName {
+  flex: 1;
+}
+
+.need {
+  color: var(--color-ink-secondary);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.errorBox {
+  margin: 0 0 14px;
+  padding: 10px 14px;
+  border: 1px solid var(--color-error-border);
+  border-radius: var(--radius-btn);
+  background: var(--color-error-bg);
+  color: var(--color-error);
+  font-weight: 600;
+}
+
+.rowsHead,
+.row {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) minmax(0, 1fr) 44px;
+  align-items: center;
+  column-gap: 10px;
+}
+
+.rowsHead {
+  padding-bottom: 6px;
+  color: var(--color-ink-secondary);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.rowNumHead {
+  text-align: center;
+}
+
+.rowCount {
+  grid-column: 4;
+  justify-self: end;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  row-gap: 4px;
+  animation: gmRowIn 200ms var(--gm-ease) both;
+}
+
+@keyframes gmRowIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.rowNum {
+  color: var(--color-ink-secondary);
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.cell {
+  min-width: 0;
+}
+
+/* Wide: the column headings label every row, so the per-cell labels are for
+   screen readers only. Narrow: the cells stack and each shows its label. */
+.cellLabel {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.rowWarn {
+  grid-column: 2 / -1;
+  margin: 0;
+  color: var(--color-warning);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.rowWarn::before {
+  content: "! ";
+  font-weight: 800;
+}
+
+.rowTools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+  padding-left: 42px;
+}
+
+.pasteBox {
+  margin-top: 14px;
+  padding: 16px;
+  border-radius: var(--radius-card);
+  background: var(--color-surface-light);
+  animation: gmRowIn 200ms var(--gm-ease) both;
+}
+
+.pasteBox .hint {
+  margin: 0 0 8px;
+}
+
+.pasteActions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 10px;
+}
+
+.pasteResult {
+  margin: 12px 0 0;
+  padding-left: 42px;
+  color: var(--color-ink-secondary);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.samples {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px dashed var(--color-border-strong);
+}
+
+.sampleList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+@container gmeditor (max-width: 620px) {
+  .panel {
+    padding: 16px;
+  }
+
+  .playGroup {
+    padding-top: 0;
+    justify-content: flex-start;
+    flex: 1 1 100%;
+  }
+
+  .btnPlay {
+    flex: 1 1 auto;
+  }
+
+  .needLine {
+    text-align: left;
+  }
+
+  .rowsHead {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .rowsHead > :not(.rowCount) {
+    display: none;
+  }
+
+  .row {
+    grid-template-columns: 24px minmax(0, 1fr) 44px;
+    align-items: end;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .rowNum {
+    grid-row: 1 / span 2;
+    align-self: start;
+    padding-top: 30px;
+  }
+
+  .cell {
+    grid-column: 2;
+  }
+
+  .btnIcon {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+    align-self: center;
+  }
+
+  .cellLabel {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    display: block;
+    margin-bottom: 4px;
+    color: var(--color-ink-secondary);
+    font-size: 13.5px;
+    font-weight: 700;
+  }
+
+  .rowWarn {
+    grid-column: 2 / -1;
+  }
+
+  .rowTools,
+  .pasteResult {
+    padding-left: 0;
+  }
+}
+
+/* ---------- play ---------- */
+
+.play {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.playBar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+
+.playSetName {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.switcher {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.switcherLabel {
+  color: var(--color-ink-secondary);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.chip {
+  padding: 0 12px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-card);
+  color: var(--color-ink);
+  font-size: 14.5px;
+}
+
+.chip:disabled {
+  color: var(--color-ink-muted);
+  cursor: wait;
+}
+
+.handoffMsg {
+  margin: 0;
+  color: var(--color-ink-secondary);
+  font-size: 14.5px;
+  font-weight: 700;
+}
+
+.handoffMsg:empty {
+  display: none;
+}
+
+.chip:hover:not([aria-disabled="true"]):not([aria-current="true"]) {
+  border-color: var(--color-primary);
+  color: var(--color-primary-hover);
+}
+
+.chip[aria-current="true"] {
+  border-color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-primary) 12%, var(--color-surface-card));
+  color: var(--color-primary-hover);
+  cursor: default;
+}
+
+.chip[aria-disabled="true"] {
+  color: var(--color-ink-muted);
+  border-style: dashed;
+  cursor: not-allowed;
+}
+
+/* The stage itself: size comes from stage.css; geometry inside is cq units. */
+.stage {
+  border-radius: var(--radius-card-lg);
+  background: var(--color-surface-light);
+  box-shadow: 0 0 0 1px var(--color-border);
+}
+
+.shell {
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-card-lg);
+  background: var(--color-surface-light);
+  color: var(--color-ink);
+  font-family: var(--font-sarabun), sans-serif;
+}
+
+.shellBar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--kc-gap);
+  padding: calc(var(--kc-pad) * 0.5) var(--kc-pad);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface-card);
+}
+
+.shellTitle {
+  margin: 0;
+  font-family: var(--font-fredoka), var(--font-anuphan), sans-serif;
+  font-size: var(--kc-fs-head);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.shellProgress {
+  margin: 0;
+  padding: 2px 10px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--color-primary) 12%, var(--color-surface-card));
+  color: var(--color-primary-hover);
+  font-size: var(--kc-fs-body);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.shellActions {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.chromeBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  /* Size floor comes from .kc-tap-chrome (40px, stage contract §3). */
+  padding: 0 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-btn);
+  background: var(--color-surface-card);
+  color: var(--color-ink);
+  font: inherit;
+  font-size: max(13px, var(--kc-fs-label));
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    transform 160ms ease,
+    border-color 160ms ease;
+}
+
+.chromeIcon {
+  flex: none;
+}
+
+.chromeBtn[aria-pressed="true"] {
+  background: var(--color-surface-panel);
+  color: var(--color-ink-secondary);
+}
+
+.chromeBtn:hover {
+  border-color: var(--color-primary);
+}
+
+.chromeBtn:active {
+  transform: scale(0.96);
+}
+
+.chromeBtn:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+@container kcstage (max-width: 520px) {
+  .chromeLabel {
+    display: none;
+  }
+}
+
+.shellPlay {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  /* One cell exactly the size of the play area, so a game's height: 100%
+     is the space left under the bar and never grows with its content. */
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  padding: var(--kc-pad);
+  font-size: var(--kc-fs-title);
+  text-align: center;
+}
+
+.shellPlay > p {
+  margin: 0;
+  color: var(--color-ink-secondary);
+}
+
+.endScreen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--kc-gap) * 1.5);
+  max-width: 90cqi;
+  animation: gmViewIn var(--gm-view, 260ms) cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.endTitle {
+  margin: 0;
+  font-family: var(--font-fredoka), var(--font-anuphan), sans-serif;
+  font-size: var(--kc-fs-display);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.endActions,
+.endOtherList {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--kc-gap);
+}
+
+.endOthers {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--kc-gap) * 0.6);
+}
+
+.endLabel {
+  margin: 0;
+  color: var(--color-ink-secondary);
+  font-size: var(--kc-fs-body);
+  font-weight: 700;
+}
+
+.stageBtn {
+  min-height: var(--kc-tap);
+  font-size: var(--kc-fs-body);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home,
+  .editor,
+  .play,
+  .notFound,
+  .row,
+  .pasteBox,
+  .menu,
+  .endScreen {
+    animation: none;
+  }
+
+  .card,
+  .cardIcon,
+  .btnPlay,
+  .btnPrimarySm,
+  .btnSecondary,
+  .btnGhost,
+  .btnIcon,
+  .chip,
+  .chromeBtn {
+    transition: none;
+  }
+
+  .card:hover,
+  .card:hover .cardIcon,
+  .btnPlay:hover:not([aria-disabled="true"]) {
+    transform: none;
+  }
+}

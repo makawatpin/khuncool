@@ -37,6 +37,7 @@ const APP_NAME: Record<string, string> = {
   homeroom: "บันทึกโฮมรูม",
   classrooms: "ห้องเรียนของฉัน",
   questionSets: "คลังคำถาม",
+  activitySets: "คลังเกมของฉัน",
   reportHeader: "หัวกระดาษรายงาน",
 };
 
