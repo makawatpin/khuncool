@@ -34,7 +34,7 @@ function ComingSoon() {
 const COMPONENTS: Record<TemplateMeta["id"], ComponentType<GameProps>> = {
   matching: dynamic(async () => ComingSoon),
   quiz: dynamic(async () => ComingSoon),
-  flashcards: dynamic(async () => ComingSoon),
+  flashcards: dynamic(() => import("./flashcards/FlashcardsGame")),
   anagram: dynamic(async () => ComingSoon),
 };
 
