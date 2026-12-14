@@ -37,7 +37,11 @@
   min-height: 0;
   display: grid;
   place-items: center;
-  padding: 0 var(--kc-pad);
+  padding: calc(var(--kc-pad) * 0.6) calc(var(--kc-pad) * 1.4);
+  border: 3px solid #fff;
+  border-radius: var(--radius-card-lg);
+  background: rgb(255 255 255 / 0.9);
+  box-shadow: 0 6px 0 rgb(109 63 217 / 0.25);
 }
 
 .prompt {
@@ -61,6 +65,28 @@
   gap: var(--kc-gap);
 }
 
+/* Four bright tile colours, one per letter, each with a deeper edge
+   underneath for a chunky pressable look. */
+.choice:nth-child(1) {
+  --tile: #ef4444;
+  --tile-deep: #b91c1c;
+}
+
+.choice:nth-child(2) {
+  --tile: #2563eb;
+  --tile-deep: #1e40af;
+}
+
+.choice:nth-child(3) {
+  --tile: #f59e0b;
+  --tile-deep: #b45309;
+}
+
+.choice:nth-child(4) {
+  --tile: #16a34a;
+  --tile-deep: #166534;
+}
+
 .choice {
   position: relative;
   display: flex;
@@ -70,25 +96,30 @@
   min-height: max(44px, var(--kc-tap));
   min-width: 0;
   padding: var(--kc-pad);
-  border: 2px solid var(--color-border-strong);
+  border: 3px solid var(--tile-deep);
   border-radius: var(--radius-card);
-  background: var(--color-surface-card);
-  color: var(--color-ink);
+  background: var(--tile);
+  color: #fff;
   font: inherit;
   text-align: center;
+  text-shadow: 0 2px 0 var(--tile-deep);
+  box-shadow: 0 6px 0 var(--tile-deep);
   cursor: pointer;
   transition:
     transform 160ms ease,
+    box-shadow 160ms ease,
     border-color 160ms ease,
     background-color 160ms ease;
 }
 
 .choice[data-state="idle"]:hover {
-  border-color: var(--color-primary);
+  transform: translateY(-3px);
+  box-shadow: 0 9px 0 var(--tile-deep);
 }
 
 .choice[data-state="idle"]:active {
-  transform: scale(0.97);
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 var(--tile-deep);
 }
 
 .choice:focus-visible,
@@ -115,8 +146,9 @@
   width: calc(var(--kc-fs-body) * 1.9);
   height: calc(var(--kc-fs-body) * 1.9);
   border-radius: var(--radius-pill);
-  background: var(--color-surface-panel);
-  color: var(--color-ink);
+  background: #fff;
+  color: var(--tile-deep);
+  text-shadow: none;
   font-size: var(--kc-fs-body);
   font-weight: 700;
 }
@@ -132,22 +164,31 @@
 
 /* Result: colour AND a text/icon mark inside the tile. */
 .choice[data-state="right"] {
-  border-color: var(--color-success);
-  background: var(--color-success-bg);
-  animation: qPop 320ms cubic-bezier(0.3, 1.5, 0.5, 1);
+  --tile-deep: #15803d;
+  border-color: #fff;
+  background: #22c55e;
+  box-shadow:
+    0 0 0 4px #15803d,
+    0 0 28px 6px rgb(250 204 21 / 0.8);
+  animation: qPop 520ms cubic-bezier(0.3, 1.5, 0.5, 1);
 }
 
 .choice[data-state="wrong"] {
-  border-color: var(--color-error-strong);
-  background: var(--color-error-bg);
+  --tile-deep: #991b1b;
+  border-color: #fff;
+  background: #dc2626;
+  box-shadow: 0 0 0 4px #991b1b;
   animation: qShake 400ms ease;
 }
 
-/* Not picked: recede through border and surface, never through text
-   opacity, so the choice still reads at full contrast. */
+/* Not picked: recede to a pale tile, never through text opacity, so the
+   choice still reads at full contrast. */
 .choice[data-state="dim"] {
-  border-color: var(--color-border);
-  background: var(--color-surface-light);
+  border-color: #e2e8f0;
+  background: #f8fafc;
+  color: var(--color-ink);
+  text-shadow: none;
+  box-shadow: 0 4px 0 #e2e8f0;
 }
 
 .choice[data-state="dim"] .letter {
@@ -162,17 +203,21 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  padding: 2px 8px 2px 4px;
+  border-radius: var(--radius-pill);
+  background: #fff;
   color: var(--color-ink);
+  text-shadow: none;
   font-size: var(--kc-fs-label);
   font-weight: 700;
 }
 
 .choice[data-state="right"] .markIcon {
-  color: var(--color-success);
+  color: #15803d;
 }
 
 .choice[data-state="wrong"] .markIcon {
-  color: var(--color-error-strong);
+  color: #b91c1c;
 }
 
 .markIcon {
@@ -189,14 +234,14 @@
 .next {
   min-height: max(44px, var(--kc-tap));
   padding: 0 calc(var(--kc-pad) * 1.8);
-  border: 1px solid var(--color-primary-hover);
-  border-radius: var(--radius-btn);
-  background: var(--color-primary-hover);
-  color: var(--color-surface-card);
+  border: 2px solid #6d3fd9;
+  border-radius: var(--radius-pill);
+  background: #8b5cf6;
+  color: #fff;
   font: inherit;
   font-size: var(--kc-fs-body);
   font-weight: 700;
-  box-shadow: var(--shadow-cta);
+  box-shadow: 0 5px 0 #6d3fd9;
   cursor: pointer;
   transition:
     transform 200ms ease,
@@ -205,12 +250,12 @@
 }
 
 .next:hover {
-  background: var(--color-primary);
-  border-color: var(--color-primary);
+  background: #7c4ef0;
 }
 
 .next:active {
-  transform: scale(0.96);
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 #6d3fd9;
 }
 
 /* Before answering: gone from view, the tab order and the a11y tree. */
@@ -246,8 +291,44 @@
 }
 
 .summaryNum {
-  color: var(--color-primary-hover);
-  font-size: 1.5em;
+  display: inline-block;
+  color: #8b5cf6;
+  font-size: 1.6em;
+  animation: qPop 700ms 200ms cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+
+.stars {
+  display: flex;
+  gap: 2cqi;
+  margin: 0;
+  font-size: min(10cqi, 15cqb);
+  line-height: 1;
+}
+
+.star {
+  filter: grayscale(1) opacity(0.35);
+  animation: qStar 600ms cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+
+.star[data-on="true"] {
+  filter: drop-shadow(0 3px 0 #b45309);
+}
+
+.star:nth-child(2) {
+  animation-delay: 250ms;
+}
+
+.star:nth-child(3) {
+  animation-delay: 500ms;
+}
+
+@keyframes qStar {
+  from {
+    transform: scale(0) rotate(-90deg);
+  }
+  to {
+    transform: scale(1) rotate(0deg);
+  }
 }
 
 .fx {
@@ -296,8 +377,11 @@
   0% {
     transform: scale(1);
   }
-  55% {
-    transform: scale(1.04);
+  40% {
+    transform: scale(1.1) rotate(-2deg);
+  }
+  70% {
+    transform: scale(0.98) rotate(1deg);
   }
   100% {
     transform: scale(1);
@@ -327,6 +411,8 @@
 @media (prefers-reduced-motion: reduce) {
   .question,
   .summary,
+  .summaryNum,
+  .star,
   .choice[data-state="right"],
   .choice[data-state="wrong"] {
     animation: none;

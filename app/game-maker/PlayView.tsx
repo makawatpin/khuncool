@@ -1,10 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useQuestionSets } from "@/lib/questionSets/useQuestionSets";
 import type { ActivitySet, TemplateId } from "@/lib/activitySets/types";
 import { KcSfx } from "@/lib/kcSfx";
+import { clearFx, fireworks } from "@/app/gift-exchange/fx";
 import GameShell from "./GameShell";
 import { HANDOFF_FULL_MESSAGE, planHandoff } from "./handoff";
 import { TEMPLATES, missingItems, templateDef } from "./templates/registry";
@@ -66,6 +67,14 @@ export default function PlayView({ routes, set, template, onStart, onConfigChang
     KcSfx.play("win");
     setFinished(true);
   }, []);
+
+  // The end screen opens with fireworks over the stage.
+  const endFxRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const host = endFxRef.current;
+    if (finished) fireworks(host, 7);
+    return () => clearFx(host);
+  }, [finished]);
 
   // Starting a game remembers it as the set's lastTemplate for "เล่นต่อ".
   useEffect(() => {
@@ -160,7 +169,7 @@ export default function PlayView({ routes, set, template, onStart, onConfigChang
         {handoffFull ? HANDOFF_FULL_MESSAGE : ""}
       </p>
 
-      <GameShell title={def.name} progress={progress} onRestart={restart}>
+      <GameShell title={def.name} theme={template} icon={def.icon} progress={progress} onRestart={restart}>
         {need > 0 ? (
           <div className={styles.endScreen}>
             <p className={styles.endTitle}>
@@ -172,6 +181,9 @@ export default function PlayView({ routes, set, template, onStart, onConfigChang
           </div>
         ) : finished ? (
           <div className={styles.endScreen} role="status">
+            <p className={styles.endTrophy} aria-hidden="true">
+              🏆
+            </p>
             <p className={styles.endTitle}>จบเกมแล้ว เก่งมาก!</p>
             <div className={styles.endActions}>
               <button type="button" className={`${styles.btnPlay} ${styles.stageBtn}`} onClick={restart}>
@@ -225,6 +237,7 @@ export default function PlayView({ routes, set, template, onStart, onConfigChang
             onFinish={handleFinish}
           />
         )}
+        <div ref={endFxRef} className={styles.endFx} aria-hidden="true" />
       </GameShell>
     </div>
   );

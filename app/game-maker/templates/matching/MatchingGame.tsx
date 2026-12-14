@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { KcSfx } from "@/lib/kcSfx";
 import { clearFx, fireworks, sideCannons } from "@/app/gift-exchange/fx";
+import { sparkle } from "../../sparkle";
 import { fitFontSize } from "../../fitText";
 import type { GameProps } from "../registry";
 import { isDone, isRoundDone, nextRound, select, startMatch, type MatchState } from "./matchingModel";
@@ -108,6 +109,7 @@ export default function MatchingGame({ set, config, onProgress, onFinish }: Game
         if (next.selected) KcSfx.play("click");
       } else if (result === "match") {
         KcSfx.play("correct");
+        sparkle(fxRef.current, boardRef.current?.querySelector(`[data-key="${CSS.escape(key)}"]`) ?? null);
         if (isRoundDone(next)) {
           const last = next.roundIndex >= next.rounds.length - 1;
           KcSfx.play(last ? "win" : "star");
@@ -182,6 +184,7 @@ export default function MatchingGame({ set, config, onProgress, onFinish }: Game
         className={styles.card}
         data-state={isMatched ? "matched" : isMiss ? "miss" : isSel ? "selected" : "idle"}
         data-side={card.side}
+        data-key={card.key}
         aria-pressed={isMatched ? undefined : isSel}
         aria-disabled={isMatched || undefined}
         aria-label={`${SIDE_NAME[card.side]}: ${card.text}${isMatched ? " จับคู่แล้ว" : ""}`}

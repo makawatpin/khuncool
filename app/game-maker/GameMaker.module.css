@@ -843,20 +843,100 @@
   cursor: not-allowed;
 }
 
-/* The stage itself: size comes from stage.css; geometry inside is cq units. */
+/* The stage itself: size comes from stage.css; geometry inside is cq units.
+   Each template gets its own bright theme so the stage never reads as a
+   blank white page:
+     --gm-bg1/--gm-bg2  background gradient
+     --gm-bar           the bar and the main buttons
+     --gm-bar-deep      the chunky "3D" edge under coloured pieces
+     --gm-decor         the floating shapes */
 .stage {
+  --gm-bg1: #ffe8f3;
+  --gm-bg2: #e4e6ff;
+  --gm-bar: #6c5ce7;
+  --gm-bar-deep: #4b3cc4;
+  --gm-decor: #ffffff;
   border-radius: var(--radius-card-lg);
-  background: var(--color-surface-light);
-  box-shadow: 0 0 0 1px var(--color-border);
+  background: var(--gm-bg2);
+  box-shadow:
+    0 0 0 3px var(--gm-bar),
+    0 10px 0 0 var(--gm-bar-deep);
+}
+
+.stage[data-theme="quiz"] {
+  --gm-bg1: #fff1c9;
+  --gm-bg2: #ffd0e4;
+  --gm-bar: #8b5cf6;
+  --gm-bar-deep: #6d3fd9;
+}
+
+.stage[data-theme="matching"] {
+  --gm-bg1: #d3f6ff;
+  --gm-bg2: #d9ffe6;
+  --gm-bar: #0ea5e9;
+  --gm-bar-deep: #0577ad;
+}
+
+.stage[data-theme="flashcards"] {
+  --gm-bg1: #ffe2cc;
+  --gm-bg2: #ffd6f2;
+  --gm-bar: #f97316;
+  --gm-bar-deep: #c2560c;
+}
+
+.stage[data-theme="anagram"] {
+  --gm-bg1: #ddffd1;
+  --gm-bg2: #d0f2ff;
+  --gm-bar: #16a34a;
+  --gm-bar-deep: #0f7a37;
 }
 
 .shell {
+  /* Position (absolute, inset 0) comes from .kc-stage-body in stage.css. */
+  isolation: isolate;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
   border-radius: var(--radius-card-lg);
-  background: var(--color-surface-light);
+  background:
+    radial-gradient(circle at 18% 22%, rgb(255 255 255 / 0.7) 0 8%, transparent 9%),
+    radial-gradient(circle at 82% 78%, rgb(255 255 255 / 0.55) 0 12%, transparent 13%),
+    radial-gradient(rgb(255 255 255 / 0.55) 1.2px, transparent 1.6px) 0 0 / 22px 22px,
+    linear-gradient(150deg, var(--gm-bg1), var(--gm-bg2));
   color: var(--color-ink);
   font-family: var(--font-sarabun), sans-serif;
+}
+
+/* Floating stars and bubbles behind everything; purely decorative. */
+.decor {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.decorBit {
+  position: absolute;
+  color: var(--gm-decor);
+  opacity: 0.75;
+  line-height: 1;
+  text-shadow: 0 2px 0 color-mix(in srgb, var(--gm-bar) 25%, transparent);
+  animation: gmFloat 7s ease-in-out infinite;
+}
+
+.decorBit:nth-child(even) {
+  color: color-mix(in srgb, var(--gm-bar) 30%, white);
+  animation-duration: 9s;
+}
+
+@keyframes gmFloat {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-3cqmin) rotate(18deg);
+  }
 }
 
 .shellBar {
@@ -865,29 +945,56 @@
   align-items: center;
   gap: var(--kc-gap);
   padding: calc(var(--kc-pad) * 0.5) var(--kc-pad);
-  border-bottom: 1px solid var(--color-border);
-  background: var(--color-surface-card);
+  background: var(--gm-bar);
+  box-shadow: 0 4px 0 var(--gm-bar-deep);
+  color: #fff;
 }
 
 .shellTitle {
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
   margin: 0;
+  min-width: 0;
   font-family: var(--font-fredoka), var(--font-anuphan), sans-serif;
   font-size: var(--kc-fs-head);
   font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  text-shadow: 0 2px 0 var(--gm-bar-deep);
+}
+
+.shellIcon {
+  display: inline-block;
+  text-shadow: none;
+  animation: gmWiggle 2.8s ease-in-out infinite;
+}
+
+@keyframes gmWiggle {
+  0%,
+  70%,
+  100% {
+    transform: rotate(0deg) scale(1);
+  }
+  78% {
+    transform: rotate(-14deg) scale(1.15);
+  }
+  86% {
+    transform: rotate(12deg) scale(1.15);
+  }
 }
 
 .shellProgress {
   margin: 0;
-  padding: 2px 10px;
+  padding: 2px 12px;
   border-radius: var(--radius-pill);
-  background: color-mix(in srgb, var(--color-primary) 12%, var(--color-surface-card));
-  color: var(--color-primary-hover);
+  background: #fff;
+  color: var(--gm-bar-deep);
   font-size: var(--kc-fs-body);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
+  box-shadow: 0 3px 0 var(--gm-bar-deep);
 }
 
 .shellActions {
@@ -903,10 +1010,10 @@
   gap: 6px;
   /* Size floor comes from .kc-tap-chrome (40px, stage contract §3). */
   padding: 0 10px;
-  border: 1px solid var(--color-border);
+  border: 2px solid rgb(255 255 255 / 0.55);
   border-radius: var(--radius-btn);
-  background: var(--color-surface-card);
-  color: var(--color-ink);
+  background: rgb(255 255 255 / 0.18);
+  color: #fff;
   font: inherit;
   font-size: max(13px, var(--kc-fs-label));
   font-weight: 700;
@@ -921,12 +1028,13 @@
 }
 
 .chromeBtn[aria-pressed="true"] {
-  background: var(--color-surface-panel);
-  color: var(--color-ink-secondary);
+  background: var(--gm-bar-deep);
+  color: rgb(255 255 255 / 0.8);
 }
 
 .chromeBtn:hover {
-  border-color: var(--color-primary);
+  border-color: #fff;
+  background: rgb(255 255 255 / 0.3);
 }
 
 .chromeBtn:active {
@@ -934,7 +1042,7 @@
 }
 
 .chromeBtn:focus-visible {
-  outline: 3px solid var(--color-primary);
+  outline: 3px solid #fff;
   outline-offset: 2px;
 }
 
@@ -972,12 +1080,56 @@
   animation: gmViewIn var(--gm-view, 260ms) cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
+.endScreen[role="status"] {
+  padding: calc(var(--kc-pad) * 1.4) calc(var(--kc-pad) * 2);
+  border-radius: var(--radius-card-lg);
+  background: rgb(255 255 255 / 0.85);
+  box-shadow: 0 8px 0 color-mix(in srgb, var(--gm-bar) 35%, transparent);
+}
+
+.endTrophy {
+  margin: 0;
+  font-size: min(10cqi, 12cqb);
+  line-height: 1;
+  animation: gmTrophy 1.6s cubic-bezier(0.3, 1.5, 0.5, 1) both, gmBob 2.4s 1.6s ease-in-out infinite;
+}
+
+@keyframes gmTrophy {
+  0% {
+    transform: scale(0) rotate(-30deg);
+  }
+  60% {
+    transform: scale(1.2) rotate(8deg);
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes gmBob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-1.5cqb);
+  }
+}
+
 .endTitle {
   margin: 0;
+  color: var(--gm-bar-deep);
   font-family: var(--font-fredoka), var(--font-anuphan), sans-serif;
   font-size: var(--kc-fs-display);
   font-weight: 600;
   line-height: 1.2;
+}
+
+.endFx {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
 }
 
 .endActions,
@@ -1005,6 +1157,29 @@
 .stageBtn {
   min-height: var(--kc-tap);
   font-size: var(--kc-fs-body);
+  border-radius: var(--radius-pill);
+  padding-inline: calc(var(--kc-pad) * 1.4);
+  border: 2px solid var(--gm-bar);
+  box-shadow: 0 5px 0 var(--gm-bar-deep);
+}
+
+.stageBtn.btnPlay {
+  background: var(--gm-bar);
+  color: #fff;
+}
+
+.stageBtn.btnPlay:hover:not([aria-disabled="true"]) {
+  background: var(--gm-bar-deep);
+}
+
+.stageBtn.btnGhost {
+  background: #fff;
+  color: var(--gm-bar-deep);
+}
+
+.stageBtn:active:not(:disabled) {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 var(--gm-bar-deep);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1015,7 +1190,10 @@
   .row,
   .pasteBox,
   .menu,
-  .endScreen {
+  .endScreen,
+  .endTrophy,
+  .decorBit,
+  .shellIcon {
     animation: none;
   }
 

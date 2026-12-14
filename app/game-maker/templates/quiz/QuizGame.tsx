@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "re
 import { KcSfx } from "@/lib/kcSfx";
 import { clearFx, sideCannons } from "@/app/gift-exchange/fx";
 import { fitFontSize } from "../../fitText";
+import { sparkle } from "../../sparkle";
 import type { GameProps } from "../registry";
 import { isDone, nextQuestion, pick, startQuiz, type QuizState } from "./quizModel";
 import styles from "./Quiz.module.css";
@@ -24,6 +25,7 @@ export default function QuizGame({ set, onProgress, onFinish }: GameProps) {
   const [state, setState] = useState<QuizState>(() => startQuiz(set.items, Math.random));
   const rootRef = useRef<HTMLDivElement>(null);
   const fxRef = useRef<HTMLDivElement>(null);
+  const choicesRef = useRef<HTMLDivElement>(null);
 
   const total = state.questions.length;
   const done = isDone(state);
@@ -55,7 +57,9 @@ export default function QuizGame({ set, onProgress, onFinish }: GameProps) {
   const choose = useCallback(
     (i: number) => {
       if (state.picked !== null || !q || i >= q.choices.length) return;
-      KcSfx.play(i === q.correctIndex ? "correct" : "wrong");
+      const right = i === q.correctIndex;
+      KcSfx.play(right ? "correct" : "wrong");
+      if (right) sparkle(fxRef.current, choicesRef.current?.children[i] ?? null, 18);
       setState((s) => pick(s, i));
     },
     [state.picked, q],
@@ -108,6 +112,13 @@ export default function QuizGame({ set, onProgress, onFinish }: GameProps) {
 
       {done ? (
         <div className={styles.summary}>
+          <p className={styles.stars} aria-hidden="true">
+            {[1, 2, 3].map((n) => (
+              <span key={n} className={styles.star} data-on={state.correctCount / total >= n / 3 - 0.01}>
+                ⭐
+              </span>
+            ))}
+          </p>
           <p className={styles.summaryScore}>
             ตอบถูก <span className={styles.summaryNum}>{state.correctCount}</span> จาก {total} ข้อ
           </p>
@@ -134,7 +145,7 @@ export default function QuizGame({ set, onProgress, onFinish }: GameProps) {
                 {q.prompt}
               </p>
             </div>
-            <div className={styles.choices}>
+            <div ref={choicesRef} className={styles.choices}>
               {q.choices.map((choice, i) => {
                 const isRight = answered && i === q.correctIndex;
                 const isWrong = answered && i === state.picked && i !== q.correctIndex;

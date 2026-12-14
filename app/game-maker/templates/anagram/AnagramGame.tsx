@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { KcSfx } from "@/lib/kcSfx";
 import { clearFx, fireworks } from "@/app/gift-exchange/fx";
+import { sparkle } from "../../sparkle";
 import type { GameProps } from "../registry";
 import {
   checkWord,
@@ -41,6 +42,7 @@ export default function AnagramGame({ set, config, onConfigChange, onProgress, o
   const tickRef = useRef(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const fxRef = useRef<HTMLDivElement>(null);
+  const slotsRef = useRef<HTMLDivElement>(null);
   const finishBtnRef = useRef<HTMLButtonElement>(null);
   const finishedRef = useRef(false);
 
@@ -150,6 +152,7 @@ export default function AnagramGame({ set, config, onConfigChange, onProgress, o
         setState(solved);
         setPhase("correct");
         KcSfx.play("correct");
+        sparkle(fxRef.current, slotsRef.current, 22);
         say(`ถูกต้อง! คำที่ ${next.index + 1} คือ ${next.words[next.index]}`);
       } else if (result === false) {
         KcSfx.play("wrong");
@@ -396,7 +399,7 @@ export default function AnagramGame({ set, config, onConfigChange, onProgress, o
       </div>
 
       <div key={state.index} className={styles.board}>
-        <div className={styles.slots} data-shake={shaking} role="group" aria-label="ช่องเรียงคำ">
+        <div ref={slotsRef} className={styles.slots} data-shake={shaking} role="group" aria-label="ช่องเรียงคำ">
           {slotNodes}
         </div>
         <div className={styles.tiles} role="group" aria-label="ตัวอักษรที่สลับแล้ว">

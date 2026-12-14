@@ -20,9 +20,10 @@
 
 .chip {
   padding: 2px calc(var(--kc-pad) * 1.2);
-  border: 1px solid var(--color-border-strong);
+  border: 2px solid #0577ad;
   border-radius: var(--radius-pill);
-  background: var(--color-surface-card);
+  background: #fff;
+  box-shadow: 0 3px 0 #0577ad;
   color: var(--color-ink);
   font-size: var(--kc-fs-label);
   font-weight: 700;
@@ -60,12 +61,13 @@
      short stage would otherwise push the last pair out of the stage. */
   min-height: min(44px, 100%);
   padding: calc(var(--kc-pad) * 0.6) var(--kc-pad);
-  border: 2px solid var(--color-border-strong);
+  border: 3px solid var(--edge);
   border-radius: var(--radius-card);
-  background: var(--color-surface-card);
+  background: var(--fill);
   color: var(--color-ink);
   font: inherit;
   text-align: center;
+  box-shadow: 0 5px 0 var(--edge);
   cursor: pointer;
   transition:
     transform 160ms ease,
@@ -74,16 +76,51 @@
     box-shadow 160ms ease;
 }
 
+/* Word side: a rainbow of candy colours by position (random each round,
+   so the colour never gives a pair away). Meaning side: white cards. */
+.card[data-side="a"] {
+  --fill: #ffe4e6;
+  --edge: #fb7185;
+}
+
+.card[data-side="a"]:nth-child(6n + 2) {
+  --fill: #fef3c7;
+  --edge: #f59e0b;
+}
+
+.card[data-side="a"]:nth-child(6n + 3) {
+  --fill: #dcfce7;
+  --edge: #22c55e;
+}
+
+.card[data-side="a"]:nth-child(6n + 4) {
+  --fill: #e0f2fe;
+  --edge: #38bdf8;
+}
+
+.card[data-side="a"]:nth-child(6n + 5) {
+  --fill: #ede9fe;
+  --edge: #8b5cf6;
+}
+
+.card[data-side="a"]:nth-child(6n) {
+  --fill: #ffedd5;
+  --edge: #fb923c;
+}
+
 .card[data-side="b"] {
-  background: var(--color-surface-panel);
+  --fill: #fff;
+  --edge: #7dd3fc;
 }
 
 .card[data-state="idle"]:hover {
-  border-color: var(--color-primary);
+  transform: translateY(-3px);
+  box-shadow: 0 8px 0 var(--edge);
 }
 
 .card[data-state="idle"]:active {
-  transform: scale(0.97);
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 var(--edge);
 }
 
 .card:focus-visible,
@@ -103,15 +140,19 @@
 
 /* Selected: primary ring plus a lift. */
 .card[data-state="selected"] {
-  border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px var(--color-primary);
-  transform: translateY(-4px);
+  border-color: #fff;
+  background: #fde047;
+  box-shadow:
+    0 0 0 4px #ca8a04,
+    0 0 24px 6px rgb(250 204 21 / 0.75);
+  transform: translateY(-4px) scale(1.03);
 }
 
 /* Matched: success colour, popped once, then locked. */
 .card[data-state="matched"] {
-  border-color: var(--color-success);
-  background: var(--color-success-bg);
+  border-color: #16a34a;
+  background: #bbf7d0;
+  box-shadow: 0 3px 0 #16a34a;
   cursor: default;
   animation: mPop 320ms cubic-bezier(0.3, 1.5, 0.5, 1);
 }
@@ -120,13 +161,14 @@
   position: absolute;
   top: calc(var(--kc-pad) * 0.4);
   right: calc(var(--kc-pad) * 0.5);
-  color: var(--color-success);
+  color: #15803d;
 }
 
 /* Miss: error tint plus a 400 ms shake. */
 .card[data-state="miss"] {
-  border-color: var(--color-error-strong);
-  background: var(--color-error-bg);
+  border-color: #dc2626;
+  background: #fecaca;
+  box-shadow: 0 5px 0 #dc2626;
   animation: mShake 400ms ease;
 }
 
@@ -158,9 +200,10 @@
 .stat {
   min-width: 18cqi;
   padding: var(--kc-pad) calc(var(--kc-pad) * 1.5);
-  border: 2px solid var(--color-border-strong);
+  border: 3px solid #38bdf8;
   border-radius: var(--radius-card);
-  background: var(--color-surface-card);
+  background: #fff;
+  box-shadow: 0 5px 0 #0577ad;
   text-align: center;
 }
 
@@ -171,7 +214,7 @@
 
 .stat dd {
   margin: 0;
-  color: var(--color-primary-hover);
+  color: #0577ad;
   font-family: var(--font-fredoka), var(--font-anuphan), sans-serif;
   font-weight: 700;
   font-size: min(4.6cqi, 8cqb);
@@ -180,25 +223,25 @@
 .finish {
   min-height: max(44px, var(--kc-tap));
   padding: 0 calc(var(--kc-pad) * 1.8);
-  border: 1px solid var(--color-primary-hover);
-  border-radius: var(--radius-btn);
-  background: var(--color-primary-hover);
-  color: var(--color-surface-card);
+  border: 2px solid #0577ad;
+  border-radius: var(--radius-pill);
+  background: #0ea5e9;
+  color: #fff;
   font: inherit;
   font-size: var(--kc-fs-body);
   font-weight: 700;
-  box-shadow: var(--shadow-cta);
+  box-shadow: 0 5px 0 #0577ad;
   cursor: pointer;
-  transition: transform 200ms ease, background-color 160ms ease;
+  transition: transform 200ms ease, background-color 160ms ease, box-shadow 200ms ease;
 }
 
 .finish:hover {
-  background: var(--color-primary);
-  border-color: var(--color-primary);
+  background: #0284c7;
 }
 
 .finish:active {
-  transform: scale(0.96);
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 #0577ad;
 }
 
 .fx {
@@ -249,8 +292,11 @@
   0% {
     transform: scale(1);
   }
-  55% {
-    transform: scale(1.06);
+  45% {
+    transform: scale(1.12) rotate(-2deg);
+  }
+  75% {
+    transform: scale(0.98) rotate(1deg);
   }
   100% {
     transform: scale(1);

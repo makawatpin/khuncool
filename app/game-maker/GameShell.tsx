@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 import { KcSfx } from "@/lib/kcSfx";
 import { useStage } from "@/app/media/_stage/useStage";
 import styles from "./GameMaker.module.css";
@@ -32,8 +32,23 @@ function Icon({ name }: { name: "restart" | "sound" | "muted" | "expand" | "coll
   );
 }
 
+/** Soft shapes floating behind the game: position, size, drift delay. */
+const DECOR: Array<CSSProperties & { glyph: string }> = [
+  { glyph: "★", left: "4%", top: "14%", fontSize: "7cqmin", animationDelay: "0s" },
+  { glyph: "●", left: "88%", top: "10%", fontSize: "9cqmin", animationDelay: "-2s" },
+  { glyph: "✦", left: "92%", top: "62%", fontSize: "6cqmin", animationDelay: "-4s" },
+  { glyph: "●", left: "6%", top: "78%", fontSize: "11cqmin", animationDelay: "-1s" },
+  { glyph: "★", left: "48%", top: "88%", fontSize: "5cqmin", animationDelay: "-3s" },
+  { glyph: "✦", left: "30%", top: "6%", fontSize: "4.5cqmin", animationDelay: "-5s" },
+  { glyph: "●", left: "70%", top: "84%", fontSize: "6cqmin", animationDelay: "-2.5s" },
+];
+
 type Props = {
   title: string;
+  /** Picks the colour theme of the stage (one per template). */
+  theme?: string;
+  /** Emoji shown before the title. */
+  icon?: string;
   progress?: { done: number; total: number };
   onRestart(): void;
   children: ReactNode;
@@ -41,15 +56,29 @@ type Props = {
 
 /** The projected stage every template plays in: title, progress, restart,
  *  sound and fullscreen in one bar; the game fills the rest. */
-export default function GameShell({ title, progress, onRestart, children }: Props) {
+export default function GameShell({ title, theme, icon, progress, onRestart, children }: Props) {
   const { stageProps, isFull, toggle } = useStage<HTMLDivElement>();
   const [muted, setMuted] = useState(() => KcSfx.isMuted());
 
   return (
-    <div {...stageProps} className={`kc-stage ${styles.stage}`}>
+    <div {...stageProps} className={`kc-stage ${styles.stage}`} data-theme={theme}>
       <div className={`kc-stage-body ${styles.shell}`}>
+        <div className={styles.decor} aria-hidden="true">
+          {DECOR.map((d, i) => (
+            <span key={i} className={styles.decorBit} style={d}>
+              {d.glyph}
+            </span>
+          ))}
+        </div>
         <div className={styles.shellBar}>
-          <h2 className={styles.shellTitle}>{title}</h2>
+          <h2 className={styles.shellTitle}>
+            {icon && (
+              <span className={styles.shellIcon} aria-hidden="true">
+                {icon}
+              </span>
+            )}
+            {title}
+          </h2>
           {progress && (
             <p className={styles.shellProgress} aria-label={`ข้อที่ ${progress.done} จาก ${progress.total}`}>
               {progress.done}/{progress.total}
