@@ -62,6 +62,7 @@ export default function MatchingGame({ set, config, onProgress, onFinish }: Game
     const t = window.setTimeout(() => {
       const next = nextRound(stateRef.current);
       if (isDone(next)) setEndedAt(Date.now());
+      else setStatus(`เริ่มรอบที่ ${next.roundIndex + 1} จาก ${next.rounds.length}`);
       setState(next);
     }, ROUND_PAUSE_MS);
     return () => window.clearTimeout(t);
@@ -87,6 +88,8 @@ export default function MatchingGame({ set, config, onProgress, onFinish }: Game
       const before = stateRef.current;
       if (isDone(before) || isRoundDone(before)) return;
       const prevKey = before.selected;
+      const all = before.left.concat(before.right);
+      const textOf = (k: string | null) => all.find((c) => c.key === k)?.text ?? "";
       const { state: next, result } = select(before, key);
       if (result === "ignored") return;
       setState(next);
@@ -99,11 +102,11 @@ export default function MatchingGame({ set, config, onProgress, onFinish }: Game
           KcSfx.play(last ? "win" : "star");
           setStatus(last ? "จับคู่ครบทุกรอบแล้ว" : `จบรอบที่ ${next.roundIndex + 1} จาก ${next.rounds.length}`);
         } else {
-          setStatus("จับคู่ถูกต้อง");
+          setStatus(`จับคู่ถูก: ${textOf(prevKey)} – ${textOf(key)} (${next.matched.size / 2} จาก ${next.left.length})`);
         }
       } else {
         KcSfx.play("wrong");
-        setStatus("ยังไม่ใช่คู่กัน ลองใหม่");
+        setStatus(`ยังไม่ใช่: ${textOf(prevKey)} กับ ${textOf(key)} (ผิดแล้ว ${next.mistakes} ครั้ง)`);
         setMissKeys(prevKey ? [prevKey, key] : [key]);
       }
     },
