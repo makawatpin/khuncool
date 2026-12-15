@@ -41,6 +41,7 @@ export const MOMENTS = [
       { label: "เกมเป็ดสุ่มชื่อ", href: "/duck-race" },
       { label: "เกมแข่งปีนเขา", href: "/mountain-climb" },
       { label: "เกมปาโป่ง", href: "/balloon-darts" },
+      { label: "เกมแข่งทีมผ่านด่าน", href: "/team-obby" },
       { label: "สุ่มคำถาม", href: "/random-question" },
     ],
   },
