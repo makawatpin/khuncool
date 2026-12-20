@@ -35,3 +35,16 @@ describe("geo", () => {
     expect(lonLatToXY([100, 20], VIEWS.asean, 100, 100)[1]).toBeLessThan(lonLatToXY([100, 0], VIEWS.asean, 100, 100)[1]);
   });
 });
+
+import { nearestOnPolygons } from "./geo";
+describe("nearestOnPolygons", () => {
+  const sq: LonLat[] = [[100, 10], [102, 10], [102, 12], [100, 12]];
+  it("returns the point itself when inside", () => {
+    expect(nearestOnPolygons([101, 11], [sq])).toEqual([101, 11]);
+  });
+  it("returns the closest edge point when outside", () => {
+    const [lon, lat] = nearestOnPolygons([104, 11], [sq]);
+    expect(lon).toBeCloseTo(102, 6);
+    expect(lat).toBeCloseTo(11, 2);
+  });
+});

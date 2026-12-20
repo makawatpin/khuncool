@@ -24,7 +24,9 @@ export function scorePin(m: Mission, pin: LonLat, countries: Countries): PinScor
   if (t.kind === "point") km = haversineKm(pin, t.at);
   else if (t.kind === "zone") km = distToPolygonsKm(pin, t.polygons);
   else {
-    km = Math.abs(pin[1] - t.lat) * KM_PER_DEG_LAT;
+    km = t.axis === "lat"
+      ? Math.abs(pin[1] - t.value) * KM_PER_DEG_LAT
+      : Math.abs(pin[0] - t.value) * KM_PER_DEG_LAT * Math.cos((pin[1] * Math.PI) / 180);
     const land = countries[t.onCountry];
     if (!land || !pointInPolygons(pin, land)) return { km, medal: "none", points: POINTS.none };
   }

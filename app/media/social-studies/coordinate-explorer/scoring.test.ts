@@ -41,13 +41,19 @@ describe("scorePin", () => {
     expect(scorePin(m, [104, 11], {}).medal).toBe("silver");
   });
   const land = { IDN: [[[99, -1], [103, -1], [103, 1], [99, 1]] as LonLat[]] };
-  const line: Mission = { ...base, category: "line", view: "asean", target: { kind: "line", lat: 0, onCountry: "IDN" } };
+  const line: Mission = { ...base, category: "line", view: "asean", target: { kind: "line", axis: "lat", value: 0, onCountry: "IDN" } };
   it("line target off land scores the consolation 10", () => {
     expect(scorePin(line, [110, 0.2], land)).toMatchObject({ medal: "none", points: 10 });
   });
   it("line target on land is scored by distance from the line", () => {
     expect(scorePin(line, [101, 0.5], land)).toMatchObject({ medal: "gold", points: 100 });
     expect(scorePin(line, [101, 0.5], land).km).toBeCloseTo(55.6, 0);
+  });
+  it("longitude line is measured east–west, shrinking with latitude", () => {
+    const lon: Mission = { ...line, target: { kind: "line", axis: "lon", value: 100, onCountry: "IDN" } };
+    const s = scorePin(lon, [100.5, 0.5], land);
+    expect(s.km).toBeCloseTo(55.6, 0);
+    expect(s.medal).toBe("gold");
   });
   it("line target whose country is missing from the data is not a crash", () => {
     expect(scorePin(line, [101, 0.5], {}).points).toBe(10);

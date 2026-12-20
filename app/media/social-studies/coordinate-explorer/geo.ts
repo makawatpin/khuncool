@@ -69,3 +69,24 @@ export function lonLatToXY(p: LonLat, b: Bounds, w: number, h: number): [number,
 export function xyToLonLat(x: number, y: number, b: Bounds, w: number, h: number): LonLat {
   return [b.west + (x / w) * (b.east - b.west), b.north - (y / h) * (b.north - b.south)];
 }
+
+/** Closest point of the polygons to `p` (p itself when inside): where the
+ *  reveal's distance line ends for zone questions. */
+export function nearestOnPolygons(p: LonLat, polys: LonLat[][]): LonLat {
+  if (pointInPolygons(p, polys)) return p;
+  const kx = Math.cos(p[1] * RAD);
+  let best = Infinity;
+  let out: LonLat = p;
+  for (const ring of polys) {
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      const a = ring[j], b = ring[i];
+      const dx = (b[0] - a[0]) * kx, dy = b[1] - a[1];
+      const len2 = dx * dx + dy * dy;
+      const t = len2 === 0 ? 0 : Math.max(0, Math.min(1, (((p[0] - a[0]) * kx) * dx + (p[1] - a[1]) * dy) / len2));
+      const q: LonLat = [a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])];
+      const d = Math.hypot((q[0] - p[0]) * kx, q[1] - p[1]);
+      if (d < best) { best = d; out = q; }
+    }
+  }
+  return out;
+}

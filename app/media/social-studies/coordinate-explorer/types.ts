@@ -7,8 +7,8 @@ export type Target =
   | { kind: "point"; at: LonLat }
   /** Gold zone; several polygons mean any one of them counts. */
   | { kind: "zone"; polygons: LonLat[][] }
-  /** A line of latitude that only counts on one country's land (ISO A3). */
-  | { kind: "line"; lat: number; onCountry: string };
+  /** A line of latitude or longitude that only counts on one country's land (ISO A3). */
+  | { kind: "line"; axis: "lat" | "lon"; value: number; onCountry: string };
 
 export type Mission = {
   id: string;
