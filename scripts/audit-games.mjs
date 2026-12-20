@@ -189,6 +189,28 @@ const sizeArg = process.argv.find((argument) => argument.startsWith("--size="));
 const requestedSize = sizeArg?.slice("--size=".length);
 const SIZES = requestedSize ? ALL_SIZES.filter((size) => size.label.startsWith(requestedSize)) : ALL_SIZES;
 
+/** Coordinate explorer: tap the map at a fraction of its box (the draft pin). */
+async function coordPin(page, fx, fy) {
+  // Bring the whole stage into view first: the site's sticky header would
+  // otherwise sit over the top of the map and take the tap.
+  await page.locator(".kc-stage").evaluate((el) => el.scrollIntoView({ block: "end" }));
+  const map = page.locator('[class*="mapArea"] svg').first();
+  const box = await map.boundingBox();
+  await map.click({ position: { x: box.width * fx, y: box.height * fy }, force: true });
+}
+
+/** Pin and confirm for every team still waiting, then reveal. `fresh`: no draft placed yet. */
+async function coordRound(page, fresh) {
+  const spots = [[0.42, 0.45], [0.46, 0.5], [0.4, 0.5], [0.48, 0.44], [0.6, 0.6], [0.3, 0.3]];
+  for (let i = 0; i < 6; i++) {
+    const confirm = page.getByRole("button", { name: /^ยืนยันหมุด/ });
+    if (!(await confirm.count())) break;
+    if (fresh || i > 0) await coordPin(page, ...spots[i]);
+    await confirm.click();
+  }
+  await page.getByRole("button", { name: "เฉลย", exact: true }).click();
+}
+
 const FULLSCREEN_LABEL = "เต็มจอ";
 
 /**
@@ -887,6 +909,55 @@ const GAMES = {
           await page.waitForTimeout(900);
         },
         expect: '[data-stage="play"]',
+      },
+    ],
+  },
+  "coordinate-explorer": {
+    path: "/media/social-studies/coordinate-explorer",
+    // Every team pins, the reveal plays, then the remaining rounds are played
+    // the same way to reach the podium. Pins go at spread fractions of the
+    // map so the score tags have to stack.
+    screens: [
+      { name: "setup", expect: '[data-stage="setup"]' },
+      {
+        name: "intro",
+        async enter(page) {
+          await page.getByRole("radio", { name: "5 รอบ", exact: true }).click();
+          await page.getByRole("button", { name: "เริ่มเกม", exact: true }).click();
+          await page.waitForTimeout(700);
+        },
+        expect: '[data-stage="intro"]',
+      },
+      {
+        name: "placing",
+        async enter(page) {
+          await page.keyboard.press("Space");
+          await coordPin(page, 0.42, 0.45);
+        },
+        expect: '[data-stage="placing"]',
+      },
+      {
+        name: "reveal",
+        async enter(page) {
+          await coordRound(page, false);
+          await page.waitForTimeout(1800);
+        },
+        expect: '[data-stage="reveal"]',
+      },
+      { name: "scoreboard", enter: click(/ดูคะแนน/), expect: '[data-stage="scoreboard"]' },
+      {
+        name: "podium",
+        async enter(page) {
+          for (let r = 0; r < 4; r++) {
+            await page.getByRole("button", { name: /รอบต่อไป|ดูผลรวม/ }).click();
+            await page.keyboard.press("Space");
+            await coordRound(page, true);
+            await page.getByRole("button", { name: /ดูคะแนน/ }).click();
+          }
+          await page.getByRole("button", { name: /ดูผลรวม/ }).click();
+          await page.waitForTimeout(1200);
+        },
+        expect: '[data-stage="podium"]',
       },
     ],
   },
