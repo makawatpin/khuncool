@@ -194,6 +194,10 @@ export default function CoordinateExplorerApp() {
 
   const doUndo = useCallback(() => update(undoPin), [update]);
 
+  // Stable on purpose: TurnClock restarts its one-second wait whenever this
+  // changes, so a new function per render froze the clock while a pin was dragged.
+  const onTurnTick = useCallback((left: number) => play(left === 0 ? "timeout" : "tick"), [play]);
+
   const doSatellite = useCallback(
     (team: number) => {
       if (!game || !mission || !canUseSatellite(game, team)) return;
@@ -415,7 +419,7 @@ export default function CoordinateExplorerApp() {
               onSelect={(i) => update((g) => selectTeam(g, i))}
               onSatellite={doSatellite}
               turnSeconds={settings.timer ? TURN_SECONDS : null}
-              onTick={(left) => play(left === 0 ? "timeout" : "tick")}
+              onTick={onTurnTick}
             />
 
             <ControlDock
