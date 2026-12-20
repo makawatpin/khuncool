@@ -122,7 +122,7 @@
   background: rgb(255 255 255 / 0.95);
   box-shadow: 0 20px 50px -18px rgb(0 0 0 / 0.55);
   text-align: center;
-  animation: cardUp 520ms cubic-bezier(0.2, 1.2, 0.4, 1) 300ms both;
+  animation: cardUp 520ms cubic-bezier(0.22, 1, 0.36, 1) 300ms both;
 }
 .introRound { font-size: var(--kc-fs-label); font-weight: 700; color: var(--ink-2); letter-spacing: 0.04em; }
 .introCat { font-size: var(--kc-fs-body); font-weight: 700; color: var(--brand-dark); }
@@ -177,7 +177,7 @@
   height: calc(var(--row) - var(--kc-gap));
   max-height: 72px;
   translate: 0 calc(var(--rank) * 100% + var(--rank) * var(--kc-gap));
-  animation: climb 800ms cubic-bezier(0.3, 1.2, 0.4, 1) 250ms both;
+  animation: climb 800ms cubic-bezier(0.22, 1, 0.36, 1) 250ms both;
   display: grid;
   grid-template-columns: auto minmax(0, 8em) 1fr auto;
   align-items: center;
@@ -234,8 +234,7 @@
   gap: 0.6em;
   width: 100%;
   padding: 0.55em 0.7em;
-  border: 2px solid transparent;
-  border-left: 6px solid var(--team);
+  border: 2px solid color-mix(in srgb, var(--team) 30%, transparent);
   border-radius: 12px;
   background: var(--paper);
   text-align: left;
@@ -344,7 +343,7 @@
   gap: var(--kc-gap);
   min-height: 0;
 }
-.step { display: grid; justify-items: center; gap: 0.3em; height: 100%; grid-template-rows: auto auto auto 1fr; animation: cardUp 600ms cubic-bezier(0.2, 1.3, 0.4, 1) both; }
+.step { display: grid; justify-items: center; gap: 0.3em; height: 100%; grid-template-rows: auto auto auto 1fr; animation: cardUp 600ms cubic-bezier(0.22, 1, 0.36, 1) both; }
 .step:nth-child(1) { animation-delay: 300ms; }
 .step:nth-child(3) { animation-delay: 600ms; }
 .stepEmpty { list-style: none; }
@@ -418,7 +417,7 @@
 .stepper button { border: 1px solid var(--line); border-radius: 12px; background: var(--paper); font-size: 20px; }
 .stepper button:disabled { opacity: 0.4; }
 .teamInputs { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.teamInputs li { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 12px; border: 1px solid var(--line); border-left: 6px solid var(--team); }
+.teamInputs li { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 12px; border: 2px solid color-mix(in srgb, var(--team) 30%, transparent); }
 .teamInputs input { min-width: 0; flex: 1; border: 0; background: transparent; font: inherit; font-size: var(--kc-fs-body); font-weight: 600; min-height: 44px; }
 .segmented { display: inline-flex; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; width: max-content; }
 .segmented button { border: 0; background: var(--paper); padding: 0 1.1em; font-size: var(--kc-fs-body); font-weight: 600; }
@@ -459,7 +458,7 @@
   .mission { flex-direction: column; align-items: flex-start; gap: 4px; }
   /* Every team on screen at once, wide enough for its name; never a scroller. */
   .rail { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); overflow: visible; }
-  .teamChip { padding: 0.3em 0.45em; gap: 0.35em; border-left-width: 4px; }
+  .teamChip { padding: 0.3em 0.45em; gap: 0.35em; }
   .teamChip .teamMark { width: 1.6em; height: 1.6em; }
   .teamChipCurrent { transform: translateY(-2px); }
   .teamStatus { display: none; }
