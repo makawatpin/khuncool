@@ -130,15 +130,14 @@ export default function CoordinateExplorerApp() {
     return () => window.clearTimeout(id);
   }, [game?.phase, game?.round]);
 
-  // Podium celebration.
-  useEffect(() => {
-    if (game?.phase !== "podium") return;
+  // Podium celebration, once per game: fired by the move onto the podium,
+  // not by an effect, so toggling sound there cannot replay it or log again.
+  const celebrate = useCallback(() => {
     play("win");
     fireworks(fxRef.current, 7);
     trackToolEvent(TOOL, "finish");
-    const host = fxRef.current;
-    return () => clearFx(host);
-  }, [game?.phase, play]);
+  }, [play]);
+  const clearCelebration = useCallback(() => clearFx(fxRef.current), []);
 
   const rotateHint = !!game && aspect < 0.9 && !rotateDismissed;
 
@@ -190,7 +189,8 @@ export default function CoordinateExplorerApp() {
     const g = nextRound(game);
     setGame(g);
     openRound(g);
-  }, [game, openRound]);
+    if (g.phase === "podium") celebrate();
+  }, [game, openRound, celebrate]);
 
   const doUndo = useCallback(() => update(undoPin), [update]);
 
@@ -211,20 +211,22 @@ export default function CoordinateExplorerApp() {
   const toggleView = useCallback(() => setView((v) => (v === "asean" ? "thailand" : "asean")), []);
 
   const endGame = useCallback(() => {
+    clearCelebration();
     setConfirmEnd(false);
     setMenuOpen(false);
     setGame(null);
     void wakeLock.current?.release().catch(() => {});
-  }, []);
+  }, [clearCelebration]);
 
   const playAgain = useCallback(() => {
     if (!game) return;
     const missions = drawMissions(MISSIONS, { count: settings.rounds, categories: settings.categories, rng: Math.random });
+    clearCelebration();
     const g = newGame(game.teams.map(({ name, color, mark }) => ({ name, color, mark })), missions);
     setGame(g);
     openRound(g);
     setPrevRanks(null);
-  }, [game, settings, openRound]);
+  }, [game, settings, openRound, clearCelebration]);
 
   // The one primary action, by phase.
   const primary = useMemo(() => {
@@ -256,6 +258,17 @@ export default function CoordinateExplorerApp() {
       if (el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.isContentEditable)) return;
       if (!game) return;
       const k = e.key;
+      // An open dialog or menu owns the keyboard: Esc closes it, nothing reaches the game behind.
+      if (confirmEnd || keysOpen || menuOpen) {
+        if (k === "Escape") {
+          setConfirmEnd(false);
+          setKeysOpen(false);
+          setMenuOpen(false);
+        }
+        return;
+      }
+      // Enter on a focused button already clicks it; acting here too would run the action twice.
+      if (k === "Enter" && el?.tagName === "BUTTON") return;
       if ((e.ctrlKey || e.metaKey) && k.toLowerCase() === "z") {
         e.preventDefault();
         doUndo();
@@ -280,7 +293,7 @@ export default function CoordinateExplorerApp() {
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [game, primary, doUndo, doReveal, update, toggle]);
+  }, [game, primary, doUndo, doReveal, update, toggle, confirmEnd, keysOpen, menuOpen]);
 
   const stage = !game ? "setup" : game.phase;
   const order = game ? standings(game) : [];
