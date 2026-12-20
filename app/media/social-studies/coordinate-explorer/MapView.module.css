@@ -28,7 +28,15 @@
 .land { fill: #f4efe2; stroke: #8f8a7c; stroke-width: 1; stroke-linejoin: round; }
 .landOverRelief { fill: #f4efe2; fill-opacity: 0.35; }
 .landFaded { fill: #e6e2d7; stroke: #b8b3a6; }
-.landHint { fill: #ffe58a; stroke: #b07d00; stroke-width: 2.5; animation: hint 1.6s ease-in-out infinite; }
+.hint { fill: #ffe58a40; stroke-width: 3; stroke-dasharray: 10 6; animation: hint 1.6s ease-in-out infinite; }
+.hintText {
+  fill: #1a1d26;
+  font-size: var(--kc-fs-label);
+  font-weight: 700;
+  paint-order: stroke;
+  stroke: #ffffff;
+  stroke-width: 4px;
+}
 .river { fill: none; stroke: #4f97d6; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
 
 .grid line { stroke: #2a5b86; stroke-opacity: 0.22; stroke-width: 1; }
@@ -112,7 +120,7 @@
 .dropIn { animation: drop 420ms cubic-bezier(0.2, 1.4, 0.4, 1) both; }
 .distance { stroke-width: 2.5; animation: fadeIn 300ms ease-out 450ms both; }
 .scoreTag { animation: rise 450ms ease-out 700ms both; }
-.scoreTag rect { fill: #ffffff; stroke: #1a1d2622; filter: drop-shadow(0 2px 4px rgb(0 0 0 / 0.2)); }
+.scoreTag rect { fill: #ffffff; stroke-width: 2; filter: drop-shadow(0 2px 4px rgb(0 0 0 / 0.2)); }
 .scoreTag text { fill: #1a1d26; font-size: 14px; font-weight: 700; }
 
 @keyframes drop { from { transform: translateY(-40px); opacity: 0; } to { transform: none; opacity: 1; } }
@@ -122,5 +130,5 @@
 @keyframes hint { 50% { fill-opacity: 0.55; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .answer, .dropIn, .distance, .scoreTag, .target, .landHint { animation: none; }
+  .answer, .dropIn, .distance, .scoreTag, .target, .hint { animation: none; }
 }

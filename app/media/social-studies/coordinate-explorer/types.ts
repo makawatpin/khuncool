@@ -21,6 +21,8 @@ export type Mission = {
   hideLabels?: boolean;
   relief?: boolean;
   hideCoords?: boolean;
+  /** Where the satellite hint centres for a line target (a point on that country's stretch of line). */
+  hintAt?: LonLat;
   /** ISO A3 the point target must lie in; checked by the mission tests. */
   country?: string;
   knowledge: string;

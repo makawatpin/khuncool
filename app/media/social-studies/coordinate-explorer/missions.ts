@@ -61,35 +61,35 @@ export const MISSIONS: Mission[] = [
 
   // 🌐 เส้นสำคัญ (5)
   {
-    id: "l-equator-idn", category: "line", level: 1, view: "asean",
+    id: "l-equator-idn", hintAt: [113.5, 0], category: "line", level: 1, view: "asean",
     prompt: "ปักหมุดบนเส้นศูนย์สูตร (0°) ตรงที่ผ่านแผ่นดินอินโดนีเซีย",
     target: { kind: "line", axis: "lat", value: 0, onCountry: "IDN" },
     knowledge: "เส้นศูนย์สูตรผ่านเกาะสุมาตรา บอร์เนียว และสุลาเวสี จึงร้อนชื้นและฝนตกเกือบทั้งปี",
     source: WIKI("Equator"),
   },
   {
-    id: "l-10n-tha", category: "line", level: 2, view: "thailand",
+    id: "l-10n-tha", hintAt: [99.0, 10], category: "line", level: 2, view: "thailand",
     prompt: "ปักหมุดบนเส้นละติจูด 10°N ที่ผ่านประเทศไทย",
     target: { kind: "line", axis: "lat", value: 10, onCountry: "THA" },
     knowledge: "ละติจูด 10°N ผ่านภาคใต้ตอนบนของไทย แถบจังหวัดระนองและชุมพร",
     source: WIKI("Chumphon province"),
   },
   {
-    id: "l-100e-tha", category: "line", level: 2, view: "thailand",
+    id: "l-100e-tha", hintAt: [100, 15], category: "line", level: 2, view: "thailand",
     prompt: "ปักหมุดบนเส้นลองจิจูด 100°E ที่ผ่านประเทศไทย",
     target: { kind: "line", axis: "lon", value: 100, onCountry: "THA" },
     knowledge: "ลองจิจูด 100°E พาดผ่านไทยจากเหนือลงใต้ กรุงเทพฯ อยู่ทางตะวันออกของเส้นนี้เล็กน้อย",
     source: WIKI("100th meridian east"),
   },
   {
-    id: "l-20n-lao", category: "line", level: 3, view: "asean",
+    id: "l-20n-lao", hintAt: [102.5, 20], category: "line", level: 3, view: "asean",
     prompt: "ปักหมุดบนเส้นละติจูด 20°N ที่ผ่านประเทศลาว",
     target: { kind: "line", axis: "lat", value: 20, onCountry: "LAO" },
     knowledge: "ละติจูด 20°N ผ่านภาคเหนือของลาว ใกล้เมืองหลวงพระบาง ซึ่งเป็นมรดกโลก",
     source: WIKI("Luang Prabang"),
   },
   {
-    id: "l-105e-khm", category: "line", level: 3, view: "asean",
+    id: "l-105e-khm", hintAt: [105, 12.5], category: "line", level: 3, view: "asean",
     prompt: "ปักหมุดบนเส้นลองจิจูด 105°E ที่ผ่านประเทศกัมพูชา",
     target: { kind: "line", axis: "lon", value: 105, onCountry: "KHM" },
     knowledge: "ลองจิจูด 105°E ผ่านกลางกัมพูชา ใกล้กรุงพนมเปญที่แม่น้ำโขงไหลผ่าน",
@@ -265,7 +265,7 @@ export const MISSIONS: Mission[] = [
   {
     id: "t-gulf-thailand", category: "terrain", level: 1, view: "asean",
     prompt: "ปักหมุดในอ่าวไทย",
-    target: { kind: "zone", polygons: [[[99.2, 12.6], [100.0, 13.4], [100.9, 13.4], [101.5, 12.6], [102.6, 12.0], [103.3, 10.5], [104.7, 10.4], [104.8, 8.6], [103.0, 7.5], [102.1, 6.3], [101.2, 6.9], [100.3, 8.0], [99.9, 9.3], [99.2, 10.4], [99.3, 11.5]]] },
+    target: { kind: "zone", polygons: [[[100.05, 12.6], [100.1, 13.3], [100.9, 13.4], [101.5, 12.6], [102.6, 12.0], [103.3, 10.5], [104.7, 10.4], [104.8, 8.6], [103.0, 7.5], [102.1, 6.3], [101.2, 6.9], [100.3, 8.0], [99.9, 9.3], [99.4, 10.4], [99.75, 11.5]]] },
     knowledge: "อ่าวไทยเป็นทะเลตื้นทางตะวันออกของไทย ล้อมด้วยไทย กัมพูชา เวียดนาม และมาเลเซีย",
     source: TRACED("Gulf of Thailand"),
   },
@@ -349,7 +349,7 @@ export const MISSIONS: Mission[] = [
   {
     id: "t-south-china-sea", category: "terrain", level: 1, view: "asean",
     prompt: "ปักหมุดในทะเลจีนใต้",
-    target: { kind: "zone", polygons: [[[106.5, 21.5], [110, 21.5], [114, 22], [120.5, 22], [120.5, 18.5], [119.5, 15], [119, 11], [117, 8], [116, 6.5], [113, 4], [111, 2.5], [109, 1.5], [106, 3], [105, 8.6], [107, 10.5], [109.3, 12], [109.2, 15], [106.8, 17], [106, 19]]] },
+    target: { kind: "zone", polygons: [[[107.4, 17.9], [110.5, 17.6], [111.5, 18.5], [111.5, 21.0], [117.0, 21.5], [120.3, 21.8], [120.3, 19.0], [119.7, 17.0], [119.6, 15.0], [119.4, 12.5], [118.2, 11.0], [117.0, 9.4], [116.0, 8.0], [115.5, 6.3], [114.3, 5.0], [113.2, 4.0], [111.5, 3.0], [109.8, 2.2], [107.5, 2.5], [105.0, 3.0], [104.6, 5.5], [105.2, 8.4], [106.8, 9.2], [107.4, 10.0], [108.4, 10.5], [109.3, 11.2], [109.7, 12.3], [109.7, 14.3], [109.2, 15.4], [108.6, 16.3], [107.8, 17.2]]] },
     knowledge: "ทะเลจีนใต้อยู่ระหว่างเวียดนาม ฟิลิปปินส์ และบอร์เนียว เป็นเส้นทางเดินเรือสำคัญของโลก",
     source: TRACED("South China Sea"),
   },

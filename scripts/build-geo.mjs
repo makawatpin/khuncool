@@ -17,6 +17,10 @@ fs.mkdirSync(OUT, { recursive: true });
 
 // Must match VIEWS.asean in app/media/social-studies/coordinate-explorer/geo.ts.
 const REGION = { west: 88, east: 142, south: -12, north: 30 };
+// Must match RELIEF_BOUNDS in geo-data.ts. Wider than the region: a view fitted
+// to a wide or tall box shows past the region's edges, and bare sea there would
+// read as missing data.
+const RELIEF = { west: 70, east: 160, south: -30, north: 45 };
 const MARGIN = 2;
 
 const TH = {
@@ -129,14 +133,14 @@ for (const [name, ls] of Object.entries(THAI_RIVERS)) byName.set(name, ls);
 const rivers = [...byName].map(([name, lines]) => ({ name, lines }));
 fs.writeFileSync(path.join(OUT, "rivers-50m.json"), JSON.stringify({ rivers }));
 
-// Shaded relief cropped to exactly the region (the raster is global equirectangular).
+// Shaded relief cropped to RELIEF (the raster is global equirectangular).
 const tif = path.join(SRC, "sr", "SR_50M.tif");
 const meta = await sharp(tif).metadata();
 const px = (lon) => Math.round(((lon + 180) / 360) * meta.width);
 const py = (lat) => Math.round(((90 - lat) / 180) * meta.height);
 await sharp(tif, { limitInputPixels: false })
-  .extract({ left: px(REGION.west), top: py(REGION.north), width: px(REGION.east) - px(REGION.west), height: py(REGION.south) - py(REGION.north) })
-  .resize({ width: 1600 })
+  .extract({ left: px(RELIEF.west), top: py(RELIEF.north), width: px(RELIEF.east) - px(RELIEF.west), height: py(RELIEF.south) - py(RELIEF.north) })
+  .resize({ width: 2400 })
   .webp({ quality: 62 })
   .toFile(path.join(OUT, "relief.webp"));
 

@@ -14,6 +14,8 @@ export type GeoBundle = { sea: SeaData; land: LandData; rivers: RiverData; count
 export const ASEAN = new Set(["THA", "MMR", "LAO", "KHM", "VNM", "MYS", "SGP", "IDN", "BRN", "PHL", "TLS"]);
 
 export const RELIEF_URL = "/geo/relief.webp";
+/** What relief.webp covers; must match RELIEF in scripts/build-geo.mjs. */
+export const RELIEF_BOUNDS = { west: 70, east: 160, south: -30, north: 45 };
 
 export function toCountries(sea: SeaData): Countries {
   return Object.fromEntries(sea.countries.map((c) => [c.iso, c.polygons]));

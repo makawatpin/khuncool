@@ -13,11 +13,12 @@
 
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { KM_PER_DEG_LAT, VIEWS, haversineKm, lonLatToXY, nearestOnPolygons, type Bounds, type LonLat } from "./geo";
-import { ASEAN, RELIEF_URL, type GeoBundle } from "./geo-data";
+import { ASEAN, RELIEF_BOUNDS, RELIEF_URL, type GeoBundle } from "./geo-data";
 import { DEFAULT_RINGS } from "./scoring";
 import type { Mission, PinScore } from "./types";
 import { IDLE, fitToAspect, gestureStep, zoomAt, type GestureState } from "./viewport";
 import styles from "./MapView.module.css";
+import { TAG_H, TAG_W, layoutTags } from "./tags";
 
 export type RevealPin = { at: LonLat; color: string; mark: string; score: PinScore; satellite: boolean };
 
@@ -34,7 +35,8 @@ type Props = {
   onDraft(p: LonLat): void;
   placedCount: number;
   reveal: null | { mission: Mission; pins: RevealPin[] };
-  satelliteHint: string | null;
+  /** Satellite card: a circle the answer lies inside (see hint.ts). */
+  satelliteHint: { center: LonLat; km: number; color: string } | null;
   showCoordsInLoupe: boolean;
   /** Called with the measured aspect so the parent can fit views to it. */
   onAspect(aspect: number): void;
@@ -53,19 +55,19 @@ export const fmtLat = (lat: number, digits = 0) =>
 export const fmtLon = (lon: number, digits = 0) => `${Math.abs(lon).toFixed(digits)}°${lon >= 0 ? "E" : "W"}`;
 
 /** Geography in degrees: drawn once per data load, reused by the loupe. */
-const Geography = memo(function Geography({ geo, showRelief, satelliteHint }: { geo: GeoBundle; showRelief: boolean; satelliteHint: string | null }) {
+const Geography = memo(function Geography({ geo, showRelief }: { geo: GeoBundle; showRelief: boolean }) {
   const region = VIEWS.asean;
   return (
     <g>
       <rect x={region.west - 40} y={-region.north - 40} width={region.east - region.west + 80} height={region.north - region.south + 80} className={styles.sea} />
       {showRelief && (
-        <image href={RELIEF_URL} x={region.west} y={-region.north} width={region.east - region.west} height={region.north - region.south} preserveAspectRatio="none" className={styles.relief} />
+        <image href={RELIEF_URL} x={RELIEF_BOUNDS.west} y={-RELIEF_BOUNDS.north} width={RELIEF_BOUNDS.east - RELIEF_BOUNDS.west} height={RELIEF_BOUNDS.north - RELIEF_BOUNDS.south} preserveAspectRatio="none" className={styles.relief} />
       )}
       {geo.sea.countries.map((c) => (
         <path
           key={c.iso}
           d={c.polygons.map(ringPath).join("")}
-          className={`${styles.land} ${ASEAN.has(c.iso) ? "" : styles.landFaded} ${satelliteHint === c.iso ? styles.landHint : ""} ${showRelief ? styles.landOverRelief : ""}`}
+          className={`${styles.land} ${ASEAN.has(c.iso) ? "" : styles.landFaded} ${showRelief ? styles.landOverRelief : ""}`}
           vectorEffect="non-scaling-stroke"
         />
       ))}
@@ -189,7 +191,7 @@ export default function MapView(props: Props) {
         </defs>
 
         <g id="ce-geo" transform={geoTransform}>
-          <Geography geo={geo} showRelief={props.showRelief} satelliteHint={props.satelliteHint} />
+          <Geography geo={geo} showRelief={props.showRelief} />
         </g>
 
         <g aria-hidden="true" className={styles.grid}>
@@ -213,6 +215,19 @@ export default function MapView(props: Props) {
           })}
         </g>
 
+        {props.satelliteHint && (() => {
+          const { center, km, color } = props.satelliteHint;
+          const [x, y] = toXY(center);
+          const cos = Math.cos((center[1] * Math.PI) / 180);
+          const ry = (km / KM_PER_DEG_LAT) * sy;
+          return (
+            <g aria-hidden="true">
+              <ellipse cx={x} cy={y} rx={(km / (KM_PER_DEG_LAT * cos)) * sx} ry={ry} className={styles.hint} style={{ stroke: color }} />
+              <text x={x} y={y - ry - 8 < 20 ? y + ry + 22 : y - ry - 8} textAnchor="middle" className={styles.hintText}>🛰️ คำตอบอยู่ในวงนี้</text>
+            </g>
+          );
+        })()}
+
         {props.showLabels && (
           <g aria-hidden="true" className={styles.labels}>
             {geo.sea.countries.filter((c) => c.label && ASEAN.has(c.iso)).map((c) => {
@@ -234,7 +249,10 @@ export default function MapView(props: Props) {
         </g>
 
         {reveal && answer && <Answer answer={answer} mission={reveal.mission} toXY={toXY} sx={sx} sy={sy} geoTransform={geoTransform} w={w} h={h} />}
-        {reveal && answer && reveal.pins.map((p, i) => <RevealedPin key={i} pin={p} i={i} answer={answer} toXY={toXY} />)}
+        {reveal && answer && (() => {
+          const tags = layoutTags(reveal.pins.map((p) => toXY(p.at)));
+          return reveal.pins.map((p, i) => <RevealedPin key={i} pin={p} i={i} answer={answer} toXY={toXY} tag={tags[i]} />);
+        })()}
 
         {draft && !reveal && <Pin at={toXY(draft)} color={props.draftColor} mark={props.draftMark} />}
 
@@ -342,7 +360,7 @@ function Answer({ answer, mission, toXY, sx, sy, geoTransform, w, h }: {
 
 const MEDAL = { gold: "🥇", silver: "🥈", bronze: "🥉", none: "✋" } as const;
 
-function RevealedPin({ pin, i, answer, toXY }: { pin: RevealPin; i: number; answer: AnswerShape; toXY(p: LonLat): [number, number] }) {
+function RevealedPin({ pin, i, answer, toXY, tag }: { pin: RevealPin; i: number; answer: AnswerShape; toXY(p: LonLat): [number, number]; tag: [number, number] }) {
   const [x, y] = toXY(pin.at);
   const [tx, ty] = toXY(nearestTarget(answer, pin.at));
   const len = Math.hypot(tx - x, ty - y);
@@ -353,10 +371,10 @@ function RevealedPin({ pin, i, answer, toXY }: { pin: RevealPin; i: number; answ
         <line x1={x} y1={y} x2={tx} y2={ty} className={styles.distance} style={{ stroke: pin.color, strokeDasharray: `6 5`, ...delay }} />
       )}
       <Pin at={[x, y]} color={pin.color} mark={pin.mark} className={styles.dropIn} />
-      <g transform={`translate(${x} ${y - 46})`}>
+      <g transform={`translate(${tag[0]} ${tag[1]})`}>
       <g className={styles.scoreTag} style={delay}>
-        <rect x={-74} y={-30} width={148} height={28} rx={14} />
-        <text y={-11} textAnchor="middle">
+        <rect x={-TAG_W / 2} y={-TAG_H / 2} width={TAG_W} height={TAG_H} rx={TAG_H / 2} style={{ stroke: pin.color }} />
+        <text y={5} textAnchor="middle">
           {MEDAL[pin.score.medal]} +{pin.score.points + (pin.satellite && pin.score.medal === "gold" ? 30 : 0)}
           {pin.score.km > 0.5 ? ` · ${Math.round(pin.score.km)} กม.` : ""}
         </text>

@@ -43,6 +43,7 @@ describe("MISSIONS", () => {
         return Math.min(...vs) < value && Math.max(...vs) > value;
       });
       expect(crosses, m.id).toBe(true);
+      expect(m.hintAt && pointInPolygons(m.hintAt, land), `${m.id} hintAt on land`).toBe(true);
     }
   });
   it("zones have ≥ 3 vertices", () => {
