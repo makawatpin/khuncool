@@ -512,6 +512,7 @@ export default function TimerApp() {
                   value={mm}
                   onChange={(e) => setMm(e.target.value)}
                   type="number"
+                  aria-label="นาที"
                   min={0}
                   max={99}
                   className="w-[70px] rounded-[10px] border-[1.5px] border-[#D3D8E1] bg-white p-2.5 text-center font-mono text-base outline-none focus:border-primary md:w-[76px] md:p-[11px] md:text-[17px]"
@@ -524,6 +525,7 @@ export default function TimerApp() {
                   value={ss}
                   onChange={(e) => setSs(e.target.value)}
                   type="number"
+                  aria-label="วินาที"
                   min={0}
                   max={59}
                   className="w-[70px] rounded-[10px] border-[1.5px] border-[#D3D8E1] bg-white p-2.5 text-center font-mono text-base outline-none focus:border-primary md:w-[76px] md:p-[11px] md:text-[17px]"

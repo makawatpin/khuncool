@@ -26,13 +26,13 @@ const SAMPLE_NAMES = [
 
 const PALETTE = [
   "#5C5EE6",
-  "#14B79A",
-  "#F97316",
+  "#087A6A",
+  "#C2410C",
   "#3D38B4",
   "#0A9380",
   "#C2500B",
-  "#8B7BF0",
-  "#22B8A0",
+  "#6D5BD0",
+  "#0F766E",
 ];
 
 type Group = {
@@ -341,7 +341,7 @@ export default function GroupsApp() {
 
         {/* Names */}
         <div className="rounded-2xl border border-border bg-surface-light p-[15px] md:rounded-[18px] md:p-5">
-          <div className="mb-[11px] flex items-center justify-between md:mb-[13px]">
+          <div className="mb-[11px] flex flex-wrap items-center justify-between md:mb-[13px]">
             <span className="text-sm font-bold md:text-[15px]">
               รายชื่อ ({n})
             </span>
@@ -351,19 +351,19 @@ export default function GroupsApp() {
                   setNames(roster.studentNames);
                   setGroups([]);
                 }}
-                className="cursor-pointer border-none bg-transparent p-0 text-xs text-primary md:text-[12.5px]"
+                className="min-h-11 cursor-pointer whitespace-nowrap border-none bg-transparent px-1 text-[13px] text-primary md:text-sm"
               />
               <button
                 type="button"
                 onClick={toggleBulk}
-                className="cursor-pointer border-none bg-transparent p-0 text-xs text-primary md:text-[12.5px]"
+                className="min-h-11 cursor-pointer whitespace-nowrap border-none bg-transparent px-1 text-[13px] text-primary md:text-sm"
               >
                 {bulkMode ? "✎ ทีละชื่อ" : "✎ วางหลายชื่อ"}
               </button>
               <button
                 type="button"
                 onClick={clearAll}
-                className="cursor-pointer border-none bg-transparent p-0 text-xs text-error-strong md:text-[12.5px]"
+                className="min-h-11 cursor-pointer whitespace-nowrap border-none bg-transparent px-1 text-[13px] text-error-strong md:text-sm"
               >
                 ล้าง
               </button>
@@ -417,7 +417,7 @@ export default function GroupsApp() {
                       type="button"
                       onClick={() => removeName(i)}
                       aria-label={`ลบ ${nm}`}
-                      className="cursor-pointer border-none bg-transparent p-0 text-sm leading-none text-ink-faint hover:text-error-strong md:text-[15px]"
+                      className="-my-1.5 -mr-2 grid h-11 w-9 flex-none cursor-pointer place-items-center border-none bg-transparent p-0 text-lg leading-none text-ink-faint hover:text-error-strong md:h-9"
                     >
                       ×
                     </button>

@@ -526,7 +526,7 @@ export default function DailyCheckApp({ kind }: { kind: DailyCheckKind }) {
           {dateTextShort}
         </div>
         {date === currentDay ? (
-          <div className="text-[11px] text-[#0A9380]">
+          <div className="text-[11px] text-[#087A6A]">
             {date === today ? "วันนี้" : "วันเรียนล่าสุด"}
           </div>
         ) : (
@@ -561,7 +561,7 @@ export default function DailyCheckApp({ kind }: { kind: DailyCheckKind }) {
       : {
           borderColor: "#E5E8EE",
           background: "#fff",
-          color: "#8892A0",
+          color: "#5F6778",
         };
 
   return (
@@ -598,7 +598,7 @@ export default function DailyCheckApp({ kind }: { kind: DailyCheckKind }) {
               </div>
               <span
                 onClick={() => setShowHelp(false)}
-                className="cursor-pointer text-[22px] leading-none text-[#A9B0BE] hover:text-[#DC2626] md:text-[26px]"
+                className="cursor-pointer text-[22px] leading-none text-[#656D7E] hover:text-[#DC2626] md:text-[26px]"
               >
                 ×
               </span>
@@ -642,12 +642,12 @@ export default function DailyCheckApp({ kind }: { kind: DailyCheckKind }) {
               </div>
               <span
                 onClick={() => setShowImport(false)}
-                className="cursor-pointer text-[22px] leading-none text-[#A9B0BE] hover:text-[#DC2626] md:text-[26px]"
+                className="cursor-pointer text-[22px] leading-none text-[#656D7E] hover:text-[#DC2626] md:text-[26px]"
               >
                 ×
               </span>
             </div>
-            <p className="mb-4 text-xs leading-[1.55] text-[#7C8494] md:mb-[18px] md:text-[13.5px]">
+            <p className="mb-4 text-xs leading-[1.55] text-[#5F6778] md:mb-[18px] md:text-[13.5px]">
               อัปโหลดไฟล์ Excel (.xlsx) หรือวางรายชื่อจาก Excel/Sheets ก็ได้ ·
               ถ้าไฟล์มีคอลัมน์ “สถานะ” ระบบจะกู้สถานะเดิมให้ด้วย
             </p>
@@ -656,7 +656,7 @@ export default function DailyCheckApp({ kind }: { kind: DailyCheckKind }) {
               <span className="text-[13.5px] font-semibold text-[#3D38B4] md:text-[15px]">
                 เลือกไฟล์ Excel
               </span>
-              <span className="text-[11px] text-[#A9B0BE] md:text-xs">
+              <span className="text-[11px] text-[#656D7E] md:text-xs">
                 .xlsx / .xls
               </span>
               <input
@@ -667,7 +667,7 @@ export default function DailyCheckApp({ kind }: { kind: DailyCheckKind }) {
                 className="hidden"
               />
             </label>
-            <div className="mb-1.5 text-xs font-semibold text-[#7C8494] md:mb-2 md:text-[13px]">
+            <div className="mb-1.5 text-xs font-semibold text-[#5F6778] md:mb-2 md:text-[13px]">
               หรือวางรายชื่อ (ทีละบรรทัด)
             </div>
             <textarea
@@ -684,7 +684,7 @@ export default function DailyCheckApp({ kind }: { kind: DailyCheckKind }) {
               นำเข้ารายชื่อที่วาง
             </button>
             {importMsg && (
-              <div className="mt-2.5 text-center text-xs text-[#0A9380] md:mt-3 md:text-[13px]">
+              <div className="mt-2.5 text-center text-xs text-[#087A6A] md:mt-3 md:text-[13px]">
                 {importMsg}
               </div>
             )}
@@ -702,12 +702,12 @@ export default function DailyCheckApp({ kind }: { kind: DailyCheckKind }) {
               </div>
               <span
                 onClick={() => setShowExport(false)}
-                className="cursor-pointer text-[22px] leading-none text-[#A9B0BE] hover:text-[#DC2626] md:text-[26px]"
+                className="cursor-pointer text-[22px] leading-none text-[#656D7E] hover:text-[#DC2626] md:text-[26px]"
               >
                 ×
               </span>
             </div>
-            <p className="mb-4 text-xs leading-[1.55] text-[#7C8494] md:mb-[18px] md:text-[13.5px]">
+            <p className="mb-4 text-xs leading-[1.55] text-[#5F6778] md:mb-[18px] md:text-[13.5px]">
               {exportSubtitle}
             </p>
             <button
@@ -720,7 +720,7 @@ export default function DailyCheckApp({ kind }: { kind: DailyCheckKind }) {
                 <span className="block text-sm font-semibold md:text-[15px]">
                   ไฟล์ Excel (.xlsx)
                 </span>
-                <span className="text-[11.5px] text-[#A9B0BE] md:text-[12.5px]">
+                <span className="text-[11.5px] text-[#656D7E] md:text-[12.5px]">
                   ใช้ทำสถิติต่อ · นำเข้าเครื่องอื่นได้
                 </span>
               </span>
@@ -735,7 +735,7 @@ export default function DailyCheckApp({ kind }: { kind: DailyCheckKind }) {
                 <span className="block text-sm font-semibold md:text-[15px]">
                   พิมพ์ / บันทึก PDF
                 </span>
-                <span className="text-[11.5px] text-[#A9B0BE] md:text-[12.5px]">
+                <span className="text-[11.5px] text-[#656D7E] md:text-[12.5px]">
                   {config.title}ของวันนี้ สำหรับแนบรายงาน
                 </span>
               </span>
@@ -773,7 +773,7 @@ export default function DailyCheckApp({ kind }: { kind: DailyCheckKind }) {
             className={`flex-1 whitespace-nowrap rounded-[9px] px-4 py-2.5 text-[13.5px] font-semibold md:flex-none ${
               view === key
                 ? "bg-white text-primary shadow-[0_2px_8px_-3px_rgba(26,29,38,.25)]"
-                : "text-[#7C8494]"
+                : "text-[#5F6778]"
             }`}
           >
             {label}
@@ -855,7 +855,8 @@ export default function DailyCheckApp({ kind }: { kind: DailyCheckKind }) {
           type="button"
           onClick={toggleFull}
           title="เต็มจอ"
-          className="rounded-[10px] border border-[#E5E8EE] bg-white px-3 py-2 text-[13px] hover:bg-surface-light"
+          aria-label="เต็มจอ"
+          className="min-h-11 min-w-11 rounded-[10px] border border-[#E5E8EE] bg-white px-3 py-2 text-[13px] hover:bg-surface-light"
         >
           ⛶
         </button>
@@ -919,7 +920,7 @@ export default function DailyCheckApp({ kind }: { kind: DailyCheckKind }) {
             <button
               type="button"
               onClick={allPresent}
-              className="flex-1 whitespace-nowrap rounded-[11px] bg-[#0A9380] px-2.5 py-2.5 text-[13px] font-semibold text-white hover:brightness-105"
+              className="flex-1 whitespace-nowrap rounded-[11px] bg-[#087A6A] px-2.5 py-2.5 text-[13px] font-semibold text-white hover:brightness-105"
             >
               {config.emoji} {config.allDoneLabel}
             </button>
@@ -943,14 +944,14 @@ export default function DailyCheckApp({ kind }: { kind: DailyCheckKind }) {
             </button>
           </div>
 
-          <div className="md:grid md:grid-cols-[1fr_320px] md:items-start md:gap-7">
+          <div className="md:grid md:grid-cols-[minmax(0,1fr)_260px] md:items-start md:gap-4 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-7">
             <div>
               {/* Desktop quick actions row */}
               <div className="mb-1.5 hidden items-center justify-end gap-2.5 md:flex">
                 <button
                   type="button"
                   onClick={allPresent}
-                  className="whitespace-nowrap rounded-[10px] bg-[#0A9380] px-[15px] py-2.5 text-[13px] font-semibold text-white hover:brightness-105"
+                  className="whitespace-nowrap rounded-[10px] bg-[#087A6A] px-[15px] py-2.5 text-[13px] font-semibold text-white hover:brightness-105"
                 >
                   {config.emoji} {config.allDoneLabel}
                 </button>
@@ -1006,7 +1007,7 @@ export default function DailyCheckApp({ kind }: { kind: DailyCheckKind }) {
                       {date === today ? "วันนี้" : dateTextShort}{" "}
                       ยังไม่ได้บันทึก
                     </div>
-                    <div className="mt-0.5 text-xs leading-[1.55] text-[#3F7F73] md:text-[13px]">
+                    <div className="mt-0.5 text-xs leading-[1.55] text-[#2F6B60] md:text-[13px]">
                       {config.startHint}
                     </div>
                     {absentShown.size > 0 && (
@@ -1019,14 +1020,14 @@ export default function DailyCheckApp({ kind }: { kind: DailyCheckKind }) {
                     <button
                       type="button"
                       onClick={allPresent}
-                      className="min-h-[48px] whitespace-nowrap rounded-xl bg-[#0A9380] px-5 py-3 text-[15px] font-bold text-white shadow-[0_8px_20px_-10px_rgba(10,147,128,.8)] hover:brightness-105"
+                      className="min-h-[48px] whitespace-nowrap rounded-xl bg-[#087A6A] px-5 py-3 text-[15px] font-bold text-white shadow-[0_8px_20px_-10px_rgba(10,147,128,.8)] hover:brightness-105"
                     >
                       {config.emoji} {config.allDoneLabel}
                     </button>
                     <button
                       type="button"
                       onClick={toggleHoliday}
-                      className="min-h-[44px] text-[13px] font-semibold text-[#3F7F73] underline md:min-h-0"
+                      className="min-h-[44px] text-[13px] font-semibold text-[#2F6B60] underline md:min-h-0"
                     >
                       {date === today ? "วันนี้หยุดเรียน" : "ตั้งเป็นวันหยุด"}
                     </button>
@@ -1038,7 +1039,7 @@ export default function DailyCheckApp({ kind }: { kind: DailyCheckKind }) {
                 <div className="rounded-2xl border-[1.5px] border-[#D3D8E1] bg-[#EEF0F3] p-[30px_20px] text-center md:rounded-[18px] md:p-[48px_24px]">
                   <div className="text-[28px]">🏖️</div>
                   <div className="mt-2 text-[15px] font-bold md:text-[16.5px]">วันหยุด</div>
-                  <div className="mt-1 text-xs leading-[1.6] text-[#7C8494] md:text-[13.5px]">
+                  <div className="mt-1 text-xs leading-[1.6] text-[#5F6778] md:text-[13.5px]">
                     ไม่นับวันนี้ใน % และเป็นช่องสีเทาในตารางรายเดือน
                   </div>
                   <button
@@ -1057,7 +1058,7 @@ export default function DailyCheckApp({ kind }: { kind: DailyCheckKind }) {
                   <div className="text-[14.5px] font-bold md:text-[16.5px]">
                     ยังไม่มีรายชื่อนักเรียน
                   </div>
-                  <div className="mt-1.5 text-xs leading-[1.65] text-[#7C8494] md:mt-[7px] md:text-[13.5px]">
+                  <div className="mt-1.5 text-xs leading-[1.65] text-[#5F6778] md:mt-[7px] md:text-[13.5px]">
                     <span className="md:hidden">
                       เพิ่มชื่อทีละคน หรือวางรายชื่อทั้งห้องพร้อมกัน
                       <br />
@@ -1077,7 +1078,7 @@ export default function DailyCheckApp({ kind }: { kind: DailyCheckKind }) {
                       key={i}
                       className="flex items-center gap-2.5 rounded-xl border border-[#E5E8EE] bg-white px-[11px] py-2.5 md:gap-3 md:rounded-[13px] md:px-3.5 md:py-[11px]"
                     >
-                      <span className="w-[22px] flex-none font-mono text-[11px] text-[#A9B0BE] md:w-[26px] md:text-xs">
+                      <span className="w-[22px] flex-none font-mono text-[11px] text-[#656D7E] md:w-[26px] md:text-xs">
                         {String(i + 1).padStart(2, "0")}
                       </span>
                       {/* The name wraps instead of truncating below md: the status
@@ -1104,7 +1105,7 @@ export default function DailyCheckApp({ kind }: { kind: DailyCheckKind }) {
                             className={
                               config.iconButtons
                                 ? "flex h-11 w-11 items-center justify-center rounded-[10px] border text-xl font-bold leading-none md:h-10 md:w-10"
-                                : "min-h-[44px] min-w-[44px] rounded-[9px] border px-[7px] py-[7px] text-[11.5px] font-semibold md:min-h-0 md:min-w-0 md:px-2.5 md:py-2 md:text-[12.5px]"
+                                : "min-h-[44px] min-w-[44px] rounded-[9px] border px-[7px] py-[7px] text-[13px] font-semibold md:px-2.5 md:py-2 md:text-sm"
                             }
                           >
                             {config.iconButtons ? d.cell : d.label}
@@ -1209,7 +1210,7 @@ export default function DailyCheckApp({ kind }: { kind: DailyCheckKind }) {
                     </button>
                   </div>
                 )}
-                <p className="mt-3 text-[11.5px] leading-[1.6] text-[#A9B0BE]">
+                <p className="mt-3 text-[11.5px] leading-[1.6] text-[#656D7E]">
                   แตะสถานะซ้ำเพื่อยกเลิก · บันทึกอัตโนมัติในเครื่องนี้ · ส่งออก
                   Excel เพื่อใช้งานต่อบนเครื่องอื่น
                 </p>

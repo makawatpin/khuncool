@@ -88,6 +88,28 @@
   gap: clamp(16px, 2cqi, 28px);
 }
 
+/* Five groups or more on a landscape screen: narrower controls and more
+   columns, so every group stays on screen. */
+@container toolpresent (aspect-ratio >= .9) {
+  .frame[data-fullscreen="true"] .groupLayout:has(.groupGrid > :nth-child(5)) {
+    grid-template-columns: minmax(280px, 320px) minmax(0, 1fr);
+    gap: clamp(16px, 1.6cqi, 32px);
+  }
+
+  .frame[data-fullscreen="true"] .groupGrid:has(> :nth-child(5)) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(10px, 1.2cqi, 20px);
+  }
+
+  .frame[data-fullscreen="true"] .groupGrid:has(> :nth-child(7)) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.frame[data-fullscreen="true"] .groupResult {
+  overflow-y: auto;
+}
+
 .frame[data-fullscreen="true"] .groupGrid > div {
   display: flex;
   flex-direction: column;
@@ -103,7 +125,21 @@
 
 .frame[data-fullscreen="true"] .groupGrid > div > div:last-child span {
   padding: 8px 14px;
-  font-size: clamp(15px, 2cqb, 21px);
+  font-size: clamp(20px, 3.4cqb, 40px);
+}
+
+.frame[data-fullscreen="true"] .groupGrid > div > div:first-child {
+  font-size: clamp(20px, 3.2cqb, 36px);
+}
+
+.frame[data-fullscreen="true"] .groupGrid:has(> :nth-child(5)) > div > div:last-child {
+  gap: 6px;
+  padding: 10px !important;
+}
+
+.frame[data-fullscreen="true"] .groupGrid:has(> :nth-child(5)) > div > div:last-child span {
+  padding: 3px 10px;
+  font-size: clamp(17px, 2.5cqb, 28px);
 }
 
 .frame[data-fullscreen="true"] .groupEmpty {

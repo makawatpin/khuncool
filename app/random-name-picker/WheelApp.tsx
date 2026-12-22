@@ -652,19 +652,19 @@ export default function WheelApp() {
             <div className="flex gap-2.5 md:gap-3">
               <ClassroomRosterPicker
                 onSelect={applyClassroomRoster}
-                className="cursor-pointer border-none bg-transparent p-0 text-xs font-normal text-primary md:text-[12.5px]"
+                className="min-h-11 cursor-pointer border-none bg-transparent px-1 text-[13px] font-normal text-primary md:text-sm"
               />
               <button
                 type="button"
                 onClick={shuffle}
-                className="cursor-pointer border-none bg-transparent p-0 text-xs font-normal text-primary md:text-[12.5px]"
+                className="min-h-11 cursor-pointer border-none bg-transparent px-1 text-[13px] font-normal text-primary md:text-sm"
               >
                 🔀 สลับ
               </button>
               <button
                 type="button"
                 onClick={toggleBulk}
-                className="cursor-pointer border-none bg-transparent p-0 text-xs font-normal text-primary md:text-[12.5px]"
+                className="min-h-11 cursor-pointer border-none bg-transparent px-1 text-[13px] font-normal text-primary md:text-sm"
               >
                 {bulkMode ? "✎ กลับไปทีละชื่อ" : "✎ วางหลายชื่อ"}
               </button>
@@ -724,7 +724,7 @@ export default function WheelApp() {
                       type="button"
                       onClick={() => removeName(i)}
                       aria-label={`ลบ ${nm}`}
-                      className="cursor-pointer border-none bg-transparent p-0 text-sm leading-none text-ink-faint hover:text-error-strong md:text-[15px]"
+                      className="-my-1.5 -mr-2 grid h-11 w-9 flex-none cursor-pointer place-items-center border-none bg-transparent p-0 text-lg leading-none text-ink-faint hover:text-error-strong md:h-9"
                     >
                       ×
                     </button>
@@ -747,7 +747,7 @@ export default function WheelApp() {
             <button
               type="button"
               onClick={clearAll}
-              className="cursor-pointer border-none bg-transparent p-0 text-xs text-error-strong md:text-[12.5px]"
+              className="min-h-11 cursor-pointer border-none bg-transparent px-1 text-[13px] text-error-strong md:text-sm"
             >
               ล้างทั้งหมด
             </button>
@@ -762,11 +762,11 @@ export default function WheelApp() {
       {/* Winner modal */}
       {showResult && (
         <div className="fixed inset-0 z-40 flex items-center justify-center bg-[rgba(26,29,38,.55)] p-6 backdrop-blur-sm">
-          <div className="w-full max-w-[420px] rounded-[22px] bg-white p-[26px_22px] text-center shadow-[0_30px_60px_-20px_rgba(0,0,0,.4)] md:p-[34px_30px]">
+          <div className="kc-result-card w-full max-w-[420px] rounded-[22px] bg-white p-[26px_22px] text-center shadow-[0_30px_60px_-20px_rgba(0,0,0,.4)] md:p-[34px_30px]">
             <div className="mb-2 text-[13px] font-semibold text-primary md:mb-2.5 md:text-sm">
               🎉 ผลการสุ่ม
             </div>
-            <div className="mb-5 break-words text-3xl font-bold leading-tight text-ink md:mb-[26px] md:text-[40px]">
+            <div className="kc-result-name mb-5 break-words text-3xl font-bold leading-tight text-ink md:mb-[26px] md:text-[40px]">
               {winner}
             </div>
             <div className="flex flex-col gap-[9px] md:gap-2.5">

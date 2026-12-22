@@ -616,8 +616,8 @@
   /* Ink (text) */
   --color-ink: #1a1d26;
   --color-ink-secondary: #5a6273;
-  --color-ink-muted: #7c8494;
-  --color-ink-faint: #a9b0be;
+  --color-ink-muted: #5f6778;
+  --color-ink-faint: #656d7e;
 
   /* Surfaces */
   --color-surface-app: #eaecf1;
@@ -630,7 +630,7 @@
   --color-border-strong: #d3d8e1;
 
   /* Semantic */
-  --color-success: #0a9380;
+  --color-success: #087a6a;
   --color-success-bg: #d0fbef;
   --color-warning: #92600a;
   --color-warning-bg: #fffbeb;
@@ -961,6 +961,23 @@
   .tool-stage { min-height:auto; border-radius:16px; }
   .tool-stage-bar button span { display:none; }
   .tool-stage-bar button { width:40px; padding:0; }
+}
+
+/* Results are read from the back of the room, so in fullscreen the winner's
+   name fills the card and links to other tools are left out. */
+:is(.tool-stage, .duck-race-shell):is(:fullscreen, .tool-mobile-fullscreen, .duck-race-fs) .kc-result-card {
+  max-width: min(92vw, 1000px);
+  max-height: 94dvh;
+  overflow-y: auto;
+}
+:is(.tool-stage, .duck-race-shell):is(:fullscreen, .tool-mobile-fullscreen, .duck-race-fs) .kc-result-name {
+  font-size: clamp(44px, min(9vw, 13vh), 150px);
+}
+:is(.tool-stage, .duck-race-shell):is(:fullscreen, .tool-mobile-fullscreen, .duck-race-fs) .kc-podium-name {
+  font-size: clamp(16px, 2.8vh, 30px);
+}
+:is(.tool-stage, .duck-race-shell):is(:fullscreen, .tool-mobile-fullscreen, .duck-race-fs) .kc-result-next {
+  display: none;
 }
 
 /* Teacher web app (/app): a clear keyboard focus ring on every link and

@@ -290,6 +290,7 @@ export default function ScoreboardApp() {
                     <input
                       value={t.name}
                       onChange={(e) => rename(t.id, e)}
+                      aria-label="ชื่อทีม"
                       className="min-w-0 flex-1 rounded-lg border border-transparent bg-transparent px-1.5 py-1 font-sans text-sm font-bold outline-none"
                     />
                     <span
@@ -353,6 +354,7 @@ export default function ScoreboardApp() {
                     <input
                       value={t.name}
                       onChange={(e) => rename(t.id, e)}
+                      aria-label="ชื่อทีม"
                       className="min-w-0 flex-1 rounded-lg border border-transparent bg-transparent px-1.5 py-1 text-left font-anuphan text-base font-bold outline-none"
                     />
                     <button

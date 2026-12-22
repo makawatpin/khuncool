@@ -1086,6 +1086,7 @@ export default function DuckRaceApp() {
               </span>
               <input
                 type="range"
+                aria-label="ความยาวสนาม"
                 min={1}
                 max={5}
                 step={1}
@@ -1105,26 +1106,26 @@ export default function DuckRaceApp() {
               <div className="flex flex-wrap justify-end gap-x-2.5 gap-y-1 md:gap-x-3">
                 <ClassroomRosterPicker
                   onSelect={applyClassroomRoster}
-                  className="cursor-pointer border-none bg-transparent p-0 text-xs font-normal text-primary md:text-[12.5px]"
+                  className="min-h-11 cursor-pointer border-none bg-transparent px-1 text-[13px] font-normal text-primary md:text-sm"
                 />
                 <button
                   type="button"
                   onClick={toggleRoll}
-                  className="cursor-pointer border-none bg-transparent p-0 text-xs font-normal text-primary md:text-[12.5px]"
+                  className="min-h-11 cursor-pointer border-none bg-transparent px-1 text-[13px] font-normal text-primary md:text-sm"
                 >
                   {panelMode === "roll" ? "🔢 กลับไปทีละชื่อ" : "🔢 สุ่มเลขที่"}
                 </button>
                 <button
                   type="button"
                   onClick={shuffle}
-                  className="cursor-pointer border-none bg-transparent p-0 text-xs font-normal text-primary md:text-[12.5px]"
+                  className="min-h-11 cursor-pointer border-none bg-transparent px-1 text-[13px] font-normal text-primary md:text-sm"
                 >
                   🔀 สลับเลน
                 </button>
                 <button
                   type="button"
                   onClick={toggleBulk}
-                  className="cursor-pointer border-none bg-transparent p-0 text-xs font-normal text-primary md:text-[12.5px]"
+                  className="min-h-11 cursor-pointer border-none bg-transparent px-1 text-[13px] font-normal text-primary md:text-sm"
                 >
                   {panelMode === "bulk" ? "✎ กลับไปทีละชื่อ" : "✎ วางหลายชื่อ"}
                 </button>
@@ -1238,7 +1239,7 @@ export default function DuckRaceApp() {
                         type="button"
                         onClick={() => removeName(i)}
                         aria-label={`ลบ ${nm}`}
-                        className="cursor-pointer border-none bg-transparent p-0 text-sm leading-none text-ink-faint hover:text-error-strong md:text-[15px]"
+                        className="-my-1.5 -mr-2 grid h-11 w-9 flex-none cursor-pointer place-items-center border-none bg-transparent p-0 text-lg leading-none text-ink-faint hover:text-error-strong md:h-9"
                       >
                         ×
                       </button>
@@ -1261,7 +1262,7 @@ export default function DuckRaceApp() {
               <button
                 type="button"
                 onClick={clearAll}
-                className="cursor-pointer border-none bg-transparent p-0 text-xs text-error-strong md:text-[12.5px]"
+                className="min-h-11 cursor-pointer border-none bg-transparent px-1 text-[13px] text-error-strong md:text-sm"
               >
                 ล้างทั้งหมด
               </button>
@@ -1273,12 +1274,12 @@ export default function DuckRaceApp() {
       {/* Winner modal */}
       {showResult && (
         <div className="fixed inset-0 z-40 flex items-center justify-center bg-[rgba(26,29,38,.55)] p-6 backdrop-blur-sm">
-          <div className="w-full max-w-[460px] rounded-[22px] bg-white p-[24px_20px] text-center shadow-[0_30px_60px_-20px_rgba(0,0,0,.4)] md:rounded-3xl md:p-[32px_30px] md:shadow-[0_40px_80px_-24px_rgba(0,0,0,.45)]">
+          <div className="kc-result-card w-full max-w-[460px] rounded-[22px] bg-white p-[24px_20px] text-center shadow-[0_30px_60px_-20px_rgba(0,0,0,.4)] md:rounded-3xl md:p-[32px_30px] md:shadow-[0_40px_80px_-24px_rgba(0,0,0,.45)]">
             <div className="mb-1 text-[42px] leading-none md:text-[54px]">🏆</div>
             <div className="mb-1.5 text-[13px] font-semibold text-success md:mb-2 md:text-sm">
               เป็ดที่ชนะคือ…
             </div>
-            <div className="mb-4 break-words text-[28px] font-bold leading-tight text-ink md:mb-[22px] md:text-[38px]">
+            <div className="kc-result-name mb-4 break-words text-[28px] font-bold leading-tight text-ink md:mb-[22px] md:text-[38px]">
               {winner}
             </div>
             <div className="mb-[18px] flex flex-col gap-1.5 md:mb-6 md:gap-2">
@@ -1297,7 +1298,7 @@ export default function DuckRaceApp() {
                     alt=""
                     className="h-8 w-8 object-contain md:h-10 md:w-10"
                   />
-                  <span className="flex-1 overflow-hidden text-ellipsis whitespace-nowrap text-left text-[13.5px] font-semibold md:text-[15px]">
+                  <span className="kc-podium-name flex-1 overflow-hidden text-ellipsis whitespace-nowrap text-left text-[13.5px] font-semibold md:text-[15px]">
                     {r.name}
                   </span>
                   <span className="font-mono text-xs text-ink-muted md:text-[13px]">
@@ -1310,7 +1311,7 @@ export default function DuckRaceApp() {
               <button
                 type="button"
                 onClick={raceAgain}
-                className="rounded-xl border-none bg-accent py-[13px] font-sans text-[15px] font-bold text-white hover:brightness-105 md:py-3.5 md:rounded-[13px] md:text-base"
+                className="rounded-xl border-none bg-success py-[13px] font-sans text-[15px] font-bold text-white hover:brightness-105 md:py-3.5 md:rounded-[13px] md:text-base"
               >
                 🦆 แข่งอีกครั้ง
               </button>
@@ -1330,7 +1331,7 @@ export default function DuckRaceApp() {
               </button>
             </div>
             {/* Kept small: this card is on the classroom screen. */}
-            <div className="mt-1 flex flex-wrap items-center justify-center gap-1.5 border-t border-border pt-3 text-[12px] md:mt-2 md:text-[13px]">
+            <div className="kc-result-next mt-1 flex flex-wrap items-center justify-center gap-1.5 border-t border-border pt-3 text-[12px] md:mt-2 md:text-[13px]">
               <span className="text-ink-faint">ทำต่อ:</span>
               {WINNER_NEXT.map((n) => (
                 <Link
