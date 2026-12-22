@@ -38,6 +38,7 @@ const APP_NAME: Record<string, string> = {
   classrooms: "ห้องเรียนของฉัน",
   questionSets: "คลังคำถาม",
   activitySets: "คลังเกมของฉัน",
+  library: "ชุดคำถาม",
   reportHeader: "หัวกระดาษรายงาน",
 };
 

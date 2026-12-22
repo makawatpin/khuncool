@@ -49,5 +49,8 @@ export const SYNCED_LOCAL_KEYS: Record<string, string> = {
   classrooms: "khuncool.classrooms.v1",
   questionSets: "khuncool.questionsets.v1",
   activitySets: "khuncool.activitysets.v1",
+  // Filled from the two slots above, which stay listed so that a device
+  // changing hands clears all three.
+  library: "khuncool.library.v1",
   reportHeader: "khuncool.reportHeader",
 };

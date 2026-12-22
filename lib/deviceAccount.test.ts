@@ -35,6 +35,18 @@ describe("claimDeviceFor", () => {
     expect(s.dump()).toEqual({ [ACCOUNT_KEY]: "B", "khuncool.cookieConsent": "yes" });
   });
 
+  it("clears the question library together with the two slots it is filled from", () => {
+    const s = fakeStorage({
+      [ACCOUNT_KEY]: "A",
+      "khuncool.library.v1": "{A library}",
+      "khuncool.__dirty.library": "1",
+      "khuncool.questionsets.v1": "{A old}",
+      "khuncool.activitysets.v1": "{A old}",
+    });
+    expect(claimDeviceFor(s, "B")).toEqual({ reload: true });
+    expect(s.dump()).toEqual({ [ACCOUNT_KEY]: "B", "khuncool.__archive.A.library": "{A library}" });
+  });
+
   it("keeps the other account's unsynced changes in an archive", () => {
     const s = fakeStorage({
       [ACCOUNT_KEY]: "A",
