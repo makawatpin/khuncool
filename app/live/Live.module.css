@@ -211,3 +211,8 @@
   font-size: 22px;
   font-weight: 700;
 }
+
+/* Pale enough not to pass for a code already typed in. */
+.codeInput::placeholder {
+  color: #c7cbe0;
+}
