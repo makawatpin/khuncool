@@ -60,7 +60,7 @@ export default function CookieConsent() {
   if (!checked || choice !== null) return null;
 
   return (
-    <div className="sticky bottom-0 z-[25] mx-2.5 mb-2.5 rounded-card-sm bg-ink text-white shadow-device-frame md:mx-4 md:mb-4 md:flex md:items-center md:gap-4 md:rounded-card md:px-5 md:py-[15px] lg:mx-5 lg:mb-[18px] lg:gap-5 lg:px-6 lg:py-[18px]">
+    <div className="sticky bottom-[calc(66px+env(safe-area-inset-bottom))] z-[25] mx-2.5 mb-2.5 rounded-card-sm bg-ink text-white shadow-device-frame md:bottom-0 md:mx-4 md:mb-4 md:flex md:items-center md:gap-4 md:rounded-card md:px-5 md:py-[15px] lg:mx-5 lg:mb-[18px] lg:gap-5 lg:px-6 lg:py-[18px]">
       <div className="px-3 pb-0 pt-2.5 md:hidden">
         <p className="m-0 mb-2 text-[11.5px] leading-snug text-[#D8DBE2]">
           เว็บนี้ใช้คุกกี้เพื่อวิเคราะห์การใช้งานและแสดงโฆษณา{" "}

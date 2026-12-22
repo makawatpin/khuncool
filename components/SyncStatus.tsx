@@ -16,14 +16,14 @@ export default function SyncStatus({ status }: { status: CloudSyncStatus }) {
 
   if (status === "syncing") {
     return (
-      <div className="fixed bottom-7 right-4 z-[99] rounded-pill border border-border bg-white px-[16px] py-[8px] text-[12.5px] font-semibold text-ink-secondary shadow-[0_12px_30px_-12px_rgba(26,29,38,.35)]">
+      <div className="fixed bottom-20 md:bottom-7 right-4 z-[99] rounded-pill border border-border bg-white px-[16px] py-[8px] text-[12.5px] font-semibold text-ink-secondary shadow-[0_12px_30px_-12px_rgba(26,29,38,.35)]">
         ☁️ กำลังซิงก์…
       </div>
     );
   }
 
   return (
-    <div className="fixed bottom-7 right-4 z-[99] rounded-pill border border-[#F8C9C9] bg-[#FDECEC] px-[16px] py-[8px] text-[12.5px] font-semibold text-[#9B1C1C] shadow-[0_12px_30px_-12px_rgba(26,29,38,.35)]">
+    <div className="fixed bottom-20 md:bottom-7 right-4 z-[99] rounded-pill border border-[#F8C9C9] bg-[#FDECEC] px-[16px] py-[8px] text-[12.5px] font-semibold text-[#9B1C1C] shadow-[0_12px_30px_-12px_rgba(26,29,38,.35)]">
     ⚠️ ซิงก์ไม่สำเร็จ — ข้อมูลยังอยู่ในเครื่องนี้
     </div>
   );

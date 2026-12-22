@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import MineTabs from "@/components/MineTabs";
 import QuestionSetsApp from "./QuestionSetsApp";
 
 export const metadata: Metadata = {
@@ -12,6 +13,7 @@ export const metadata: Metadata = {
 export default function QuestionSetsPage() {
   return (
     <main className="flex-1 bg-page py-7 md:py-10">
+      <MineTabs current="/question-sets" />
       <QuestionSetsApp />
     </main>
   );

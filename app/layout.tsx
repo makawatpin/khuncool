@@ -30,6 +30,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import SiteAnalytics from "@/components/SiteAnalytics";
 import SiteOnly from "@/components/SiteOnly";
+import SiteTabBar from "@/components/SiteTabBar";
 import {
   AccountSheetProvider,
   AccountSheetOverlay,
@@ -116,6 +117,7 @@ export default function RootLayout({
               {children}
               <SiteOnly>
                 <Footer />
+                <SiteTabBar />
               </SiteOnly>
               <AccountSheetOverlay />
               <ProfileGate />
