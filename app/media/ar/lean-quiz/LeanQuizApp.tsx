@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useStage } from "../../_stage/useStage";
 import "../../_stage/stage.css";
 import { useCamera } from "../_camera/useCamera";
@@ -10,7 +10,7 @@ import SetupPanel, { type LeanSource } from "./SetupPanel";
 import PlayStage from "./PlayStage";
 import Summary from "./Summary";
 import { buildLeanQuestions } from "./questions";
-import { startMatch, type LeanConfig, type MatchState } from "./match";
+import { pauseQuestion, startMatch, type LeanConfig, type MatchState } from "./match";
 import styles from "./LeanQuiz.module.css";
 
 type Screen = "setup" | "camera" | "play";
@@ -21,10 +21,18 @@ export default function LeanQuizApp() {
   const [source, setSource] = useState<LeanSource | null>(null);
   const [match, setMatchState] = useState<MatchState | null>(null);
   const [skipCamera, setSkipCamera] = useState(false);
+  /** The teacher played with the camera before; reopen it after setup. */
+  const [wantCamera, setWantCamera] = useState(false);
   const { isFull, stageProps, toggle } = useStage<HTMLDivElement>();
   const { video, attachVideo, status: cameraStatus, start: startCamera, stop: stopCamera } = useCamera();
-  const cameraOn = cameraStatus === "ready" && !skipCamera;
-  const pose = usePose(video, cameraOn && screen !== "setup");
+  const cameraReady = cameraStatus === "ready" && !skipCamera;
+  const pose = usePose(video, cameraReady && screen !== "setup");
+  const cameraOn = cameraReady && !pose.error;
+
+  // Back from setup: reopen the camera the teacher was already using.
+  useEffect(() => {
+    if (screen === "camera" && wantCamera && cameraStatus === "idle") void startCamera();
+  }, [screen, wantCamera, cameraStatus, startCamera]);
 
   const setMatch = useCallback((update: (s: MatchState) => MatchState) => {
     setMatchState((s) => (s ? update(s) : s));
@@ -45,7 +53,19 @@ export default function LeanQuizApp() {
     setMatchState(startMatch(next.mode, next.questions, next.teams));
   };
 
-  const backToSetup = () => setScreen("setup");
+  // The camera is off while the teacher edits questions.
+  const backToSetup = () => {
+    stopCamera();
+    setScreen("setup");
+  };
+
+  const toCamera = () => {
+    setMatch(pauseQuestion);
+    setSkipCamera(false);
+    setScreen("camera");
+  };
+
+  const inMatch = config && match && match.phase !== "done";
 
   return (
     <div className="grid gap-3">
@@ -62,18 +82,31 @@ export default function LeanQuizApp() {
                 status={cameraStatus}
                 poseReady={pose.ready}
                 poseError={pose.error}
-                landmarks={pose.landmarks}
+                store={pose.store}
                 onStart={startCamera}
-                onReady={() => setScreen("play")}
+                onReady={() => {
+                  setWantCamera(true);
+                  setScreen("play");
+                }}
                 onSkip={() => {
                   setSkipCamera(true);
+                  setWantCamera(false);
                   stopCamera();
                   setScreen("play");
                 }}
               />
             )}
-            {screen === "play" && config && match && match.phase !== "done" && (
-              <PlayStage config={config} match={match} setMatch={setMatch} landmarks={pose.landmarks} cameraOn={cameraOn} />
+            {/* Stays mounted behind the camera check, so a paused question resumes instead of replaying. */}
+            {inMatch && (
+              <PlayStage
+                config={config}
+                match={match}
+                setMatch={setMatch}
+                store={pose.store}
+                cameraOn={cameraOn}
+                poseFailed={cameraReady && Boolean(pose.error)}
+                active={screen === "play"}
+              />
             )}
             {screen === "play" && match?.phase === "done" && (
               <Summary match={match} onReplay={replay} onChangeSet={backToSetup} />
@@ -84,10 +117,7 @@ export default function LeanQuizApp() {
                 <button
                   type="button"
                   className={styles.cornerBtn}
-                  onClick={() => {
-                    setSkipCamera(false);
-                    setScreen("camera");
-                  }}
+                  onClick={toCamera}
                 >
                   📷 ใช้กล้อง
                 </button>

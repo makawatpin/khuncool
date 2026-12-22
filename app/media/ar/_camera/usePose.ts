@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { pickMainPose, poseCenterX, type Landmark } from "./pose";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { cameraHint, pickMainPose, poseCenterX, type CameraHint, type Landmark } from "./pose";
+import { createPoseStore, type PoseStore } from "./poseStore";
 
 const WASM_BASE = "/mediapipe/wasm";
 const MODEL = "/mediapipe/pose_landmarker_lite.task";
@@ -14,12 +15,13 @@ type PoseLandmarkerLike = {
 };
 
 /**
- * Runs MediaPipe Pose Landmarker (lite) on the device against `video` and
- * returns the landmarks of the person nearest the camera. The wasm and model
- * are served by this site (see scripts/copy-mediapipe.mjs).
+ * Runs MediaPipe Pose Landmarker (lite) on the device against `video`. Frames
+ * go into a store, not React state, so the game does not re-render 15 times
+ * a second; components subscribe to what they need. The wasm and model are
+ * served by this site (see scripts/copy-mediapipe.mjs).
  */
 export function usePose(video: HTMLVideoElement | null, enabled: boolean) {
-  const [landmarks, setLandmarks] = useState<Landmark[] | null>(null);
+  const [store] = useState(createPoseStore);
   const [ready, setReady] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -30,6 +32,12 @@ export function usePose(video: HTMLVideoElement | null, enabled: boolean) {
     let last = 0;
     let previousX: number | null = null;
     let landmarker: PoseLandmarkerLike | null = null;
+
+    const fail = (err: unknown) => {
+      cancelAnimationFrame(raf);
+      store.set(null);
+      if (!cancelled) setError(err instanceof Error ? err.message : String(err));
+    };
 
     (async () => {
       try {
@@ -46,19 +54,25 @@ export function usePose(video: HTMLVideoElement | null, enabled: boolean) {
           landmarker.close();
           return;
         }
+        setError(null);
         setReady(true);
         const loop = (now: number) => {
           raf = requestAnimationFrame(loop);
           if (now - last < MIN_INTERVAL_MS || video.readyState < 2 || !landmarker) return;
           last = now;
-          const result = landmarker.detectForVideo(video, now);
-          const main = pickMainPose(result.landmarks, previousX);
-          previousX = poseCenterX(main);
-          setLandmarks(main);
+          // A lost GPU context or a bad frame throws here every frame; stop and say so.
+          try {
+            const result = landmarker.detectForVideo(video, now);
+            const main = pickMainPose(result.landmarks, previousX);
+            previousX = poseCenterX(main);
+            store.set(main);
+          } catch (err) {
+            fail(err);
+          }
         };
         raf = requestAnimationFrame(loop);
       } catch (err) {
-        if (!cancelled) setError(err instanceof Error ? err.message : String(err));
+        fail(err);
       }
     })();
 
@@ -66,10 +80,19 @@ export function usePose(video: HTMLVideoElement | null, enabled: boolean) {
       cancelled = true;
       cancelAnimationFrame(raf);
       landmarker?.close();
+      store.set(null);
       setReady(false);
-      setLandmarks(null);
     };
-  }, [video, enabled]);
+  }, [video, enabled, store]);
 
-  return { landmarks, ready, error };
+  return { store, ready, error };
+}
+
+/** "Is someone framed well?" for the camera check; re-renders only when the hint changes. */
+export function useCameraHint(store: PoseStore): CameraHint {
+  return useSyncExternalStore(
+    store.subscribe,
+    () => cameraHint(store.get()),
+    () => "nobody",
+  );
 }

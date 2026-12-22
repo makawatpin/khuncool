@@ -177,6 +177,15 @@
   min-height: 8cqh;
 }
 .manualNote { font-size: 2.6cqh; opacity: 0.8; }
+.poseFailed {
+  padding: 0.8cqh 1.8cqw;
+  border-radius: 999px;
+  background: #ffd166;
+  color: #3a2a00;
+  font-size: 2.6cqh;
+  font-weight: 700;
+}
+.play[hidden] { display: none; }
 
 .go, .ghost {
   border: 0;

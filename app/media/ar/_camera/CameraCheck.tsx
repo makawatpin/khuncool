@@ -1,6 +1,8 @@
 "use client";
 
-import { cameraHint, type CameraStatus, type Landmark } from "./pose";
+import type { CameraStatus } from "./pose";
+import type { PoseStore } from "./poseStore";
+import { useCameraHint } from "./usePose";
 import styles from "./camera.module.css";
 
 export const PRIVACY_NOTE = "ภาพจากกล้องประมวลผลในเครื่องนี้เท่านั้น ไม่ถูกส่งหรือบันทึก";
@@ -21,15 +23,15 @@ type Props = {
   status: CameraStatus;
   poseReady: boolean;
   poseError: string | null;
-  landmarks: Landmark[] | null;
+  store: PoseStore;
   onStart: () => void;
   onReady: () => void;
   onSkip: () => void;
 };
 
 /** Overlay shown over the live camera before an AR game starts. */
-export default function CameraCheck({ status, poseReady, poseError, landmarks, onStart, onReady, onSkip }: Props) {
-  const hint = cameraHint(landmarks);
+export default function CameraCheck({ status, poseReady, poseError, store, onStart, onReady, onSkip }: Props) {
+  const hint = useCameraHint(store);
   const problem = STATUS_COPY[status] ?? (poseError ? "โหลดตัวจับท่าไม่สำเร็จ เล่นโดยให้ครูกดปุ่มแทนได้" : null);
 
   return (

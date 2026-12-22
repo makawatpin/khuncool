@@ -4,8 +4,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { KcSfx } from "@/lib/kcSfx";
 import { clearFx, sideCannons } from "@/app/gift-exchange/fx";
 import { fitFontSize } from "@/app/game-maker/fitText";
-import type { Landmark } from "../_camera/pose";
-import { bodyScreenX, classifySide, type Side } from "./side";
+import type { PoseStore } from "../_camera/poseStore";
+import { bodyScreenX, effectiveSide, trackSide, type ManualPick, type Side, type SideTrack } from "./side";
 import { beginCountdown, lockAnswer, nextQuestion, type LeanConfig, type MatchState } from "./match";
 import styles from "./LeanQuiz.module.css";
 
@@ -15,27 +15,37 @@ type Props = {
   config: LeanConfig;
   match: MatchState;
   setMatch: (update: (s: MatchState) => MatchState) => void;
-  landmarks: Landmark[] | null;
+  store: PoseStore;
   cameraOn: boolean;
+  /** The pose model stopped mid-game; play goes on with ←/→ and taps. */
+  poseFailed: boolean;
+  /** False while hidden behind the camera check: no keys, no timers. */
+  active: boolean;
 };
 
-/** Live side with hysteresis, re-classified on every pose frame. */
-function useLiveSide(landmarks: Landmark[] | null): Side {
+/**
+ * Live side from the pose store: hysteresis plus a short hold through dropped
+ * frames. Re-renders only when the side changes, not on every frame.
+ */
+function useLiveSide(store: PoseStore, cameraOn: boolean): Side {
   const [side, setSide] = useState<Side>("none");
   useEffect(() => {
-    // Hysteresis needs the previous side, so this has to be state updated per frame.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setSide((prev) => classifySide(bodyScreenX(landmarks), prev));
-  }, [landmarks]);
-  return side;
+    let track: SideTrack = { side: "none", lastSeen: 0 };
+    const update = () => {
+      track = trackSide(track, bodyScreenX(store.get()), performance.now());
+      setSide(track.side);
+    };
+    return store.subscribe(update);
+  }, [store]);
+  return cameraOn ? side : "none";
 }
 
-export default function PlayStage({ config, match, setMatch, landmarks, cameraOn }: Props) {
-  const live = useLiveSide(landmarks);
-  const [manual, setManual] = useState<"left" | "right" | null>(null);
+export default function PlayStage({ config, match, setMatch, store, cameraOn, poseFailed, active }: Props) {
+  const live = useLiveSide(store, cameraOn);
+  const [manual, setManual] = useState<ManualPick | null>(null);
   const [remaining, setRemaining] = useState<number>(config.countdown);
   const fxRef = useRef<HTMLDivElement>(null);
-  const chosen: Side = manual ?? live;
+  const chosen: Side = effectiveSide(manual, live);
   const chosenRef = useRef<Side>(chosen);
   useEffect(() => {
     chosenRef.current = chosen;
@@ -95,12 +105,13 @@ export default function PlayStage({ config, match, setMatch, landmarks, cameraOn
 
   const pick = useCallback(
     (side: "left" | "right") => {
-      if (phase === "ready" || phase === "countdown" || phase === "grace") setManual(side);
+      if (phase === "ready" || phase === "countdown" || phase === "grace") setManual({ side, liveAtPick: live });
     },
-    [phase],
+    [phase, live],
   );
 
   useEffect(() => {
+    if (!active) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
       if (e.key === " " || e.key === "Enter") {
@@ -116,7 +127,7 @@ export default function PlayStage({ config, match, setMatch, landmarks, cameraOn
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [primary, pick]);
+  }, [primary, pick, active]);
 
   const revealed = phase === "reveal";
   const halfState = (side: "left" | "right") => {
@@ -128,7 +139,7 @@ export default function PlayStage({ config, match, setMatch, landmarks, cameraOn
   };
 
   return (
-    <div className={styles.play}>
+    <div className={styles.play} hidden={!active}>
       <div className={styles.fx} ref={fxRef} aria-hidden="true" />
       <header className={styles.topbar}>
         {team ? (
@@ -176,7 +187,11 @@ export default function PlayStage({ config, match, setMatch, landmarks, cameraOn
       {revealed && match.answer === null && <div className={styles.grace}>หมดเวลา ไม่ได้เลือกฝั่ง</div>}
 
       <footer className={styles.footer}>
-        {!cameraOn && <span className={styles.manualNote}>ไม่ใช้กล้อง: แตะฝั่ง หรือกด ← →</span>}
+        {poseFailed ? (
+          <span className={styles.poseFailed} role="status">⚠️ ตัวจับท่าหยุดทำงาน ใช้ปุ่ม ← → หรือแตะฝั่งแทน</span>
+        ) : (
+          !cameraOn && <span className={styles.manualNote}>ไม่ใช้กล้อง: แตะฝั่ง หรือกด ← →</span>
+        )}
         {phase === "ready" && (
           <button type="button" className={styles.go} onClick={primary}>เริ่มนับ ▶ <kbd>Space</kbd></button>
         )}
