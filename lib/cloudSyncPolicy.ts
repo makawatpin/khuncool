@@ -1,6 +1,17 @@
 /** Field inside `kc_state.data` holding when each app's slot was last pushed. */
 export const UPDATED_AT_FIELD = "__updatedAt";
 
+function ownTime(data: Record<string, unknown> | null, key: string): string | undefined {
+  const times = data?.[UPDATED_AT_FIELD];
+  const own = times && typeof times === "object" ? (times as Record<string, unknown>)[key] : undefined;
+  return typeof own === "string" ? own : undefined;
+}
+
+/** Does the row say when this app itself was last saved? */
+export function hasOwnTime(data: Record<string, unknown> | null, key: string): boolean {
+  return ownTime(data, key) !== undefined;
+}
+
 /**
  * When this app's slot in the cloud row was last written. The row's own
  * `updated_at` changes whenever *any* app pushes, so it is only the fallback
@@ -11,9 +22,7 @@ export function cloudUpdatedAt(
   key: string,
   rowUpdatedAt: string | null | undefined,
 ): number {
-  const times = data?.[UPDATED_AT_FIELD];
-  const own = times && typeof times === "object" ? (times as Record<string, unknown>)[key] : undefined;
-  const iso = typeof own === "string" ? own : rowUpdatedAt;
+  const iso = ownTime(data, key) ?? rowUpdatedAt;
   const t = iso ? Date.parse(iso) : NaN;
   return Number.isFinite(t) ? t : 0;
 }
