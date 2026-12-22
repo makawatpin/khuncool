@@ -1,5 +1,6 @@
 import type { HostPlayer } from "@/lib/live/views";
 import styles from "./Live.module.css";
+import { topPlayers } from "./liveSetupModel";
 
 type Props = {
   players: HostPlayer[];
@@ -11,7 +12,8 @@ type Props = {
 
 /** The best few so far, in rank order. */
 export default function TopFive({ players, names, count = 5, pairs }: Props) {
-  const top = [...players].sort((x, y) => x.rank - y.rank || x.seat - y.seat).slice(0, count);
+  const top = topPlayers(players, count);
+  if (top.length === 0) return <p className={styles.noScores}>ยังไม่มีใครได้คะแนน</p>;
   return (
     <ol className={styles.top5}>
       {top.map((p) => (

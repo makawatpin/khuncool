@@ -29,6 +29,17 @@ describe("quiz content", () => {
     expect(animal).toHaveLength(2);
     for (const q of animal) expect(q.choices.filter((x) => x === "dog" || x === "cat")).toHaveLength(1);
   });
+  it("keeps another right answer out even when a third item carries it", () => {
+    const items = [item("สวย", "beautiful"), item("สวย", "pretty"), item("น่ารัก", "pretty"), item("ใหญ่", "big"), item("เล็ก", "small")];
+    for (let i = 0; i < 50; i++)
+      for (const q of questions(buildContent(quiz(items, 5), Math.random)).filter((x) => x.prompt === "สวย"))
+        expect(q.choices.filter((c) => c === "beautiful" || c === "pretty")).toHaveLength(1);
+  });
+  it("never asks a question whose only other choice is also right", () => {
+    const items = [item("สวย", "beautiful"), item("สวย", "pretty"), item("น่ารัก", "pretty")];
+    const made = questions(buildContent(quiz(items, 5), Math.random));
+    expect(made.map((q) => q.prompt)).toEqual(["น่ารัก"]);
+  });
   it("points correctIndex at the item's own answer", () => {
     for (const q of questions(buildContent(quiz(many(6), 6), Math.random)))
       expect(q.choices[q.correctIndex]).toBe(q.prompt.replace("คำ", "แปล"));
@@ -51,6 +62,20 @@ describe("matching content", () => {
   it("drops a repeated prompt, ignoring case and spaces", () => {
     const items = [item("Dog", "หมา"), item("dog ", "สุนัข"), item("cat", "แมว"), item("bird", "นก")];
     expect(rounds(buildContent(matching(items, 8), Math.random)).flat()).toHaveLength(3);
+  });
+  it("leaves out a card that is a right answer for another word on the board", () => {
+    const items = [item("สวย", "beautiful"), item("สวย", "pretty"), item("น่ารัก", "pretty"), ...many(4)];
+    for (let i = 0; i < 50; i++) {
+      const pairs = rounds(buildContent(matching(items, 8), Math.random)).flat();
+      const beautiful = pairs.some((p) => p.a === "สวย" && p.b === "beautiful");
+      expect(beautiful && pairs.some((p) => p.a === "น่ารัก")).toBe(false);
+      expect(pairs.length).toBeGreaterThanOrEqual(5);
+    }
+  });
+  it("still plays a small set that has such a card", () => {
+    const items = [item("สวย", "beautiful"), item("สวย", "pretty"), item("น่ารัก", "pretty"), item("ใหญ่", "big")];
+    expect(liveMissing("matching", items)).toBe(0);
+    for (let i = 0; i < 50; i++) expect(rounds(buildContent(matching(items, 8), Math.random)).flat()).toHaveLength(3);
   });
   it("is null with fewer than 3 usable pairs", () => {
     expect(buildContent(matching(many(2), 8), Math.random)).toBeNull();

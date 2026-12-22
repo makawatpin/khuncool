@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { hostApi, LiveError, type Timed } from "@/lib/live/client/api";
 import { loadNames, pruneNames, saveName } from "@/lib/live/client/identity";
+import { isOlder, pollEvery } from "@/lib/live/client/poll";
 import { useLiveChannel } from "@/lib/live/client/useLiveChannel";
 import type { OpenInput } from "@/lib/live/types";
 import type { HostView } from "@/lib/live/views";
@@ -59,16 +60,18 @@ export function useHostRoom(signedIn: boolean): HostRoom {
   const [rawNames, setRawNames] = useState<{ roomId: string; names: Record<string, string> } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  /** The last read of the room did not get through. */
+  const [lost, setLost] = useState(false);
 
   const current = state?.view ?? null;
   const room = current && current.roomId === mine ? current : null;
 
   const apply = useCallback((next: Timed<HostView | null>) => {
-    // Replies can overtake each other; an older picture of the room never wins.
     setState((prev) =>
-      prev?.view && next.view && prev.view.roomId === next.view.roomId && next.view.serverNow < prev.view.serverNow ? prev : next,
+      prev?.view && next.view && prev.view.roomId === next.view.roomId && isOlder(next.view, prev.view) ? prev : next,
     );
     setError(null);
+    setLost(false);
   }, []);
 
   // At most one read a second, however many phones answer at once.
@@ -79,6 +82,7 @@ export function useHostRoom(signedIn: boolean): HostRoom {
     try {
       apply(await hostApi.room());
     } catch (e) {
+      setLost(true);
       setError(messageFor(e));
     }
   }, [apply]);
@@ -105,11 +109,13 @@ export function useHostRoom(signedIn: boolean): HostRoom {
   });
 
   const phase = room?.phase;
-  const every = phase === "playing" ? 1000 : live ? 20_000 : 3000;
+  const every = phase === "playing" ? 1000 : pollEvery({ live, trouble: lost });
+  const loaded = state !== null;
   useEffect(() => {
     if (!signedIn) return;
     refresh();
-    if (!roomId) return;
+    // With no room there is nothing to follow, but the first read must get through.
+    if (loaded && !roomId) return;
     const timer = window.setInterval(refresh, every);
     const onBack = () => {
       if (document.visibilityState === "visible") refresh();
@@ -121,7 +127,7 @@ export function useHostRoom(signedIn: boolean): HostRoom {
       window.removeEventListener("online", refresh);
       document.removeEventListener("visibilitychange", onBack);
     };
-  }, [signedIn, roomId, every, refresh]);
+  }, [signedIn, loaded, roomId, every, refresh]);
   useEffect(
     () => () => {
       if (pending.current !== null) window.clearTimeout(pending.current);
@@ -135,7 +141,6 @@ export function useHostRoom(signedIn: boolean): HostRoom {
     () => (roomId === null ? {} : rawNames?.roomId === roomId ? rawNames.names : loadNames(roomId)),
     [roomId, rawNames],
   );
-  const loaded = state !== null;
   const openId = current?.roomId ?? null;
   useEffect(() => {
     if (loaded) pruneNames(openId);
@@ -209,7 +214,7 @@ export function useHostRoom(signedIn: boolean): HostRoom {
   return {
     room,
     existing: current && !room ? current : null,
-    loading: signedIn && !loaded && error === null,
+    loading: signedIn && !loaded,
     live,
     busy,
     offset: state?.offset ?? 0,

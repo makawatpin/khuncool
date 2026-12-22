@@ -169,6 +169,15 @@ describe("teacher commands", () => {
     expect(r).toEqual({ status: 200, body: { room: null } });
     expect(sent.map((s) => s.topic)).toEqual(["T-room"]);
   });
+  it("tells the phones once more when the first message fails", async () => {
+    let tries = 0;
+    const broadcast: LiveDeps["broadcast"] = async (topic, event, payload) => {
+      if (++tries === 1) throw new Error("timeout");
+      sent.push({ topic, event, payload });
+    };
+    expect((await command({ command: "start" }, deps({}, { broadcast }))).status).toBe(200);
+    expect(sent).toEqual([{ topic: "T-room", event: "changed", payload: {} }]);
+  });
   it("answers 409 to an outdated screen and tells no one", async () => {
     const r = await command({ command: "next" }, deps({ command: async () => ({ error: "stale" }) }));
     expect(r).toEqual({ status: 409, body: { error: "stale" } });

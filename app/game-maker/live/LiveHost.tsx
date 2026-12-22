@@ -9,6 +9,7 @@ import LiveLobby from "./LiveLobby";
 import LiveMatchingStage from "./LiveMatchingStage";
 import LiveQuizStage from "./LiveQuizStage";
 import LiveResults from "./LiveResults";
+import LiveRoster from "./LiveRoster";
 import LiveSetup from "./LiveSetup";
 import styles from "./Live.module.css";
 import { useHostRoom } from "./useHostRoom";
@@ -89,6 +90,7 @@ export default function LiveHost({ set, onEdit }: { set: ActivitySet; onEdit(): 
             ปิดห้อง
           </button>
         )}
+        {room && room.phase !== "lobby" && <LiveRoster room={room} names={host.names} busy={busy} onCommand={host.send} />}
         {room && !host.live && <p className={styles.slow}>เชื่อมต่อแบบสำรอง หน้าจออัปเดตทุก 3 วินาที</p>}
       </div>
       {error && (

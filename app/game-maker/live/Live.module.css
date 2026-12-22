@@ -16,6 +16,22 @@
   color: var(--color-ink-secondary);
 }
 
+.roster {
+  flex-basis: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  max-height: 30vh;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.roster .name {
+  font-size: 16px;
+}
+
 /* ---------- setup ---------- */
 
 .setup,
@@ -315,6 +331,7 @@
   color: var(--color-ink);
 }
 
+.primary[aria-disabled="true"],
 .primary:disabled,
 .secondary:disabled {
   opacity: 0.5;
@@ -521,6 +538,11 @@
   min-width: 3em;
   margin-left: 0;
   text-align: right;
+}
+
+.noScores {
+  margin: 0;
+  font-size: var(--kc-fs-body);
 }
 
 /* ---------- scores ---------- */

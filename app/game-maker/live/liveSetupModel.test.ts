@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { HostPlayer } from "@/lib/live/views";
-import { clampCount, countPresets, defaultCount, displayNames, raceTotals } from "./liveSetupModel";
+import { clampCount, countPresets, defaultCount, displayNames, raceTotals, topPlayers } from "./liveSetupModel";
 
 describe("how many questions or pairs", () => {
   it("starts at 5 questions and 8 pairs, or the whole of a smaller set", () => {
@@ -39,4 +39,21 @@ it("sums a race over everyone taking part, leaving out phones that left with not
   const p = (progress: number, online: boolean) => ({ id: "", seat: 1, score: 0, rank: 1, answeredNow: false, progress, online });
   const room = { players: [p(8, true), p(3, false), p(0, true), p(0, false)], matching: { totalPairs: 8 } };
   expect(raceTotals(room)).toEqual({ found: 11, total: 24, done: 1, playing: 3 });
+});
+
+describe("names shown as leading", () => {
+  const p = (seat: number, score: number, rank: number) => ({ id: `p${seat}`, seat, score, rank, answeredNow: false, progress: 0, online: true });
+  const ids = (list: { id: string }[]) => list.map((x) => x.id);
+  it("shows the best five of a full class", () => {
+    const all = Array.from({ length: 12 }, (_, i) => p(i + 1, 1200 - i * 100, i + 1));
+    expect(ids(topPlayers(all, 5))).toEqual(["p1", "p2", "p3", "p4", "p5"]);
+  });
+  it("never shows someone without points", () => {
+    expect(ids(topPlayers([p(1, 0, 2), p(2, 100, 1), p(3, 0, 2), p(4, 0, 2)], 5))).toEqual(["p2"]);
+  });
+  it("shows at most the better half of a small room", () => {
+    const five = [500, 400, 300, 200, 100].map((s, i) => p(i + 1, s, i + 1));
+    expect(ids(topPlayers(five, 5))).toEqual(["p1", "p2", "p3"]);
+    expect(ids(topPlayers(five.slice(0, 1), 5))).toEqual(["p1"]);
+  });
 });

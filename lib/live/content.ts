@@ -29,10 +29,14 @@ function shuffled<T>(list: readonly T[], rng: () => number): T[] {
   return out;
 }
 
-/** A question needs a wrong choice: another item with a different prompt and a different answer. */
-function hasDistractor<T extends Item>(item: T, all: readonly T[]): boolean {
-  return all.some((other) => !samePrompt(other, item) && !sameAnswer(other, item));
+/** Whether the set itself pairs `prompt`'s word with `answer`'s meaning, in any of its items. */
+const isRight = (prompt: Item, answer: Item, all: readonly Item[]) => all.some((x) => samePrompt(x, prompt) && sameAnswer(x, answer));
+
+/** The items whose answer is wrong for this question. It needs at least one. */
+function distractorsFor<T extends Item>(item: T, all: readonly T[]): T[] {
+  return all.filter((other) => !isRight(item, other, all));
 }
+const hasDistractor = (item: Item, all: readonly Item[]) => distractorsFor(item, all).length > 0;
 
 /** Later items repeating a prompt go: with them, some boards end on two cards that do not match. */
 function uniquePrompts<T extends Item>(items: readonly T[]): T[] {
@@ -43,6 +47,20 @@ function uniquePrompts<T extends Item>(items: readonly T[]): T[] {
     seen.add(key);
     return true;
   });
+}
+
+/**
+ * Up to `count` pairs for the board. A card that is also right for another word
+ * would be judged wrong there, so such a pair is used only to reach the minimum.
+ */
+function pickPairs<T extends Item>(order: readonly T[], count: number): T[] {
+  const picked: T[] = [];
+  const spare: T[] = [];
+  for (const item of uniquePrompts(order)) {
+    const clash = picked.some((p) => !sameAnswer(p, item) && (isRight(p, item, order) || isRight(item, p, order)));
+    (clash ? spare : picked).push(item);
+  }
+  return [...picked, ...spare.slice(0, Math.max(0, COUNT_LIMITS.matching.min - picked.length))].slice(0, count);
 }
 
 /** How many more items the set needs before a room can play `game`; 0 when playable. */
@@ -79,16 +97,14 @@ export function buildContent(input: OpenInput, rng: () => number): LiveContent |
       .filter((item) => hasDistractor(item, items))
       .slice(0, input.settings.count)
       .map((item) => {
-        // Another item with this prompt is also a right answer, so it may not be a distractor.
-        const pool = items.filter((other) => other.id === item.id || !samePrompt(other, item));
-        const { prompt, choices, correctIndex } = buildQuestion(item, pool, rng);
+        const { prompt, choices, correctIndex } = buildQuestion(item, distractorsFor(item, items), rng);
         return { prompt, choices, correctIndex };
       });
     return { game: "quiz", questions };
   }
 
   const nextId = cardIds(rng);
-  const picked = uniquePrompts(order).slice(0, input.settings.count);
+  const picked = pickPairs(order, input.settings.count);
   const rounds = makeRounds(picked, PAIRS_PER_ROUND, rng).map((round) => {
     const pairs = round.map((item) => ({ left: nextId(), right: nextId(), a: item.a, b: item.b }));
     // Two words with one meaning may take each other's card.

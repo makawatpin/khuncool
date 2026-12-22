@@ -47,3 +47,11 @@ export function raceTotals(room: Pick<HostView, "players" | "matching">) {
     playing: taking.length,
   };
 }
+
+/** Who may be named as leading: only with points, and never more than the better half of the room. */
+export function topPlayers(players: readonly HostPlayer[], count: number): HostPlayer[] {
+  return [...players]
+    .sort((x, y) => x.rank - y.rank || x.seat - y.seat)
+    .slice(0, Math.min(count, Math.ceil(players.length / 2)))
+    .filter((p) => p.score > 0);
+}

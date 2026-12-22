@@ -72,6 +72,11 @@ describe("what a student sees in a quiz", () => {
 describe("what a student sees in matching", () => {
   const boardOf = (id: string) => toPlayerView(raceRoom(), player(id), [player(id)], [], [], NOW).matching!;
 
+  it("does not order the cards by anything the phone knows", () => {
+    const orders = Array.from({ length: 8 }, (_, i) =>
+      JSON.stringify(toPlayerView(raceRoom({ host_topic: `secret-${i}` }), player("p1"), [player("p1")], [], [], NOW).matching));
+    expect(new Set(orders).size).toBeGreaterThan(1);
+  });
   it("never sends which cards belong together", () => {
     const rounds = [[1, 2, 3].map((i) => ({ ...pair(i), accepts: [`SECRET${i}`] }))];
     const view = toPlayerView(raceRoom({ content: { game: "matching", rounds } }), player("p1"), [player("p1")], [], [], NOW);

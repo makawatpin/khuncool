@@ -2,7 +2,9 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { LiveError, playApi, type Timed } from "@/lib/live/client/api";
+import { attempts } from "@/lib/live/client/attempts";
 import { clearIdentity, loadIdentity, saveIdentity, type LiveIdentity } from "@/lib/live/client/identity";
+import { isOlder, pollEvery } from "@/lib/live/client/poll";
 import { retrying } from "@/lib/live/client/retry";
 import { useLiveChannel } from "@/lib/live/client/useLiveChannel";
 import type { PlayerView } from "@/lib/live/views";
@@ -49,8 +51,7 @@ export function usePlayerRoom(initialCode: string): PlayerRoom {
   const over = failure === "closed" || failure === "removed";
 
   const apply = useCallback((next: Timed<PlayerView>) => {
-    // Replies can overtake each other; an older picture of the room never wins.
-    setState((prev) => (prev && prev.view.me.id === next.view.me.id && next.view.serverNow < prev.view.serverNow ? prev : next));
+    setState((prev) => (prev && prev.view.me.id === next.view.me.id && isOlder(next.view, prev.view) ? prev : next));
     setFailure(null);
   }, []);
 
@@ -90,7 +91,7 @@ export function usePlayerRoom(initialCode: string): PlayerRoom {
     },
   });
 
-  const every = live ? 20_000 : 3000;
+  const every = pollEvery({ live, trouble: failure !== null });
   useEffect(() => {
     if (!me || over) return;
     refresh();
@@ -159,13 +160,16 @@ export function usePlayerRoom(initialCode: string): PlayerRoom {
   );
 
   const playNo = view?.playNo ?? 0;
+  const [taps] = useState(() => attempts(newId));
   const match = useCallback(
     async (left: string, right: string) => {
       if (!me) return null;
-      const body = { playNo, attempt: newId(), left, right };
+      const key = `${playNo}:${left}:${right}`;
+      const body = { playNo, attempt: taps.idFor(key), left, right };
       try {
-        // The same attempt id makes trying again safe: a miss is never counted twice.
+        // The same attempt id makes trying again safe, by itself or by hand: a miss is never counted twice.
         const result = await retrying(() => playApi.match(me, body));
+        taps.heard(key);
         // The board keeps its own pairs. Reading the room after every tap, on
         // every phone, is more than the database can serve.
         if (result.done) refresh();
@@ -175,7 +179,7 @@ export function usePlayerRoom(initialCode: string): PlayerRoom {
         return null;
       }
     },
-    [me, playNo, refresh],
+    [me, playNo, refresh, taps],
   );
 
   const leave = useCallback(() => {

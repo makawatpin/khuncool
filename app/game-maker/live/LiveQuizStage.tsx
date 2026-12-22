@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { useServerNow } from "@/lib/live/client/useServerNow";
 import { LETTERS } from "@/lib/live/types";
 import type { HostView } from "@/lib/live/views";
@@ -16,10 +17,21 @@ type Props = {
   onCommand(command: string): void;
 };
 
+/** How long the button ignores clicks after it changes, so one meant for "เฉลย" never lands on "ข้อต่อไป". */
+const HOLD_MS = 1000;
+
 export default function LiveQuizStage({ room, names, offset, busy, onCommand }: Props) {
   const open = room.phase === "question";
   const now = useServerNow(offset, open);
   useAutoAdvance(room, now, busy, onCommand);
+
+  const step = `${room.playNo}:${room.question?.index}:${room.phase}`;
+  const [settled, setSettled] = useState("");
+  useEffect(() => {
+    const timer = window.setTimeout(() => setSettled(step), HOLD_MS);
+    return () => window.clearTimeout(timer);
+  }, [step]);
+  const held = settled !== step;
 
   const q = room.question;
   if (!q) return null;
@@ -63,7 +75,7 @@ export default function LiveQuizStage({ room, names, offset, busy, onCommand }: 
         ) : (
           <TopFive players={room.players} names={names} />
         )}
-        <button type="button" className={styles.primary} disabled={busy} onClick={() => onCommand(open ? "reveal" : "next")}>
+        <button type="button" className={styles.primary} disabled={busy} aria-disabled={held || undefined} onClick={() => held || onCommand(open ? "reveal" : "next")}>
           {open ? "เฉลย" : last ? "ดูผล" : "ข้อต่อไป"}
         </button>
       </div>

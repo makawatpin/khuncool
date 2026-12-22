@@ -99,7 +99,7 @@ async function readJson(request: Request): Promise<Record<string, unknown> | nul
 /** Realtime is a hint; every client also polls. A failed message never fails the request. */
 async function tell(deps: LiveDeps, ...message: Parameters<Broadcast>): Promise<void> {
   try {
-    await deps.broadcast(...message);
+    await deps.broadcast(...message).catch(() => deps.broadcast(...message));
   } catch (error) {
     console.error("live broadcast failed:", message[1], error instanceof Error ? error.message : "unknown");
   }

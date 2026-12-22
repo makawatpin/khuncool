@@ -230,7 +230,8 @@ export function toPlayerView(
   let matching: PlayerView["matching"] = null;
   if (room.content.game === "matching" && room.phase === "playing") {
     const { rounds } = room.content;
-    const rng = seeded(`${me.id}:${room.play_no}`);
+    // host_topic never reaches a phone; without it the order could be worked out there.
+    const rng = seeded(`${me.id}:${room.play_no}:${room.host_topic}`);
     matching = {
       rounds: rounds.map((round) => ({
         left: shuffled(round, rng).map((p) => ({ id: p.left, text: p.a })),
