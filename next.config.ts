@@ -63,12 +63,12 @@ const csp = [
  * up as warnings in testing. They bought nothing and would have put three
  * warnings in front of anyone who opens the console.
  */
-const permissionsPolicy = [
+const policy = (camera: "()" | "(self)") => [
   "microphone=(self)",
   "fullscreen=(self)",
   "autoplay=(self)",
   "accelerometer=()",
-  "camera=()",
+  `camera=${camera}`,
   "display-capture=()",
   "geolocation=()",
   "gyroscope=()",
@@ -80,6 +80,16 @@ const permissionsPolicy = [
   "usb=()",
   "xr-spatial-tracking=()",
 ].join(", ");
+
+const permissionsPolicy = policy("()");
+
+/*
+ * The AR games (/media/ar/*) read the front camera for on-device pose
+ * detection. Only those pages get `camera=(self)`; everywhere else it stays
+ * denied. This rule is listed after the site-wide one: when two rules set
+ * the same header, Next sends the later one.
+ */
+const arHeaders = [{ key: "Permissions-Policy", value: policy("(self)") }];
 
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
@@ -94,7 +104,10 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      { source: "/media/ar/:path*", headers: arHeaders },
+    ];
   },
 
   async redirects() {
