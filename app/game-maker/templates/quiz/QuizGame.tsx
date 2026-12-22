@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { KcSfx } from "@/lib/kcSfx";
 import { clearFx, sideCannons } from "@/app/gift-exchange/fx";
-import { fitFontSize } from "../../fitText";
+import { fitFontSize, fitPromptSize, isLongPrompt } from "../../fitText";
 import { sparkle } from "../../sparkle";
 import type { GameProps } from "../registry";
 import { isDone, nextQuestion, pick, startQuiz, type QuizState } from "./quizModel";
@@ -137,10 +137,10 @@ export default function QuizGame({ set, onProgress, onFinish }: GameProps) {
       ) : (
         q && (
           <div key={state.index} className={styles.question}>
-            <div className={styles.promptArea}>
+            <div className={styles.promptArea} data-long={isLongPrompt(q.prompt) || undefined}>
               <p
                 className={styles.prompt}
-                style={{ ["--q-fs" as string]: fitFontSize(q.prompt, { max: 11, min: 4.2 }) }}
+                style={{ ["--q-fs" as string]: fitPromptSize(q.prompt, { max: 11, min: 4.2 }) }}
               >
                 {q.prompt}
               </p>

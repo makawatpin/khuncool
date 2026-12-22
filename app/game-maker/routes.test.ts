@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ALL_APP_PAGES } from "@/app/app/nav";
-import { APP_ROUTES, PUBLIC_ROUTES } from "./routes";
+import { APP_ROUTES, PUBLIC_ROUTES, isAppRoutes } from "./routes";
 
 describe("game maker routes", () => {
   it("keeps every in-app link inside /app, on a page the app nav knows", () => {
@@ -9,6 +9,11 @@ describe("game maker routes", () => {
       expect(path.startsWith("/app/")).toBe(true);
       expect(appHrefs.has(path)).toBe(true);
     }
+  });
+
+  it("knows the app's routes after the server page has copied them to the client", () => {
+    expect(isAppRoutes(structuredClone(APP_ROUTES))).toBe(true);
+    expect(isAppRoutes(structuredClone(PUBLIC_ROUTES))).toBe(false);
   });
 
   it("keeps the public page on public tools", () => {

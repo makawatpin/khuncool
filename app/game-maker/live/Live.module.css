@@ -385,6 +385,23 @@
   font-size: min(calc(var(--q-fs) * 1cqi), calc(var(--q-fs) * 1.7cqb));
 }
 
+/* A long question: the card grows with it and the answers share the rest.
+   Text never drops below a readable size; past 60% the card scrolls. */
+.prompt[data-long] {
+  flex: 0 0 auto;
+  min-height: 36%;
+  max-height: 60%;
+  overflow-y: auto;
+}
+
+.prompt[data-long] p {
+  font-size: max(13px, min(calc(var(--q-fs) * 1cqi), calc(var(--q-fs) * 1.7cqb)));
+}
+
+.prompt[data-long] + .tiles {
+  flex: 1 1 0;
+}
+
 .tiles {
   flex: 1 1 60%;
   min-height: 0;

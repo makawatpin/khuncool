@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { KcSfx, speakEnglish, speakThai } from "@/lib/kcSfx";
-import { fitFontSize } from "../../fitText";
+import { fitPromptSize } from "../../fitText";
 import type { GameProps } from "../registry";
 import { detectLang, flip, isLast, next, prev, startFlash, type FlashState } from "./flashcardsModel";
 import styles from "./Flashcards.module.css";
@@ -133,7 +133,7 @@ export default function FlashcardsGame({ set, config, onConfigChange, onProgress
 
   if (!item) return null;
 
-  const fs = (text: string) => ({ ["--fc-fs" as string]: fitFontSize(text, { max: 13, min: 4.4 }) });
+  const fs = (text: string) => ({ ["--fc-fs" as string]: fitPromptSize(text, { max: 13, min: 4.4 }) });
 
   return (
     <div

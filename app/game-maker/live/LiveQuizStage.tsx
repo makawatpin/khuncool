@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useServerNow } from "@/lib/live/client/useServerNow";
 import { LETTERS } from "@/lib/live/types";
 import type { HostView } from "@/lib/live/views";
-import { fitFontSize } from "../fitText";
+import { fitFontSize, fitPromptSize, isLongPrompt } from "../fitText";
 import TopFive from "./TopFive";
 import styles from "./Live.module.css";
 import { useAutoAdvance } from "./useAutoAdvance";
@@ -42,8 +42,8 @@ export default function LiveQuizStage({ room, names, offset, busy, onCommand }: 
   return (
     <div className={styles.quiz}>
       <div className={styles.quizMain}>
-        <div className={styles.prompt}>
-          <p style={{ ["--q-fs" as string]: fitFontSize(q.prompt, { max: 9, min: 3.4 }) }}>{q.prompt}</p>
+        <div className={styles.prompt} data-long={isLongPrompt(q.prompt) || undefined}>
+          <p style={{ ["--q-fs" as string]: fitPromptSize(q.prompt, { max: 9, min: 3.4 }) }}>{q.prompt}</p>
         </div>
         <ul className={styles.tiles}>
           {q.choices.map((choice, i) => (

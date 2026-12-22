@@ -23,3 +23,6 @@ export const APP_ROUTES: GameMakerRoutes = {
   mysteryBoard: "/app/mystery",
   questionSets: "/app/question-sets",
 };
+
+/** By value: the routes arrive as a copy when a server page passes them down. */
+export const isAppRoutes = (routes: GameMakerRoutes): boolean => routes.home === APP_ROUTES.home;

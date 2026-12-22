@@ -170,7 +170,7 @@
   font-weight: 600;
   line-height: 1.35;
   overflow-wrap: anywhere;
-  font-size: min(calc(var(--fc-fs) * 1cqi), calc(var(--fc-fs) * 1.7cqb));
+  font-size: max(13px, min(calc(var(--fc-fs) * 1cqi), calc(var(--fc-fs) * 1.7cqb)));
 }
 
 .controls,

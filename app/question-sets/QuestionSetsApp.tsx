@@ -90,6 +90,7 @@ export default function QuestionSetsApp({ embedded = false }: { embedded?: boole
 
   const game = then ? templateMeta(then) : null;
   const gameReady = then ? readiness(then, set ?? { items: [] }) : null;
+  const need = game && gameReady && (gameReady.total === 0 ? `ใส่คำถามพร้อมคำตอบอย่างน้อย ${game.minItems} ข้อ` : gameReady.note);
   const showsList = !then && store.sets.length > 0;
   const listOnly = view.kind === "list";
 
@@ -122,9 +123,9 @@ export default function QuestionSetsApp({ embedded = false }: { embedded?: boole
               )}
             </div>
           </div>
-          {gameReady.note && (
+          {need && (
             <p id="then-need" className="mb-0 mt-2 text-sm font-semibold text-ink-secondary">
-              {gameReady.note}
+              {need}
             </p>
           )}
         </header>

@@ -13,7 +13,7 @@ import PickView from "./PickView";
 import PlayView from "./PlayView";
 import { isSampleId, sampleSet } from "./sampleSet";
 import { parseView, viewToSearch, type View } from "./view";
-import { APP_ROUTES, PUBLIC_ROUTES, type GameMakerRoutes } from "./routes";
+import { PUBLIC_ROUTES, isAppRoutes, type GameMakerRoutes } from "./routes";
 import styles from "./GameMaker.module.css";
 
 // Loaded only when a teacher opens a live room.
@@ -89,7 +89,7 @@ export default function GameMakerApp({ routes = PUBLIC_ROUTES }: { routes?: Game
         <PickView
           sets={store.sets}
           template={view.template}
-          inApp={routes === APP_ROUTES}
+          inApp={isAppRoutes(routes)}
           homeHref={routes.home}
           newHref={newHref(view.template)}
           editHref={(id) => editHref(id, view.template)}
@@ -129,7 +129,7 @@ export default function GameMakerApp({ routes = PUBLIC_ROUTES }: { routes?: Game
     return (
       <div className={styles.app}>
         <PlayView
-          inApp={routes === APP_ROUTES}
+          inApp={isAppRoutes(routes)}
           set={set}
           sample={sample !== null}
           template={view.template}
