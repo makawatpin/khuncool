@@ -1,0 +1,279 @@
+/* Lean quiz stage. Everything sizes from the .kc-stage container (cq units). */
+
+.shell {
+  position: relative;
+  overflow: hidden;
+  background: radial-gradient(120% 120% at 50% 0%, #20244a 0%, #0c0e1f 70%);
+  color: #fff;
+  font-family: inherit;
+  user-select: none;
+}
+
+.video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scaleX(-1); /* mirror: the student's left is the screen's left */
+  opacity: 0;
+  transition: opacity 300ms ease;
+}
+.video[data-on="true"] { opacity: 0.45; }
+
+.fx { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 5; }
+
+/* ---------- play ---------- */
+
+.play {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  z-index: 2;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 2cqw;
+  padding: 2cqh 2.5cqw 0;
+  font-size: 3.2cqh;
+  font-weight: 700;
+}
+.turn {
+  padding: 0.8cqh 2cqw;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.16);
+}
+.progress { opacity: 0.85; }
+.scores { margin-left: auto; display: flex; gap: 1cqw; }
+.score {
+  min-width: 6cqh;
+  padding: 0.6cqh 1.2cqw;
+  border: 0.5cqh solid;
+  border-radius: 1.6cqh;
+  background: rgb(0 0 0 / 0.35);
+  text-align: center;
+}
+
+.prompt {
+  margin: 1.5cqh 4cqw 0;
+  padding: 1.6cqh 3cqw;
+  border-radius: 2.4cqh;
+  background: rgb(10 12 28 / 0.72);
+  text-align: center;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.halves {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.2cqw;
+  padding: 2cqh 2cqw;
+  min-height: 0;
+}
+
+.half {
+  position: relative;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 1.5cqh;
+  border: 0.7cqh solid rgb(255 255 255 / 0.25);
+  border-radius: 3cqh;
+  background: rgb(10 12 28 / 0.35);
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+  transition: background 180ms ease, border-color 180ms ease, transform 180ms ease, opacity 180ms ease;
+}
+.half[data-side="left"] { --tint: 62 99 221; }
+.half[data-side="right"] { --tint: 247 107 21; }
+.half[data-state="active"] {
+  border-color: rgb(var(--tint));
+  background: rgb(var(--tint) / 0.5);
+  transform: scale(1.02);
+}
+.half[data-state="correct"] {
+  border-color: #3ddc97;
+  background: rgb(61 220 151 / 0.55);
+  box-shadow: 0 0 6cqh rgb(61 220 151 / 0.6);
+}
+.half[data-state="wrong"] {
+  border-color: #ff5d5d;
+  background: rgb(255 93 93 / 0.45);
+  animation: shake 420ms ease;
+}
+.half[data-state="idle"] { opacity: 0.85; }
+
+.letter {
+  display: grid;
+  place-items: center;
+  width: 11cqh;
+  height: 11cqh;
+  border-radius: 50%;
+  background: rgb(var(--tint));
+  font-size: 6.5cqh;
+  font-weight: 800;
+}
+.answer { font-weight: 800; line-height: 1.15; text-align: center; padding: 0 2cqw; overflow-wrap: anywhere; }
+.badge {
+  position: absolute;
+  top: 2cqh;
+  right: 2cqw;
+  padding: 0.6cqh 1.6cqw;
+  border-radius: 999px;
+  background: #3ddc97;
+  color: #062b1c;
+  font-size: 3cqh;
+  font-weight: 800;
+}
+
+.count {
+  position: absolute;
+  left: 50%;
+  top: 58%;
+  translate: -50% -50%;
+  display: grid;
+  place-items: center;
+  width: 22cqh;
+  height: 22cqh;
+  border-radius: 50%;
+  background: #fff;
+  color: #1a1d26;
+  font-size: 14cqh;
+  font-weight: 800;
+  box-shadow: 0 1cqh 4cqh rgb(0 0 0 / 0.4);
+  animation: pop 1000ms ease-out;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.grace {
+  position: absolute;
+  left: 50%;
+  top: 58%;
+  translate: -50% -50%;
+  padding: 2cqh 4cqw;
+  border-radius: 2.4cqh;
+  background: #ffd166;
+  color: #3a2a00;
+  font-size: 5.5cqh;
+  font-weight: 800;
+  animation: pop 500ms ease-out;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2cqw;
+  padding: 0 2cqw 2.5cqh;
+  min-height: 8cqh;
+}
+.manualNote { font-size: 2.6cqh; opacity: 0.8; }
+
+.go, .ghost {
+  border: 0;
+  border-radius: 999px;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+.go {
+  padding: 1.4cqh 3.6cqw;
+  background: var(--color-primary);
+  color: #fff;
+  font-size: 3.6cqh;
+}
+.go kbd {
+  margin-left: 0.8cqw;
+  padding: 0.2cqh 0.8cqw;
+  border-radius: 0.8cqh;
+  background: rgb(255 255 255 / 0.2);
+  font-size: 2.2cqh;
+  font-family: inherit;
+}
+.ghost {
+  padding: 1.4cqh 3cqw;
+  background: rgb(255 255 255 / 0.16);
+  color: #fff;
+  font-size: 3.2cqh;
+}
+
+/* ---------- summary ---------- */
+
+.summary {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 3cqh;
+  z-index: 2;
+  background: rgb(10 12 28 / 0.6);
+}
+.summaryTitle { margin: 0; font-size: 7cqh; }
+.podium { margin: 0; padding: 0; list-style: none; display: grid; gap: 1.4cqh; min-width: 50cqw; }
+.podiumRow {
+  display: flex;
+  align-items: center;
+  gap: 2cqw;
+  padding: 1.4cqh 2.4cqw;
+  border-left: 1.2cqh solid;
+  border-radius: 2cqh;
+  background: rgb(255 255 255 / 0.12);
+  font-size: 4cqh;
+  font-weight: 700;
+}
+.medal { font-size: 5cqh; }
+.podiumName { flex: 1; }
+.freeResult { margin: 0; font-size: 6cqh; font-weight: 800; }
+.summaryActions { display: flex; gap: 2cqw; }
+
+/* ---------- corner controls ---------- */
+
+.corner {
+  position: absolute;
+  right: 1.5cqw;
+  bottom: 1.5cqh;
+  display: flex;
+  gap: 0.8cqw;
+  z-index: 6;
+}
+.cornerBtn {
+  padding: 0.8cqh 1.4cqw;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.14);
+  color: #fff;
+  font: inherit;
+  font-size: 2.2cqh;
+  cursor: pointer;
+}
+
+@keyframes shake {
+  0%, 100% { translate: 0 0; }
+  20% { translate: -1.2cqw 0; }
+  40% { translate: 1.2cqw 0; }
+  60% { translate: -0.8cqw 0; }
+  80% { translate: 0.8cqw 0; }
+}
+@keyframes pop {
+  0% { scale: 0.6; opacity: 0; }
+  25% { scale: 1.08; opacity: 1; }
+  100% { scale: 1; opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .half, .count, .grace { animation: none !important; transition: none; }
+}
+
+/* Portrait phones: stack the halves? No — left/right IS the game. Keep columns, shrink text. */
+@container kcstage (aspect-ratio < 1) {
+  .letter { width: 7cqh; height: 7cqh; font-size: 4cqh; }
+}

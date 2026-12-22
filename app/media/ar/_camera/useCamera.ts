@@ -10,6 +10,7 @@ import { cameraErrorStatus, type CameraStatus } from "./pose";
  */
 export function useCamera() {
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const [video, setVideo] = useState<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const [status, setStatus] = useState<CameraStatus>("idle");
 
@@ -48,7 +49,17 @@ export function useCamera() {
     }
   }, []);
 
+  /** Callback ref for the game's <video>; re-attaches a running stream after a remount. */
+  const attachVideo = useCallback((el: HTMLVideoElement | null) => {
+    videoRef.current = el;
+    setVideo(el);
+    if (el && streamRef.current && el.srcObject !== streamRef.current) {
+      el.srcObject = streamRef.current;
+      el.play().catch(() => undefined);
+    }
+  }, []);
+
   useEffect(() => () => streamRef.current?.getTracks().forEach((track) => track.stop()), []);
 
-  return { videoRef, status, start, stop };
+  return { video, attachVideo, status, start, stop };
 }
