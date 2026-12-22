@@ -252,6 +252,132 @@ begin
 end;
 $$;
 
+-- A phone joins. Only while the teacher has the room open and unlocked.
+create function public.kc_live_join(p_code text, p_token_hash text)
+returns jsonb language plpgsql set search_path = '' as $$
+declare
+  r public.kc_live_rooms;
+  p public.kc_live_players;
+begin
+  select * into r from public.kc_live_rooms where code = p_code and phase <> 'closed' for update;
+  if not found or not public.kc_live_is_open(r) then return jsonb_build_object('error', 'closed'); end if;
+  if r.phase = 'finished' then return jsonb_build_object('error', 'finished'); end if;
+  if r.locked then return jsonb_build_object('error', 'locked'); end if;
+  if public.kc_live_online_count(r.id) >= 50 then return jsonb_build_object('error', 'full'); end if;
+
+  insert into public.kc_live_players (room_id, seat, token_hash)
+  values (r.id, (select coalesce(max(seat), 0) + 1 from public.kc_live_players where room_id = r.id), p_token_hash)
+  returning * into p;
+  return jsonb_build_object('player_id', p.id, 'seat', p.seat, 'room_id', r.id,
+    'room_topic', r.room_topic, 'host_topic', r.host_topic);
+end;
+$$;
+
+-- Who a phone is, and its room. Asking also marks it online.
+create function public.kc_live_player(p_player uuid, p_token_hash text)
+returns jsonb language plpgsql set search_path = '' as $$
+declare
+  r public.kc_live_rooms;
+  p public.kc_live_players;
+begin
+  select * into p from public.kc_live_players where id = p_player and token_hash = p_token_hash;
+  if not found then return jsonb_build_object('error', 'bad_token'); end if;
+  select * into r from public.kc_live_rooms where id = p.room_id;
+  if not public.kc_live_is_open(r) then return jsonb_build_object('error', 'closed'); end if;
+  if p.removed then return jsonb_build_object('error', 'removed'); end if;
+  update public.kc_live_players set last_seen_at = now() where id = p.id returning * into p;
+  return jsonb_build_object('room', to_jsonb(r), 'player', to_jsonb(p));
+end;
+$$;
+
+-- Both functions below lock the room before the player, the same order as
+-- kc_live_command, so they cannot deadlock with it. The share lock lets
+-- phones answer side by side but makes a reveal wait for them.
+create function public.kc_live_answer(p_player uuid, p_token_hash text, p_question integer, p_choice integer)
+returns jsonb language plpgsql set search_path = '' as $$
+declare
+  v_who jsonb;
+  r public.kc_live_rooms;
+  v_question jsonb;
+  v_correct boolean;
+  v_left double precision;
+  v_points integer := 0;
+begin
+  select * into r from public.kc_live_rooms
+  where id = (select room_id from public.kc_live_players where id = p_player) for share;
+  v_who := public.kc_live_player(p_player, p_token_hash);
+  if v_who ? 'error' then return v_who; end if;
+
+  if r.phase <> 'question' or r.question_index <> p_question then return jsonb_build_object('error', 'bad_phase'); end if;
+  if now() > r.deadline + interval '1.5 seconds' then return jsonb_build_object('error', 'late'); end if;
+  v_question := r.content -> 'questions' -> r.question_index;
+  if p_choice < 0 or p_choice >= jsonb_array_length(v_question -> 'choices') then
+    return jsonb_build_object('error', 'bad_choice');
+  end if;
+
+  v_correct := p_choice = (v_question ->> 'correctIndex')::int;
+  if v_correct then
+    v_left := extract(epoch from r.deadline - now()) / (r.settings ->> 'seconds')::double precision;
+    v_points := 100 + round(50 * least(greatest(v_left, 0), 1));
+  end if;
+
+  insert into public.kc_live_answers (room_id, player_id, play_no, question_index, choice, correct, points)
+  values (r.id, p_player, r.play_no, p_question, p_choice, v_correct, v_points)
+  on conflict do nothing;
+  if not found then return jsonb_build_object('error', 'already'); end if;
+  update public.kc_live_players set score = score + v_points where id = p_player;
+  return jsonb_build_object('ok', true, 'host_topic', r.host_topic);
+end;
+$$;
+
+-- One pair tapped. The API route has already compared the two cards.
+create function public.kc_live_match(
+  p_player uuid, p_token_hash text, p_play_no integer, p_attempt uuid,
+  p_left text, p_right text, p_correct boolean, p_total integer
+)
+returns jsonb language plpgsql set search_path = '' as $$
+declare
+  v_who jsonb;
+  r public.kc_live_rooms;
+  p public.kc_live_players;
+  v_verdict boolean;
+  v_found integer;
+begin
+  select * into r from public.kc_live_rooms
+  where id = (select room_id from public.kc_live_players where id = p_player) for share;
+  v_who := public.kc_live_player(p_player, p_token_hash);
+  if v_who ? 'error' then return v_who; end if;
+  select * into p from public.kc_live_players where id = p_player for update;
+
+  -- The phone never heard back and sent the same tap again.
+  select correct into v_verdict from public.kc_live_matches where player_id = p_player and attempt_id = p_attempt;
+  if found then
+    return jsonb_build_object('correct', v_verdict, 'score', p.score, 'done', p.finished_at is not null, 'host_topic', r.host_topic);
+  end if;
+
+  if r.phase <> 'playing' or r.play_no <> p_play_no or now() < r.started_at then
+    return jsonb_build_object('error', 'bad_phase');
+  end if;
+  if now() > r.deadline + interval '1.5 seconds' then return jsonb_build_object('error', 'late'); end if;
+  if exists (
+    select 1 from public.kc_live_matches
+    where player_id = p_player and play_no = r.play_no and correct and (left_card = p_left or right_card = p_right)
+  ) then
+    return jsonb_build_object('error', 'used');
+  end if;
+
+  insert into public.kc_live_matches (room_id, player_id, play_no, attempt_id, left_card, right_card, correct)
+  values (r.id, p_player, r.play_no, p_attempt, p_left, p_right, p_correct);
+  select count(*) into v_found from public.kc_live_matches where player_id = p_player and play_no = r.play_no and correct;
+
+  update public.kc_live_players set
+    score = greatest(0, score + case when p_correct then 100 else -20 end),
+    finished_at = case when v_found >= p_total then now() end
+  where id = p_player returning * into p;
+  return jsonb_build_object('correct', p_correct, 'score', p.score, 'done', p.finished_at is not null, 'host_topic', r.host_topic);
+end;
+$$;
+
 -- Used by the Realtime policy below, so it runs as its owner: the browser's
 -- role cannot read the rooms table. Topics are long random strings, so
 -- knowing one is what proves membership.
@@ -291,6 +417,10 @@ revoke all on function
   public.kc_live_open(uuid, text, text, text, jsonb, jsonb, integer, text, text, integer, boolean),
   public.kc_live_command(uuid, uuid, integer, text, uuid),
   public.kc_live_touch_host(uuid),
+  public.kc_live_join(text, text),
+  public.kc_live_player(uuid, text),
+  public.kc_live_answer(uuid, text, integer, integer),
+  public.kc_live_match(uuid, text, integer, uuid, text, text, boolean, integer),
   public.kc_live_topic_open(text),
   public.kc_live_purge()
 from public, anon, authenticated;
@@ -303,6 +433,10 @@ grant execute on function
   public.kc_live_open(uuid, text, text, text, jsonb, jsonb, integer, text, text, integer, boolean),
   public.kc_live_command(uuid, uuid, integer, text, uuid),
   public.kc_live_touch_host(uuid),
+  public.kc_live_join(text, text),
+  public.kc_live_player(uuid, text),
+  public.kc_live_answer(uuid, text, integer, integer),
+  public.kc_live_match(uuid, text, integer, uuid, text, text, boolean, integer),
   public.kc_live_purge()
 to service_role;
 
