@@ -1,7 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { cameraErrorStatus, type CameraStatus } from "./pose";
+import { cameraBlockedByPolicy, cameraErrorStatus, type CameraStatus } from "./pose";
+
+const RELOAD_FLAG = "kc-ar-camera-policy-reload";
 
 /**
  * Front camera for AR games. Frames go only to the <video> element and the
@@ -12,6 +14,7 @@ export function useCamera() {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [video, setVideo] = useState<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
+  const mountedRef = useRef(false);
   const [status, setStatus] = useState<CameraStatus>("idle");
 
   const stop = useCallback(() => {
@@ -36,6 +39,11 @@ export function useCamera() {
         audio: false,
         video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } },
       });
+      // The teacher may have left while the permission prompt was open.
+      if (!mountedRef.current) {
+        stream.getTracks().forEach((track) => track.stop());
+        return;
+      }
       streamRef.current?.getTracks().forEach((track) => track.stop());
       streamRef.current = stream;
       const video = videoRef.current;
@@ -59,7 +67,27 @@ export function useCamera() {
     }
   }, []);
 
-  useEffect(() => () => streamRef.current?.getTracks().forEach((track) => track.stop()), []);
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      streamRef.current?.getTracks().forEach((track) => track.stop());
+    };
+  }, []);
+
+  // Chrome fixes Permissions-Policy per loaded document: arriving by an in-site
+  // link from a page with camera=() keeps the camera blocked. Reload once so
+  // this page's own camera=(self) header applies. The flag prevents a loop if
+  // the header is ever missing.
+  useEffect(() => {
+    if (!cameraBlockedByPolicy(document as Parameters<typeof cameraBlockedByPolicy>[0])) {
+      sessionStorage.removeItem(RELOAD_FLAG);
+      return;
+    }
+    if (sessionStorage.getItem(RELOAD_FLAG)) return;
+    sessionStorage.setItem(RELOAD_FLAG, "1");
+    window.location.reload();
+  }, []);
 
   return { video, attachVideo, status, start, stop };
 }

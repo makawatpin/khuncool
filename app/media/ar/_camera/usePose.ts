@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { pickMainPose, type Landmark } from "./pose";
+import { pickMainPose, poseCenterX, type Landmark } from "./pose";
 
 const WASM_BASE = "/mediapipe/wasm";
 const MODEL = "/mediapipe/pose_landmarker_lite.task";
@@ -28,6 +28,7 @@ export function usePose(video: HTMLVideoElement | null, enabled: boolean) {
     let cancelled = false;
     let raf = 0;
     let last = 0;
+    let previousX: number | null = null;
     let landmarker: PoseLandmarkerLike | null = null;
 
     (async () => {
@@ -51,7 +52,9 @@ export function usePose(video: HTMLVideoElement | null, enabled: boolean) {
           if (now - last < MIN_INTERVAL_MS || video.readyState < 2 || !landmarker) return;
           last = now;
           const result = landmarker.detectForVideo(video, now);
-          setLandmarks(pickMainPose(result.landmarks));
+          const main = pickMainPose(result.landmarks, previousX);
+          previousX = poseCenterX(main);
+          setLandmarks(main);
         };
         raf = requestAnimationFrame(loop);
       } catch (err) {

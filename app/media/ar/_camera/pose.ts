@@ -19,18 +19,47 @@ export function torsoBox(landmarks: Landmark[]): { width: number; height: number
   return { width, height, area: width * height };
 }
 
-/** The person nearest the camera: the one with the largest torso. */
-export function pickMainPose(poses: Landmark[][]): Landmark[] | null {
-  let best: Landmark[] | null = null;
-  let bestArea = -1;
+/** Body size for "who is nearest": the larger torso side, so a student whose hips are cut off still counts. */
+function torsoSize(p: Landmark[]): number {
+  const box = torsoBox(p);
+  return box ? Math.max(box.width, box.height) : 0;
+}
+
+function torsoCenterX(p: Landmark[]): number | null {
+  const pts = TORSO.map((i) => p[i]).filter((q) => q && (q.visibility ?? 1) >= MIN_VISIBILITY);
+  return pts.length ? pts.reduce((sum, q) => sum + q.x, 0) / pts.length : null;
+}
+
+/** Another body must be this much bigger to take over from the one being tracked. */
+const SWITCH_RATIO = 1.5;
+
+/**
+ * The student playing. Without history: the biggest body. With last frame's
+ * torso x (image space): stay with the body nearest it, unless another is
+ * clearly bigger (a friend walking past behind does not steal the turn).
+ */
+export function pickMainPose(poses: Landmark[][], previousX: number | null = null): Landmark[] | null {
+  if (poses.length === 0) return null;
+  const biggest = poses.reduce((best, p) => (torsoSize(p) > torsoSize(best) ? p : best));
+  if (previousX === null) return biggest;
+  let nearest: Landmark[] | null = null;
+  let nearestDist = Infinity;
   for (const p of poses) {
-    const area = torsoBox(p)?.area ?? 0;
-    if (area > bestArea) {
-      best = p;
-      bestArea = area;
+    const x = torsoCenterX(p);
+    if (x === null) continue;
+    const d = Math.abs(x - previousX);
+    if (d < nearestDist) {
+      nearest = p;
+      nearestDist = d;
     }
   }
-  return best;
+  if (!nearest) return biggest;
+  return torsoSize(biggest) > torsoSize(nearest) * SWITCH_RATIO ? biggest : nearest;
+}
+
+/** Image-space torso centre of the chosen pose, fed back as `previousX`. */
+export function poseCenterX(p: Landmark[] | null): number | null {
+  return p ? torsoCenterX(p) : null;
 }
 
 /** Maps a getUserMedia rejection to what the teacher is told. */
@@ -50,4 +79,16 @@ export function cameraHint(landmarks: Landmark[] | null): CameraHint {
   const hipsVisible = [23, 24].some((i) => (landmarks[i]?.visibility ?? 1) >= MIN_VISIBILITY);
   if (!hipsVisible || box.height > 0.8) return "tooClose";
   return "ok";
+}
+
+type PolicyApi = { allowsFeature?: (feature: string) => boolean };
+
+/**
+ * True when this document's Permissions-Policy denies the camera. Chrome
+ * fixes the policy when a document loads, so arriving at an AR game by an
+ * in-site link from a page sent with camera=() keeps camera blocked.
+ */
+export function cameraBlockedByPolicy(doc: { permissionsPolicy?: PolicyApi; featurePolicy?: PolicyApi }): boolean {
+  const api = doc.permissionsPolicy ?? doc.featurePolicy;
+  return typeof api?.allowsFeature === "function" ? !api.allowsFeature("camera") : false;
 }
