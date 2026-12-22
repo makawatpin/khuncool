@@ -1,3 +1,6 @@
+import { MAX_ANSWER_LENGTH, MAX_ITEMS } from "./storage";
+import type { LibraryItem } from "./types";
+
 /** Pasted text and spreadsheet rows → questions, with or without an answer. */
 export type Pair = { a: string; b: string; wrong?: string };
 
@@ -47,4 +50,35 @@ export function rowsFromSheet(rows: unknown[][]): Pair[] {
     .filter(Array.isArray)
     .map((row) => pair(cell(row[0]), cell(row[1]), cell(row[2])))
     .filter((item) => item.a);
+}
+
+/** The lines of a single copied column, or null when any line holds two cells. Blank cells keep their place. */
+export function answerColumn(text: string): string[] | null {
+  if (SURE.some((s) => text.includes(s))) return null;
+  return text.replace(/(\r?\n)+$/, "").split(/\r?\n/).map((line) => line.trim());
+}
+
+/** Puts a column of answers beside the questions, from row `at` down, as a spreadsheet would. */
+export function fillAnswers(
+  rows: LibraryItem[],
+  at: number,
+  answers: string[],
+  newId: () => string,
+): { rows: LibraryItem[]; filled: number; dropped: number } {
+  const next = [...rows];
+  let filled = 0;
+  let dropped = 0;
+  answers.forEach((answer, i) => {
+    if (!answer) return;
+    const b = answer.slice(0, MAX_ANSWER_LENGTH);
+    const index = at + i;
+    if (index < next.length) next[index] = { ...next[index], b };
+    else if (next.length < MAX_ITEMS) next.push({ id: newId(), a: "", b });
+    else {
+      dropped++;
+      return;
+    }
+    filled++;
+  });
+  return { rows: next, filled, dropped };
 }

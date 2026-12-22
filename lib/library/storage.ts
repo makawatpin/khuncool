@@ -86,7 +86,11 @@ export function sanitizeLibrary(value: unknown): LibraryStore | null {
     for (const [from, to] of Object.entries(value.imported)) if (typeof to === "string") imported[from] = to;
   }
   const activeSetId = sets.some((set) => set.id === value.activeSetId) ? (value.activeSetId as string) : null;
-  return { version: 1, activeSetId, sets, imported };
+  const deleted: Record<string, number> = {};
+  if (isRecord(value.deleted)) {
+    for (const [id, at] of Object.entries(value.deleted)) if (typeof at === "number") deleted[id] = at;
+  }
+  return { version: 1, activeSetId, sets, imported, ...(Object.keys(deleted).length > 0 && { deleted }) };
 }
 
 /** What a game that only asks needs: each question once. */

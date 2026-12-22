@@ -54,7 +54,8 @@ export function addSet(
 export function patchSet(store: LibraryStore, id: string, patch: SetPatch, now: number): LibraryStore {
   return mapSet(store, id, (set) => ({
     ...set,
-    updatedAt: now,
+    // Playing a set is not a change to its questions, so it must not beat a real edit made elsewhere.
+    updatedAt: Object.keys(patch).every((field) => field === "lastTemplate") ? set.updatedAt : now,
     ...(patch.name !== undefined && { name: cleanText(patch.name, DEFAULT_SET_NAME) }),
     ...(patch.labelA !== undefined && { labelA: cleanText(patch.labelA, DEFAULT_LABEL_A) }),
     ...(patch.labelB !== undefined && { labelB: cleanText(patch.labelB, DEFAULT_LABEL_B) }),
@@ -75,10 +76,15 @@ export function setTemplateConfig(
   }));
 }
 
-export function removeSet(store: LibraryStore, id: string): LibraryStore {
+export function removeSet(store: LibraryStore, id: string, now: number): LibraryStore {
   const sets = store.sets.filter((set) => set.id !== id);
   if (sets.length === store.sets.length) return store;
-  return { ...store, sets, activeSetId: store.activeSetId === id ? (sets[0]?.id ?? null) : store.activeSetId };
+  return {
+    ...store,
+    sets,
+    activeSetId: store.activeSetId === id ? (sets[0]?.id ?? null) : store.activeSetId,
+    deleted: { ...store.deleted, [id]: now },
+  };
 }
 
 /**
@@ -89,11 +95,12 @@ export function canSwap(items: readonly LibraryItem[]): boolean {
   return items.every((item) => item.b.trim() !== "" && item.a.trim().length <= MAX_ANSWER_LENGTH);
 }
 
-export function swapSides(store: LibraryStore, id: string): LibraryStore {
+export function swapSides(store: LibraryStore, id: string, now: number): LibraryStore {
   const target = store.sets.find((set) => set.id === id);
   if (!target || !canSwap(target.items)) return store;
   return mapSet(store, id, (set) => ({
     ...set,
+    updatedAt: now,
     labelA: set.labelB,
     labelB: set.labelA,
     // A distractor belongs to the old answer side, so swapping drops it.

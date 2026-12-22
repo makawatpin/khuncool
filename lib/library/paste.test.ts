@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { insertPasted } from "@/lib/activitySets/insertPasted";
-import { readPaste, rowsFromSheet } from "./paste";
+import { answerColumn, fillAnswers, readPaste, rowsFromSheet } from "./paste";
 
 describe("readPaste", () => {
   it("splits tabs and pipes", () => {
@@ -43,4 +43,35 @@ it("cuts pasted text at the library's own limits", () => {
   const pasted = [{ id: "1", a: "ก".repeat(400), b: "ข".repeat(400) }];
   const { rows } = insertPasted([], -1, pasted, { a: 300, b: 120 });
   expect([rows[0].a.length, rows[0].b.length]).toEqual([300, 120]);
+});
+
+describe("a column pasted into the answers", () => {
+  const rows = [
+    { id: "1", a: "apple", b: "" },
+    { id: "2", a: "banana", b: "old", wrong: "x" },
+    { id: "3", a: "", b: "" },
+  ];
+  const newId = () => "new";
+
+  it("is recognised only when no line holds two cells", () => {
+    expect(answerColumn("แอปเปิล\r\nกล้วย\r\n")).toEqual(["แอปเปิล", "กล้วย"]);
+    expect(answerColumn("5 - 3\n\nส้ม")).toEqual(["5 - 3", "", "ส้ม"]);
+    expect(answerColumn("apple\tแอปเปิล\nbanana\tกล้วย")).toBeNull();
+    expect(answerColumn("apple | แอปเปิล")).toBeNull();
+  });
+
+  it("fills downward beside the questions, and a blank cell changes nothing", () => {
+    expect(fillAnswers(rows, 0, ["แอปเปิล", "กล้วย"], newId).rows).toEqual([
+      { id: "1", a: "apple", b: "แอปเปิล" },
+      { id: "2", a: "banana", b: "กล้วย", wrong: "x" },
+      rows[2],
+    ]);
+    expect(fillAnswers(rows, 0, ["", "กล้วย"], newId)).toMatchObject({ filled: 1, dropped: 0, rows: [{ b: "" }, { b: "กล้วย" }, {}] });
+  });
+
+  it("keeps answers past the last question as new rows, up to the limit", () => {
+    expect(fillAnswers(rows, 2, ["c", "d"], newId).rows.slice(2)).toEqual([{ id: "3", a: "", b: "c" }, { id: "new", a: "", b: "d" }]);
+    const full = Array.from({ length: 200 }, (_, i) => ({ id: `${i}`, a: `q${i}`, b: "" }));
+    expect(fillAnswers(full, 199, ["x", "y"], newId)).toMatchObject({ filled: 1, dropped: 1 });
+  });
 });

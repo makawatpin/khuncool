@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/lib/auth/AuthProvider";
 import { getSupabase } from "@/lib/supabase/client";
-import { SYNCED_LOCAL_KEYS, UPDATED_AT_FIELD, cloudUpdatedAt, decidePull } from "@/lib/cloudSyncPolicy";
+import { SYNCED_LOCAL_KEYS, UPDATED_AT_FIELD, cloudUpdatedAt, decidePull, sameJson } from "@/lib/cloudSyncPolicy";
 
 export type CloudSyncStatus = "local-only" | "syncing" | "synced" | "error";
 
@@ -88,6 +88,15 @@ function setDirty(key: string, dirty: boolean) {
   }
 }
 
+/** This device's stored copy, or null when missing or unreadable. */
+function readLocal(lsKey: string): unknown {
+  try {
+    return JSON.parse(window.localStorage.getItem(lsKey) ?? "null");
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Phase 2: mirrors the caller's own state into a per-key slot of the
  * shared `kc_state.data` JSONB column (one row per signed-in user), and
@@ -105,11 +114,18 @@ function setDirty(key: string, dirty: boolean) {
  * Pass `{ push: false }` until the user has actually changed something, so
  * merely opening a tool (and filling it from a saved roster) writes nothing
  * to the account.
+ *
+ * Pass a (module-level) `merge` for data that can be joined piece by piece:
+ * then neither copy ever replaces the other, on pull or push, and the teacher
+ * is never asked. `preferMine` settles pieces of the same age.
  */
 export function useCloudSync<T>(
   key: string,
   state: T,
-  { push = true }: { push?: boolean } = {},
+  {
+    push = true,
+    merge,
+  }: { push?: boolean; merge?: (mine: unknown, theirs: unknown, preferMine: boolean) => unknown } = {},
 ): CloudSyncResult {
   const { user } = useAuth();
   // Tracks only the signed-in sync lifecycle (syncing/synced/error). The
@@ -124,6 +140,8 @@ export function useCloudSync<T>(
   const status: CloudSyncStatus = user ? asyncStatus : "local-only";
 
   const pushTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Counts edits, so a push that finishes late does not mark a newer edit as sent.
+  const edits = useRef(0);
   const pulledForUser = useRef<string | null>(null);
   // Skip the push that would otherwise fire immediately after mount (before
   // any real user edit) or right after a pull writes hydrated state back in.
@@ -161,6 +179,19 @@ export function useCloudSync<T>(
         const dirty = window.localStorage.getItem(dirtyKey(key)) === "1";
         const lsKey = SYNCED_LOCAL_KEYS[key];
 
+        if (merge && lsKey && cloudValue !== undefined) {
+          const mine = readLocal(lsKey);
+          const joined = merge(mine, cloudValue, dirty);
+          if (!sameJson(joined, mine)) {
+            window.localStorage.setItem(lsKey, JSON.stringify(joined));
+            setPulled(Date.now());
+          }
+          window.localStorage.setItem(stampKey(key), String(cloudAt || Date.now()));
+          if (dirty) setForcePush((n) => n + 1);
+          setStatus("synced");
+          return;
+        }
+
         let decision = decidePull({ hasCloud: cloudValue !== undefined, cloudAt, localAt, dirty });
         if (decision === "ask") {
           const name = APP_NAME[key] ?? key;
@@ -174,6 +205,8 @@ export function useCloudSync<T>(
         }
 
         if (decision === "use-cloud" && lsKey) {
+          // An edit waiting to be sent would undo this choice.
+          if (pushTimer.current) clearTimeout(pushTimer.current);
           const mine = window.localStorage.getItem(lsKey);
           if (dirty && mine) window.localStorage.setItem(backupKey(key), mine);
           window.localStorage.setItem(lsKey, JSON.stringify(cloudValue));
@@ -193,7 +226,7 @@ export function useCloudSync<T>(
     return () => {
       cancelled = true;
     };
-  }, [user, key]);
+  }, [user, key, merge]);
 
   // Debounced push of the caller's own state, signed-in only. Signed out,
   // a real edit only marks this device as holding unsynced changes.
@@ -216,6 +249,7 @@ export function useCloudSync<T>(
     queueMicrotask(() => setSavedAt(at));
     if (!user) return;
 
+    const edit = ++edits.current;
     if (pushTimer.current) clearTimeout(pushTimer.current);
     pushTimer.current = setTimeout(() => {
       (async () => {
@@ -231,35 +265,55 @@ export function useCloudSync<T>(
           // now since the tools are rarely edited simultaneously in two
           // tabs by the same signed-in user; a Postgres RPC doing the merge
           // atomically would remove the race if this becomes a problem.
-          const { data: existing } = await supabase
+          const { data: existing, error: readError } = await supabase
             .from(TABLE)
-            .select("data")
+            .select("data,updated_at")
             .eq("user_id", user.id)
             .maybeSingle();
+          // Without the row, writing would erase every other app's data.
+          if (readError) throw readError;
           const existingData =
             existing?.data && typeof existing.data === "object"
               ? (existing.data as Record<string, unknown>)
               : {};
+          const cloudValue = existingData[key];
+          const lsKey = SYNCED_LOCAL_KEYS[key];
+          const joining = merge && lsKey && cloudValue !== undefined;
+          const value = joining ? merge(JSON.parse(stateJson), cloudValue, true) : JSON.parse(stateJson);
+          const upToDate = joining && sameJson(value, cloudValue);
           const nowIso = new Date().toISOString();
           const times = existingData[UPDATED_AT_FIELD];
           const merged = {
             ...existingData,
-            [key]: JSON.parse(stateJson),
+            [key]: value,
             [UPDATED_AT_FIELD]: {
               ...(times && typeof times === "object" ? (times as Record<string, unknown>) : {}),
               [key]: nowIso,
             },
           };
 
-          const { error } = await supabase.from(TABLE).upsert(
-            { user_id: user.id, data: merged, updated_at: nowIso },
-            { onConflict: "user_id" },
-          );
-          if (error) throw error;
+          if (!upToDate) {
+            const { error } = await supabase.from(TABLE).upsert(
+              { user_id: user.id, data: merged, updated_at: nowIso },
+              { onConflict: "user_id" },
+            );
+            if (error) throw error;
+          }
 
           if (typeof window !== "undefined") {
-            window.localStorage.setItem(stampKey(key), String(Date.parse(nowIso)));
-            setDirty(key, false);
+            if (joining) {
+              // What the account had and this device did not. Read again: the
+              // teacher may have typed on while this was being sent.
+              const mine = readLocal(lsKey);
+              const joined = merge(mine, value, true);
+              if (!sameJson(joined, mine)) {
+                window.localStorage.setItem(lsKey, JSON.stringify(joined));
+                setPulled(Date.now());
+              }
+            }
+            const at = upToDate ? cloudUpdatedAt(existingData, key, existing?.updated_at) : 0;
+            window.localStorage.setItem(stampKey(key), String(at || Date.parse(nowIso)));
+            if (edits.current === edit) setDirty(key, false);
           }
           setStatus("synced");
         } catch {
@@ -271,7 +325,7 @@ export function useCloudSync<T>(
     return () => {
       if (pushTimer.current) clearTimeout(pushTimer.current);
     };
-  }, [user, key, stateJson, push, forcePush]);
+  }, [user, key, stateJson, push, forcePush, merge]);
 
   return { status, pulled, savedAt };
 }

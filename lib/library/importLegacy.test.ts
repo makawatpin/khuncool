@@ -39,7 +39,7 @@ describe("importLegacy", () => {
     expect(importLegacy(once, sources)).toBe(once);
   });
   it("does not bring back a deleted set", () => {
-    expect(ids(importLegacy(removeSet(once, "qset_1"), sources))).toEqual(["aset_1"]);
+    expect(ids(importLegacy(removeSet(once, "qset_1", 50), sources))).toEqual(["aset_1"]);
   });
   it("puts the newest sets first", () => {
     const out = importLegacy(EMPTY_LIBRARY, { questions: [q("qset_1", ["x"], 9)], activities: [a("aset_1", [["c", "d"]], undefined, 5)] });
@@ -92,7 +92,7 @@ describe("copies made by the old hand-off", () => {
     expect(ids(importLegacy(edited, { questions: [], activities: [linked] }))).toEqual(["aset_1", "qset_1"]);
   });
   it("does not lose the copy when the set it came from was deleted here", () => {
-    const first = removeSet(importLegacy(EMPTY_LIBRARY, { questions: [], activities: [linked] }), "aset_1");
+    const first = removeSet(importLegacy(EMPTY_LIBRARY, { questions: [], activities: [linked] }), "aset_1", 50);
     expect(ids(importLegacy(first, { questions: [q("qset_1", ["cat"])], activities: [linked] }))).toEqual(["qset_1"]);
   });
 });

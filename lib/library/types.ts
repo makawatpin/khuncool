@@ -12,4 +12,6 @@ export type LibraryStore = {
   sets: LibrarySet[];
   /** Id in an old library → id here. Kept after a delete, so a set does not come back. */
   imported: Record<string, string>;
+  /** Id → when it was deleted (epoch ms), so another device's copy does not bring it back. */
+  deleted?: Record<string, number>;
 };

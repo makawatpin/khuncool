@@ -8,8 +8,13 @@ import { type LegacySources, importLegacy } from "./importLegacy";
 import { fetchLegacyCloud, takeLegacyDirty } from "./legacyCloud";
 import { loadLibrary } from "./load";
 import * as reducers from "./reducers";
-import { EMPTY_LIBRARY, LIBRARY_STORAGE_KEY, saveLibrary } from "./storage";
+import { mergeLibraries } from "./merge";
+import { EMPTY_LIBRARY, LIBRARY_STORAGE_KEY, sanitizeLibrary, saveLibrary } from "./storage";
 import type { LibraryStore } from "./types";
+
+/** For the sync: this device's copy and the account's, as stored. An unreadable one adds nothing. */
+const mergeCopies = (mine: unknown, theirs: unknown, preferMine: boolean) =>
+  mergeLibraries(sanitizeLibrary(mine) ?? EMPTY_LIBRARY, sanitizeLibrary(theirs) ?? EMPTY_LIBRARY, preferMine);
 
 /**
  * The teacher's question library. Bringing in sets from the older libraries
@@ -27,7 +32,7 @@ export function useLibrary() {
   // Old sets found in the account, applied again after each read from this device.
   const cloudSources = useRef<LegacySources | null>(null);
 
-  const { pulled, status: cloudStatus } = useCloudSync("library", store, { push: edited });
+  const { pulled, status: cloudStatus } = useCloudSync("library", store, { push: edited, merge: mergeCopies });
 
   const read = useCallback((): LibraryStore => {
     const local = loadLibrary();
@@ -124,8 +129,8 @@ export function useLibrary() {
       apply((s) => reducers.setTemplateConfig(s, id, template, config)),
     [apply],
   );
-  const removeSet = useCallback((id: string) => apply((s) => reducers.removeSet(s, id)), [apply]);
-  const swapSides = useCallback((id: string) => apply((s) => reducers.swapSides(s, id)), [apply]);
+  const removeSet = useCallback((id: string) => apply((s) => reducers.removeSet(s, id, Date.now())), [apply]);
+  const swapSides = useCallback((id: string) => apply((s) => reducers.swapSides(s, id, Date.now())), [apply]);
   const setActiveSet = useCallback((id: string) => apply((s) => reducers.setActive(s, id), false), [apply]);
 
   return {

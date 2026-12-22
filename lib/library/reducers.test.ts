@@ -38,8 +38,8 @@ it("returns the same store when nothing matches", () => {
   const store = storeWith(1);
   expect(patchSet(store, "nope", { name: "x" }, 1)).toBe(store);
   expect(setTemplateConfig(store, "nope", "quiz", {})).toBe(store);
-  expect(removeSet(store, "nope")).toBe(store);
-  expect(swapSides(store, "nope")).toBe(store);
+  expect(removeSet(store, "nope", 50)).toBe(store);
+  expect(swapSides(store, "nope", 50)).toBe(store);
   expect(setActive(store, "nope")).toBe(store);
 });
 
@@ -52,15 +52,15 @@ it("merges game settings", () => {
 describe("swapSides", () => {
   it("does not swap while an answer is blank", () => {
     const { store, id } = addSet(EMPTY_LIBRARY, { items: [row("a", "b"), row("q")] }, 1);
-    expect(swapSides(store, id!)).toBe(store);
+    expect(swapSides(store, id!, 50)).toBe(store);
   });
   it("does not swap a question too long to be an answer", () => {
     const { store, id } = addSet(EMPTY_LIBRARY, { items: [row("ก".repeat(121), "b")] }, 1);
-    expect(swapSides(store, id!)).toBe(store);
+    expect(swapSides(store, id!, 50)).toBe(store);
   });
   it("swaps sides and labels, dropping distractors", () => {
     const { store, id } = addSet(EMPTY_LIBRARY, { items: [{ ...row("q", "42"), wrong: "48" }], labelA: "A", labelB: "B" }, 1);
-    expect(swapSides(store, id!).sets[0]).toMatchObject({ labelA: "B", labelB: "A", items: [{ id: "q42", a: "42", b: "q" }] });
+    expect(swapSides(store, id!, 50).sets[0]).toMatchObject({ labelA: "B", labelB: "A", items: [{ id: "q42", a: "42", b: "q" }] });
   });
 });
 
@@ -68,7 +68,7 @@ it("keeps `imported` when a set is removed and moves on from the active one", ()
   const base = storeWith(2);
   const [first, second] = base.sets;
   const store = { ...base, imported: { old: first.id }, activeSetId: first.id };
-  const next = removeSet(store, first.id);
+  const next = removeSet(store, first.id, 50);
   expect(next.imported).toEqual({ old: first.id });
   expect(next.activeSetId).toBe(second.id);
 });

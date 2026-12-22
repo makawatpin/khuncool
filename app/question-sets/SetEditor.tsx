@@ -16,7 +16,7 @@ import { createItemId } from "@/lib/activitySets/storage";
 import type { TemplateId } from "@/lib/activitySets/types";
 import { getXlsx } from "@/lib/excel/getXlsx";
 import { KcSfx } from "@/lib/kcSfx";
-import { readPaste, rowsFromSheet, type Pair } from "@/lib/library/paste";
+import { answerColumn, fillAnswers, readPaste, rowsFromSheet, type Pair } from "@/lib/library/paste";
 import { canSwap, type CreateInput, type SetPatch } from "@/lib/library/reducers";
 import {
   DEFAULT_LABEL_A,
@@ -241,11 +241,22 @@ export default function SetEditor({
     setPasteText("");
   }
 
-  function onRowPaste(event: ClipboardEvent<HTMLElement>, rowId: string) {
+  function onRowPaste(event: ClipboardEvent<HTMLElement>, rowId: string, side: "a" | "b") {
     const text = event.clipboardData.getData("text");
     // A single cell pastes as usual; a block from a spreadsheet becomes rows.
     if (!/[\t\n]/.test(text.trim())) return;
     event.preventDefault();
+    const answers = side === "b" ? answerColumn(text) : null;
+    if (answers) {
+      const at = rows.findIndex((row) => row.id === rowId);
+      const { rows: next, filled, dropped } = fillAnswers(rows, at, answers, createItemId);
+      setAddResult({
+        message: `ใส่คำตอบแล้ว ${filled} ข้อ${dropped ? ` เกินจำนวนที่ใส่ได้ ${dropped} ข้อ` : ""}`,
+      });
+      KcSfx.play("pop");
+      persist(next);
+      return;
+    }
     const read = readPaste(text);
     if (!read.unsure) {
       addPairs(read.items, rowId);
@@ -377,7 +388,7 @@ export default function SetEditor({
                     aria-invalid={warn || undefined}
                     aria-describedby={warn ? msgId : undefined}
                     onChange={(event) => updateRow(row.id, "a", event.target.value)}
-                    onPaste={(event) => onRowPaste(event, row.id)}
+                    onPaste={(event) => onRowPaste(event, row.id, "a")}
                     onKeyDown={(event) => onEnter(event, () => focusField(`${row.id}-b`))}
                   />
                 </div>
@@ -396,7 +407,7 @@ export default function SetEditor({
                     aria-invalid={warn || undefined}
                     aria-describedby={warn ? msgId : undefined}
                     onChange={(event) => updateRow(row.id, "b", event.target.value)}
-                    onPaste={(event) => onRowPaste(event, row.id)}
+                    onPaste={(event) => onRowPaste(event, row.id, "b")}
                     onKeyDown={(event) =>
                       onEnter(event, () => {
                         const next = rows[index + 1];

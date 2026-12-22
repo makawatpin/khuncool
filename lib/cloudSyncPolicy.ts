@@ -18,6 +18,13 @@ export function cloudUpdatedAt(
   return Number.isFinite(t) ? t : 0;
 }
 
+/** Same content? The database gives an object's fields back in its own order. */
+export function sameJson(x: unknown, y: unknown): boolean {
+  const sorted = (_: string, v: unknown) =>
+    v && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a < b ? -1 : 1))) : v;
+  return JSON.stringify(x, sorted) === JSON.stringify(y, sorted);
+}
+
 export type PullDecision = "use-cloud" | "ask" | "push-local" | "nothing";
 
 /**
