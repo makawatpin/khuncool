@@ -21,7 +21,7 @@ export default function RevealCard({ view }: { view: PlayerView }) {
 export function Standing({ view }: { view: PlayerView }) {
   return (
     <p className={styles.standing}>
-      รวม {view.me.score} คะแนน{view.me.rank !== null && ` · อันดับ ${view.me.rank}`}
+      รวม {view.me.score} คะแนน{view.me.rank !== null && ` · อันดับ\u00a0${view.me.rank}`}
     </p>
   );
 }
