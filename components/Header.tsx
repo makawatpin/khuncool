@@ -18,6 +18,11 @@ const LATEST_ARTICLE = [...ALL_ARTICLES].sort((a, b) =>
 const isButton = (item: SiteNavItem) => item.id === "records";
 const HEADER_NAV = [...SITE_NAV.filter((i) => !isButton(i)), ...SITE_NAV.filter(isButton)];
 
+// Shared by the two header buttons so they always match. Drawn 38px tall to sit
+// level with the menu text; the ::after keeps the tap area at 44px.
+const PILL =
+  "relative flex h-[38px] items-center whitespace-nowrap rounded-pill px-4 text-[15px] font-semibold text-white after:absolute after:inset-x-0 after:-inset-y-[3px] after:content-[''] hover:brightness-105 active:translate-y-px";
+
 /** The top of every public page. On phones the main menu is SiteTabBar instead. */
 export default function Header() {
   const { openAccountSheet } = useAccountSheet();
@@ -85,10 +90,10 @@ export default function Header() {
                   key={item.id}
                   item={item}
                   active={active}
-                  className={`flex min-h-11 items-center whitespace-nowrap no-underline ${
+                  className={`no-underline ${
                     isButton(item)
-                      ? `ml-auto rounded-pill px-4 text-base font-bold text-white shadow-[0_8px_18px_-8px_rgba(92,94,230,.6)] hover:brightness-105 active:translate-y-px ${active ? "bg-primary-hover" : "bg-primary"}`
-                      : `rounded-lg px-2 text-[15px] hover:bg-surface-light hover:text-primary lg:px-3 ${active ? "font-bold text-primary-hover" : "font-medium text-ink-secondary"}`
+                      ? `ml-auto ${PILL} ${active ? "bg-primary-hover" : "bg-primary"}`
+                      : `flex min-h-11 items-center whitespace-nowrap rounded-lg px-2 text-[15px] hover:bg-surface-light hover:text-primary lg:px-3 ${active ? "font-bold text-primary-hover" : "font-medium text-ink-secondary"}`
                   }`}
                 >
                   {item.title}
@@ -112,9 +117,9 @@ export default function Header() {
               onClick={openAccountSheet}
               // The brand teal, to stand apart from the purple records button beside
               // it. Same look as the duck race's start button.
-              className="ml-auto flex min-h-11 flex-none items-center gap-1.5 whitespace-nowrap rounded-pill bg-accent px-4 text-base font-bold text-white shadow-[0_8px_18px_-8px_rgba(20,183,154,.6)] hover:brightness-105 active:translate-y-px"
+              className={`ml-auto flex-none gap-1.5 bg-accent ${PILL}`}
             >
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <circle cx="12" cy="8" r="4" />
                 <path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5" />
               </svg>
