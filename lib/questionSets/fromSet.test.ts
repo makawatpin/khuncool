@@ -7,6 +7,11 @@ describe("readFromSetParam", () => {
     expect(readFromSetParam("?fromSet=qset_abc")).toBe("qset_abc");
     expect(readFromSetParam("?x=1&fromSet=qset_a-1_B")).toBe("qset_a-1_B");
   });
+  it("reads ids from the other libraries", () => {
+    expect(readFromSetParam("?fromSet=aset_1")).toBe("aset_1");
+    expect(readFromSetParam("?fromSet=set_1")).toBe("set_1");
+    expect(readFromSetParam("?fromSet=sample:fruits-en")).toBeNull();
+  });
   it("rejects anything else", () => {
     expect(readFromSetParam("?fromSet=../x")).toBeNull();
     expect(readFromSetParam("?fromSet=abc")).toBeNull();
@@ -36,6 +41,14 @@ describe("questionsForSet", () => {
   });
 
   it("returns the questions of a known set", () => {
+    expect(questionsForSet("qset_1")).toEqual(["ข", "ค"]);
+  });
+  it("opens an old link through the set it was merged into", () => {
+    window.localStorage.setItem(
+      "khuncool.activitysets.v1",
+      JSON.stringify({ version: 1, sets: [{ id: "aset_1", name: "ก", questionSetId: "qset_1", items: [{ id: "1", a: "ข", b: "x" }, { id: "2", a: "ค", b: "y" }] }] }),
+    );
+    expect(questionsForSet("aset_1")).toEqual(["ข", "ค"]);
     expect(questionsForSet("qset_1")).toEqual(["ข", "ค"]);
   });
   it("returns null for an unknown id", () => {
