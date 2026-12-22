@@ -1,0 +1,36 @@
+import { describe, expect, it } from "vitest";
+import type { HostPlayer } from "@/lib/live/views";
+import { clampCount, countPresets, defaultCount, displayNames } from "./liveSetupModel";
+
+describe("how many questions or pairs", () => {
+  it("starts at 5 questions and 8 pairs, or the whole of a smaller set", () => {
+    expect(defaultCount("quiz", 20)).toBe(5);
+    expect(defaultCount("quiz", 3)).toBe(3);
+    expect(defaultCount("matching", 20)).toBe(8);
+    expect(defaultCount("matching", 6)).toBe(6);
+  });
+  it("stays within the game's limits and the set", () => {
+    expect(clampCount("quiz", 0, 20)).toBe(1);
+    expect(clampCount("quiz", 99, 200)).toBe(50);
+    expect(clampCount("quiz", 12, 10)).toBe(10);
+    expect(clampCount("matching", 1, 20)).toBe(3);
+    expect(clampCount("matching", 99, 200)).toBe(20);
+  });
+  it("offers only shortcuts that fit, with the whole set last", () => {
+    expect(countPresets("quiz", 12)).toEqual([{ label: "5", value: 5 }, { label: "10", value: 10 }, { label: "ทั้งหมด", value: 12 }]);
+    expect(countPresets("quiz", 5)).toEqual([{ label: "ทั้งหมด", value: 5 }]);
+    expect(countPresets("quiz", 200).at(-1)).toEqual({ label: "สูงสุด", value: 50 });
+  });
+});
+
+describe("names on the teacher's screen", () => {
+  const p = (id: string, seat: number) => ({ id, seat }) as HostPlayer;
+  it("numbers a repeated name by seat, and falls back to the seat number", () => {
+    const names = displayNames([p("c", 9), p("a", 2), p("b", 7)], { a: "ฟ้า", c: "ฟ้า" });
+    expect(Object.fromEntries(names)).toEqual({ a: "ฟ้า", b: "ผู้เล่น 7", c: "ฟ้า 2" });
+  });
+  it("does not collide with a student who typed the number themselves", () => {
+    const names = displayNames([p("a", 1), p("b", 2), p("c", 3)], { a: "ฟ้า", b: "ฟ้า 2", c: "ฟ้า" });
+    expect(new Set(names.values()).size).toBe(3);
+  });
+});

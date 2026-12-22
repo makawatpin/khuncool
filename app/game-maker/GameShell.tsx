@@ -50,7 +50,8 @@ type Props = {
   /** Emoji shown before the title. */
   icon?: string;
   progress?: { done: number; total: number };
-  onRestart(): void;
+  /** Omit it where starting over is not this bar's job (live rooms). */
+  onRestart?(): void;
   children: ReactNode;
 };
 
@@ -85,17 +86,19 @@ export default function GameShell({ title, theme, icon, progress, onRestart, chi
             </p>
           )}
           <div className={styles.shellActions}>
-            <button
-              type="button"
-              className={`kc-tap-chrome ${styles.chromeBtn}`}
-              onClick={() => {
-                KcSfx.play("click");
-                onRestart();
-              }}
-            >
-              <Icon name="restart" />
-              <span className={styles.chromeLabel}>เริ่มใหม่</span>
-            </button>
+            {onRestart && (
+              <button
+                type="button"
+                className={`kc-tap-chrome ${styles.chromeBtn}`}
+                onClick={() => {
+                  KcSfx.play("click");
+                  onRestart();
+                }}
+              >
+                <Icon name="restart" />
+                <span className={styles.chromeLabel}>เริ่มใหม่</span>
+              </button>
+            )}
             <button
               type="button"
               className={`kc-tap-chrome ${styles.chromeBtn}`}

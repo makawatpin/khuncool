@@ -24,6 +24,7 @@ import {
 import type { ActivityItem, ActivitySet, TemplateId } from "@/lib/activitySets/types";
 import { KcSfx } from "@/lib/kcSfx";
 import { MAX_GRAPHEMES, tooLongCount } from "./templates/anagram/anagramModel";
+import { liveMissing } from "@/lib/live/content";
 import { TEMPLATE_META, missingItems, templateMeta } from "./templates/meta";
 import styles from "./GameMaker.module.css";
 
@@ -47,6 +48,8 @@ type Props = {
   onUpdate(id: string, patch: Patch): void;
   onSwap(id: string): void;
   onPlay(id: string, template: TemplateId): void;
+  /** Opens the live-room setup for this set. */
+  onLive(id: string): void;
   onHome(): void;
 };
 
@@ -89,6 +92,7 @@ export default function SetEditor({
   onUpdate,
   onSwap,
   onPlay,
+  onLive,
   onHome,
 }: Props) {
   const uid = useId();
@@ -320,6 +324,11 @@ export default function SetEditor({
             >
               เล่น “{chosenMeta.name}” <span aria-hidden="true">▸</span>
             </button>
+            {setId && liveMissing("quiz", previewSet.items) === 0 && (
+              <button type="button" className={styles.btnGhost} onClick={() => onLive(setId)}>
+                <span aria-hidden="true">📱</span> เล่นสด
+              </button>
+            )}
             <div className={styles.menuWrap} ref={menuRef}>
               <button
                 type="button"

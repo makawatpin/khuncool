@@ -11,6 +11,7 @@ describe("view routing", () => {
     { kind: "edit", setId: "set_abc" },
     { kind: "play", setId: "set_abc", template: "quiz" },
     { kind: "play", setId: "set_abc", template: "flashcards" },
+    { kind: "live", setId: "set_abc" },
   ];
 
   it.each(views)("round-trips %o", (view) => {

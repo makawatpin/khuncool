@@ -7,11 +7,14 @@ export type View =
   | { kind: "home" }
   | { kind: "new"; template: TemplateId }
   | { kind: "edit"; setId: string }
-  | { kind: "play"; setId: string; template: TemplateId };
+  | { kind: "play"; setId: string; template: TemplateId }
+  /** ห้องเกมสด: students join from their own phones. */
+  | { kind: "live"; setId: string };
 
 export function parseView(params: URLSearchParams): View {
   const setId = params.get("set");
   if (setId) {
+    if (params.get("live") === "1") return { kind: "live", setId };
     const play = params.get("play");
     return isTemplateId(play) ? { kind: "play", setId, template: play } : { kind: "edit", setId };
   }
@@ -35,6 +38,10 @@ export function viewToSearch(view: View): string {
     case "play":
       params.set("set", view.setId);
       params.set("play", view.template);
+      break;
+    case "live":
+      params.set("set", view.setId);
+      params.set("live", "1");
       break;
   }
   return `?${params.toString()}`;

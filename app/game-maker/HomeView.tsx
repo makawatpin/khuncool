@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import type { ActivitySet } from "@/lib/activitySets/types";
+import { liveMissing } from "@/lib/live/content";
 import { TEMPLATE_META, missingItems } from "./templates/meta";
 import { viewToSearch, type View } from "./view";
 import styles from "./GameMaker.module.css";
@@ -50,6 +51,16 @@ export default function HomeView({ sets, hydrated, basePath, onNavigate, onDelet
                   >
                     เล่นต่อ
                   </button>
+                  {liveMissing("quiz", set.items) === 0 && (
+                    <button
+                      type="button"
+                      className={styles.btnGhost}
+                      aria-label={`เล่นสดชุด ${set.name} ให้นักเรียนเข้าเล่นด้วยมือถือ`}
+                      onClick={() => onNavigate({ kind: "live", setId: set.id })}
+                    >
+                      <span aria-hidden="true">📱</span> เล่นสด
+                    </button>
+                  )}
                   <button
                     type="button"
                     className={styles.btnGhost}

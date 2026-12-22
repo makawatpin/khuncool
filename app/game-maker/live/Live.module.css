@@ -1,0 +1,348 @@
+/* ห้องเกมสด, teacher's side. The setup panel is ordinary page content; from
+   .lobby down everything sits on the game stage and sizes itself in stage
+   units (cqi/cqb and the --kc-* tokens), like the other games. */
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.slow {
+  margin: 0;
+  font-size: 14px;
+  color: var(--color-ink-secondary);
+}
+
+/* ---------- setup ---------- */
+
+.setup,
+.notice {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.notice {
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.notice p,
+.setupTitle,
+.setupLead {
+  margin: 0;
+}
+
+.setupTitle {
+  font-family: var(--font-anuphan), sans-serif;
+  font-size: 22px;
+}
+
+.setupLead {
+  margin-top: 4px;
+  color: var(--color-ink-secondary);
+}
+
+.group {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.games {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 12px;
+}
+
+.game {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-card);
+  cursor: pointer;
+}
+
+.game:has(:checked) {
+  border-color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-primary) 7%, transparent);
+}
+
+.game:focus-within {
+  outline: 3px solid color-mix(in srgb, var(--color-primary) 45%, transparent);
+  outline-offset: 2px;
+}
+
+.game[data-off] {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.gameIcon {
+  font-size: 28px;
+}
+
+.gameName,
+.gameBlurb {
+  display: block;
+}
+
+.gameName {
+  font-weight: 700;
+}
+
+.gameBlurb {
+  font-size: 14px;
+  color: var(--color-ink-secondary);
+}
+
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px 40px;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.row p {
+  margin: 0;
+}
+
+.row button[aria-pressed="true"] {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: #fff;
+}
+
+.count {
+  min-width: 48px;
+  text-align: center;
+  font-size: 24px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.seats {
+  width: 84px;
+}
+
+.openRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.seatBadge {
+  margin: 0;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--color-surface-light);
+  font-weight: 600;
+}
+
+.seatBadge[data-level="free"] {
+  background: #e3f8ec;
+}
+
+.seatBadge[data-level="tight"] {
+  background: #fff4d6;
+}
+
+.seatBadge[data-level="full"] {
+  background: #ffe4e6;
+}
+
+/* ---------- on the stage ---------- */
+
+.lobby {
+  display: flex;
+  gap: var(--kc-pad);
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  font-family: var(--font-anuphan), sans-serif;
+  color: var(--color-ink);
+}
+
+.door,
+.crowd {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--kc-gap);
+  padding: var(--kc-pad);
+  border-radius: var(--radius-card-lg);
+  background: rgb(255 255 255 / 0.94);
+}
+
+.door {
+  flex: 0 0 38%;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.crowd {
+  flex: 1;
+  min-width: 0;
+}
+
+.qr {
+  width: min(26cqi, 48cqb);
+}
+
+.qr svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.doorText {
+  margin: 0;
+  font-size: var(--kc-fs-body);
+  overflow-wrap: anywhere;
+}
+
+.code {
+  margin: 0;
+  font-family: var(--font-fredoka), sans-serif;
+  font-size: min(6.4cqi, 13cqb);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.crowdTitle {
+  margin: 0;
+  font-size: var(--kc-fs-title);
+  font-weight: 700;
+}
+
+.names {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.name {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  padding-left: 14px;
+  border-radius: 999px;
+  background: #eef0ff;
+  font-size: var(--kc-fs-head);
+  font-weight: 600;
+}
+
+.nameText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nobody {
+  color: var(--color-ink-secondary);
+  font-size: var(--kc-fs-head);
+}
+
+.kick {
+  min-width: 36px;
+  min-height: 36px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--color-ink-secondary);
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.kick:hover {
+  color: var(--color-error-strong, #b91c1c);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.primary,
+.secondary {
+  min-height: 44px;
+  padding: 0.5em 1.3em;
+  border-radius: var(--radius-btn);
+  font: inherit;
+  font-size: var(--kc-fs-head);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.primary {
+  border: 0;
+  background: var(--color-primary);
+  color: #fff;
+}
+
+.secondary {
+  border: 1px solid var(--color-border);
+  background: #fff;
+  color: var(--color-ink);
+}
+
+.primary:disabled,
+.secondary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.primary:focus-visible,
+.secondary:focus-visible,
+.kick:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* Upright phone: the two halves stack. */
+@container kcstage (aspect-ratio < 1) {
+  .lobby {
+    flex-direction: column;
+  }
+
+  .door {
+    flex: 0 0 auto;
+  }
+
+  .qr {
+    width: min(52cqi, 32cqb);
+  }
+
+  .code {
+    font-size: 13cqi;
+  }
+}

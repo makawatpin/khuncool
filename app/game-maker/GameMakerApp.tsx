@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useCallback, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import type { ActivitySet, TemplateId } from "@/lib/activitySets/types";
@@ -12,6 +13,9 @@ import SetEditor, { type CreateInput } from "./SetEditor";
 import { parseView, viewToSearch, type View } from "./view";
 import { PUBLIC_ROUTES, type GameMakerRoutes } from "./routes";
 import styles from "./GameMaker.module.css";
+
+// Loaded only when a teacher opens a live room.
+const LiveHost = dynamic(() => import("./live/LiveHost"), { ssr: false });
 
 const CREATE_FAILED = `สร้างชุดใหม่ไม่ได้ เพราะมีครบ ${MAX_SETS} ชุดแล้ว ลบชุดที่ไม่ใช้ในหน้าแรกก่อน แล้วลองอีกครั้ง`;
 
@@ -116,6 +120,14 @@ export default function GameMakerApp({ routes = PUBLIC_ROUTES }: { routes?: Game
     );
   }
 
+  if (view.kind === "live" && set) {
+    return (
+      <div className={styles.app}>
+        <LiveHost set={set} onEdit={() => navigate({ kind: "edit", setId: set.id })} />
+      </div>
+    );
+  }
+
   if (view.kind === "play" && set) {
     return (
       <div className={styles.app}>
@@ -146,6 +158,7 @@ export default function GameMakerApp({ routes = PUBLIC_ROUTES }: { routes?: Game
           updateSet(setId, { lastTemplate: template });
           navigate({ kind: "play", setId, template });
         }}
+        onLive={(setId) => navigate({ kind: "live", setId })}
         onHome={() => navigate({ kind: "home" })}
       />
     </div>
