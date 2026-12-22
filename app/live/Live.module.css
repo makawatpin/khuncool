@@ -308,3 +308,18 @@
     animation: none;
   }
 }
+
+/* A phone held sideways: two by two, so all four answers show without scrolling. */
+@media (orientation: landscape) and (max-height: 480px) {
+  .pad:has(.answer) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto auto;
+    grid-auto-rows: minmax(72px, 1fr);
+    max-width: none;
+  }
+
+  .pad:has(.answer) .padTop, .pad:has(.answer) .padStatus {
+    grid-column: 1 / -1;
+  }
+}

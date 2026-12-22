@@ -452,7 +452,7 @@
   font-weight: 700;
   line-height: 1.25;
   overflow-wrap: anywhere;
-  font-size: min(calc(var(--q-fs) * 1cqi), calc(var(--q-fs) * 1.8cqb));
+  font-size: max(11px, min(calc(var(--q-fs) * 0.84cqi), calc(var(--q-fs) * 1.5cqb)));
 }
 
 .tally {
@@ -630,6 +630,28 @@
   gap: 12px;
 }
 
+/* Answer time: the head count shares the tile, so the text gives way. */
+.tile[data-state] {
+  gap: calc(var(--kc-gap) * 0.6);
+  padding: calc(var(--kc-pad) * 0.4) calc(var(--kc-pad) * 0.6);
+}
+
+.tile[data-state] .letter {
+  width: 1.6em;
+  height: 1.6em;
+}
+
+.tile[data-state] .tileText {
+  font-size: max(11px, min(calc(var(--q-fs) * 0.72cqi), calc(var(--q-fs) * 1.3cqb)));
+  line-height: 1.2;
+}
+
+.side .top5 li {
+  gap: 6px;
+  padding: 0.3em 0.5em;
+  font-size: var(--kc-fs-body);
+}
+
 /* Upright phone: the two halves stack. */
 @container kcstage (aspect-ratio < 1) {
   .lobby {
@@ -663,5 +685,23 @@
 
   .results {
     width: 100%;
+  }
+}
+
+@container kcstage (aspect-ratio < 1) {
+  .tile[data-state] {
+    flex-wrap: wrap;
+    align-content: center;
+    justify-content: space-between;
+    row-gap: 2px;
+  }
+
+  .tile[data-state] .tileText {
+    order: 3;
+    flex: 1 0 100%;
+  }
+
+  .tile[data-state] .letter, .tile[data-state] .tally {
+    font-size: var(--kc-fs-body);
   }
 }
