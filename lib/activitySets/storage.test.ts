@@ -7,8 +7,10 @@ import {
   MAX_SIDE_LENGTH,
   createActivitySetId,
   normalizeItems,
+  rowsToItems,
   sanitizeActivitySetStore,
 } from "./storage";
+import type { ActivityItem } from "./types";
 
 const item = (a: string, b: string, id = `i_${a}_${b}`) => ({ id, a, b });
 
@@ -120,5 +122,18 @@ describe("wrong distractor", () => {
       sets: [{ id: "s1", name: "n", items: [{ id: "1", a: "6×7", b: "42", wrong: "48" }] }],
     });
     expect(store?.sets[0].items[0].wrong).toBe("48");
+  });
+});
+
+describe("rowsToItems", () => {
+  it("keeps wrong when an editor saves its rows", () => {
+    expect(rowsToItems([{ id: "1", a: "q", b: "42", wrong: "48" }, { id: "2", a: "x", b: "y" }])).toEqual([
+      { id: "1", a: "q", b: "42", wrong: "48" },
+      { id: "2", a: "x", b: "y" },
+    ]);
+  });
+  it("drops fields that are not part of an item", () => {
+    const row = { id: "1", a: "q", b: "42", extra: true } as unknown as ActivityItem;
+    expect(rowsToItems([row])).toEqual([{ id: "1", a: "q", b: "42" }]);
   });
 });

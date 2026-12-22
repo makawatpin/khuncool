@@ -69,6 +69,11 @@ export function normalizeItems(items: readonly ActivityItem[]): ActivityItem[] {
   return result.slice(0, MAX_ITEMS);
 }
 
+/** Editor rows → stored items: only item fields, keeping an optional `wrong`. */
+export function rowsToItems(rows: readonly ActivityItem[]): ActivityItem[] {
+  return rows.map(({ id, a, b, wrong }) => (wrong === undefined ? { id, a, b } : { id, a, b, wrong }));
+}
+
 function sanitizeItem(value: unknown): ActivityItem | null {
   if (!value || typeof value !== "object") return null;
   const candidate = value as Partial<ActivityItem>;

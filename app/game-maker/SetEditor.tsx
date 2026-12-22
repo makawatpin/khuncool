@@ -19,6 +19,7 @@ import {
   MAX_SIDE_LENGTH,
   createItemId,
   normalizeItems,
+  rowsToItems,
 } from "@/lib/activitySets/storage";
 import type { ActivityItem, ActivitySet, TemplateId } from "@/lib/activitySets/types";
 import { KcSfx } from "@/lib/kcSfx";
@@ -168,7 +169,7 @@ export default function SetEditor({
   /** Saves rows (and creates the set from the draft on its first complete row). */
   function persist(nextRows: Row[], nextName = name, nextLabels = labels) {
     setRows(nextRows);
-    const items = nextRows.map(({ id, a, b }) => ({ id, a, b }));
+    const items = rowsToItems(nextRows);
     if (setId) {
       onUpdate(setId, { items });
       return;
