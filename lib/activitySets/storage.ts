@@ -63,7 +63,8 @@ export function normalizeItems(items: readonly ActivityItem[]): ActivityItem[] {
     const key = `${a}\u0000${b}`;
     if (seen.has(key)) continue;
     seen.add(key);
-    result.push({ id: item.id, a, b });
+    const wrong = cleanSide(item.wrong);
+    result.push(wrong && wrong !== b ? { id: item.id, a, b, wrong } : { id: item.id, a, b });
   }
   return result.slice(0, MAX_ITEMS);
 }
@@ -76,6 +77,7 @@ function sanitizeItem(value: unknown): ActivityItem | null {
     id: candidate.id,
     a: typeof candidate.a === "string" ? candidate.a : "",
     b: typeof candidate.b === "string" ? candidate.b : "",
+    ...(typeof candidate.wrong === "string" && { wrong: candidate.wrong }),
   };
 }
 

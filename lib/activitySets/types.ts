@@ -1,6 +1,7 @@
 export type TemplateId = "matching" | "quiz" | "flashcards" | "anagram";
 
-export type ActivityItem = { id: string; a: string; b: string };
+/** `wrong`: optional teacher-chosen distractor for `b` (used by two-choice games). */
+export type ActivityItem = { id: string; a: string; b: string; wrong?: string };
 
 export type ActivitySet = {
   id: string;

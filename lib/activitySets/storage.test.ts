@@ -98,3 +98,27 @@ describe("sanitizeActivitySetStore", () => {
     expect(good?.sets[0].lastTemplate).toBe("quiz");
   });
 });
+
+describe("wrong distractor", () => {
+  it("normalizeItems keeps a cleaned wrong and drops an empty one", () => {
+    const out = normalizeItems([
+      { id: "1", a: "6×7", b: "42", wrong: "  48 " },
+      { id: "2", a: "x", b: "y", wrong: "  " },
+    ]);
+    expect(out[0].wrong).toBe("48");
+    expect("wrong" in out[1]).toBe(false);
+  });
+
+  it("normalizeItems drops wrong equal to b", () => {
+    const out = normalizeItems([{ id: "1", a: "x", b: "y", wrong: " y " }]);
+    expect("wrong" in out[0]).toBe(false);
+  });
+
+  it("sanitizeActivitySetStore keeps wrong from stored JSON", () => {
+    const store = sanitizeActivitySetStore({
+      version: 1,
+      sets: [{ id: "s1", name: "n", items: [{ id: "1", a: "6×7", b: "42", wrong: "48" }] }],
+    });
+    expect(store?.sets[0].items[0].wrong).toBe("48");
+  });
+});

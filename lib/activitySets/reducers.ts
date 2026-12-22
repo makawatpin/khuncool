@@ -96,6 +96,7 @@ export function swapSides(store: ActivitySetStore, id: string): ActivitySetStore
     ...set,
     labelA: set.labelB,
     labelB: set.labelA,
-    items: set.items.map((item) => ({ ...item, a: item.b, b: item.a })),
+    // A distractor belongs to the old answer side, so swapping drops it.
+    items: set.items.map((item) => ({ id: item.id, a: item.b, b: item.a })),
   }));
 }

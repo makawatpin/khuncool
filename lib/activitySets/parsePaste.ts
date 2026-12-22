@@ -7,10 +7,10 @@ const SEPARATORS = ["\t", "|", " = ", " - "] as const;
  * separator or an empty side.
  */
 export function parsePaste(text: string): {
-  items: Array<{ a: string; b: string }>;
+  items: Array<{ a: string; b: string; wrong?: string }>;
   skipped: number[];
 } {
-  const items: Array<{ a: string; b: string }> = [];
+  const items: Array<{ a: string; b: string; wrong?: string }> = [];
   const skipped: number[] = [];
   text.split("\n").forEach((rawLine, index) => {
     const line = rawLine.replace(/\r$/, "");
@@ -22,12 +22,16 @@ export function parsePaste(text: string): {
     }
     const at = line.indexOf(separator);
     const a = line.slice(0, at).trim();
-    const b = line.slice(at + separator.length).trim();
+    const rest = line.slice(at + separator.length);
+    // A third column, split by the same separator, is an optional distractor.
+    const second = rest.indexOf(separator);
+    const b = (second >= 0 ? rest.slice(0, second) : rest).trim();
+    const wrong = second >= 0 ? rest.slice(second + separator.length).trim() : "";
     if (!a || !b) {
       skipped.push(index + 1);
       return;
     }
-    items.push({ a, b });
+    items.push(wrong ? { a, b, wrong } : { a, b });
   });
   return { items, skipped };
 }

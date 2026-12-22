@@ -142,3 +142,12 @@ describe("SAMPLE_SETS", () => {
     },
   );
 });
+
+describe("swapSides with wrong", () => {
+  it("drops wrong because it belonged to the old answer side", () => {
+    let store = addSet(EMPTY_ACTIVITY_SET_STORE, { items: [{ id: "i1", a: "q", b: "42", wrong: "48" }] }, 1).store;
+    const id = store.sets[0].id;
+    store = swapSides(store, id);
+    expect(store.sets[0].items[0]).toEqual({ id: "i1", a: "42", b: "q" });
+  });
+});
