@@ -4,9 +4,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTrackToolUse } from "@/lib/trackToolEvent";
 import { useToolFullscreen } from "@/components/useToolFullscreen";
 import { useReportRaceBusy } from "@/components/support/RaceStateProvider";
-import { loadActivitySetStore } from "@/lib/activitySets/storage";
-import { loadQuestionSetStore } from "@/lib/questionSets/storage";
-import type { ActivityItem } from "@/lib/activitySets/types";
+import { loadLibrary } from "@/lib/library/load";
+import type { LibraryStore } from "@/lib/library/types";
 import type { Question } from "@/app/game-maker/templates/quiz/quizModel";
 import { buildCourse, SEGMENT_CHOICES, type Course, type Difficulty } from "./course";
 import { emptyInput, type Input } from "./physics";
@@ -23,7 +22,8 @@ import {
   startRun,
   type Match,
 } from "./match";
-import { DEMO_SETS, MIN_ITEMS, draw, drawPlain, type Deck } from "./questions";
+import { DEMO_SETS, draw, drawPlain, type Deck } from "./questions";
+import { librarySources, resolveSource, type Source, type SourceOption } from "./sources";
 import { sfx } from "./sound";
 import type { ObbyScene } from "./scene";
 import styles from "./TeamObby.module.css";
@@ -81,33 +81,14 @@ function readSettings(): Settings {
   }
 }
 
-type Source =
-  | { kind: "pairs"; name: string; items: ActivityItem[] }
-  | { kind: "teacher"; name: string; questions: string[] };
-
-type SourceOption = { value: string; label: string; group: string; source: Source };
-
-function listSources(): SourceOption[] {
-  const out: SourceOption[] = [];
-  for (const s of loadActivitySetStore().sets) {
-    const items = s.items.filter((i) => i.a.trim() && i.b.trim());
-    if (items.length < MIN_ITEMS) continue;
-    out.push({ value: `act:${s.id}`, label: `${s.name} (${items.length} คำ)`, group: "ชุดคำศัพท์ของฉัน", source: { kind: "pairs", name: s.name, items } });
-  }
-  for (const d of DEMO_SETS) {
-    out.push({ value: `demo:${d.id}`, label: d.name, group: "ชุดตัวอย่าง", source: { kind: "pairs", name: d.name, items: d.items } });
-  }
-  out.push({ value: "teacher", label: "ครูถามเอง แล้วกดถูก/ผิด", group: "ครูเป็นคนถาม", source: { kind: "teacher", name: "ครูถามเอง", questions: [] } });
-  for (const q of loadQuestionSetStore().sets) {
-    if (!q.questions.length) continue;
-    out.push({
-      value: `qset:${q.id}`,
-      label: `${q.name} (${q.questions.length} ข้อ, ครูกดถูก/ผิด)`,
-      group: "ครูเป็นคนถาม",
-      source: { kind: "teacher", name: q.name, questions: q.questions },
-    });
-  }
-  return out;
+function listSources(store: LibraryStore): SourceOption[] {
+  const { pairs, teacher } = librarySources(store);
+  return [
+    ...pairs,
+    ...DEMO_SETS.map((d): SourceOption => ({ value: `demo:${d.id}`, label: d.name, group: "ชุดตัวอย่าง", source: { kind: "pairs", name: d.name, items: d.items } })),
+    { value: "teacher", label: "ครูถามเอง แล้วกดถูก/ผิด", group: "ครูเป็นคนถาม", source: { kind: "teacher", name: "ครูถามเอง", questions: [] } },
+    ...teacher,
+  ];
 }
 
 function prefersReducedMotion() {
@@ -200,8 +181,10 @@ export default function TeamObbyApp() {
   // Restore settings and read the word sets after mount, so SSR markup matches.
   useEffect(() => {
     const t = window.setTimeout(() => {
-      setSettings(readSettings());
-      setSources(listSources());
+      const saved = readSettings();
+      const library = loadLibrary();
+      setSettings({ ...saved, source: resolveSource(saved.source, library) });
+      setSources(listSources(library));
     }, 0);
     return () => window.clearTimeout(t);
   }, []);
@@ -972,7 +955,7 @@ export default function TeamObbyApp() {
                 <label htmlFor="obby-source" className="text-sm font-bold">
                   คำถาม
                 </label>
-                <button type="button" className={linkBtn} onClick={() => setSources(listSources())}>
+                <button type="button" className={linkBtn} onClick={() => setSources(listSources(loadLibrary()))}>
                   ↻ โหลดชุดใหม่
                 </button>
               </div>
@@ -985,7 +968,7 @@ export default function TeamObbyApp() {
                 }}
                 className="mt-2 w-full rounded-[10px] border-[1.5px] border-[#D3D8E1] bg-white px-2.5 py-2.5 font-sans text-[13.5px] outline-none focus:border-primary"
               >
-                {["ชุดคำศัพท์ของฉัน", "ชุดตัวอย่าง", "ครูเป็นคนถาม"].map((g) => {
+                {["ชุดคำถามของฉัน", "ชุดตัวอย่าง", "ครูเป็นคนถาม"].map((g) => {
                   const opts = sources.filter((o) => o.group === g);
                   if (!opts.length) return null;
                   return (
@@ -1001,7 +984,7 @@ export default function TeamObbyApp() {
               </select>
               <p className="mb-0 mt-1.5 text-[11.5px] leading-relaxed text-ink-muted md:text-xs">
                 {source.kind === "pairs"
-                  ? "เกมสร้างคำถาม 4 ตัวเลือกจากชุดคำศัพท์ให้เอง ทำชุดคำศัพท์ของตัวเองได้ที่ \"สร้างเกมจากคำศัพท์\" (อย่างน้อย 4 คำ)"
+                  ? "เกมสร้างตัวเลือก 4 ข้อจากคำตอบในชุดให้เอง ทำชุดของตัวเองได้ที่ \"ชุดคำถาม\" (มีคำตอบอย่างน้อย 4 ข้อ)"
                   : "ครูถามปากเปล่า หรือใช้ชุดคำถามของฉัน แล้วกดปุ่มถูก/ผิดเอง เหมาะกับคำถามปลายเปิด"}
               </p>
             </div>

@@ -7,6 +7,8 @@ describe("view routing", () => {
   const views: View[] = [
     { kind: "home" },
     { kind: "new", template: "matching" },
+    { kind: "pick", template: "matching" },
+    { kind: "play", setId: "sample:fruits-en", template: "quiz" },
     { kind: "new", template: "anagram" },
     { kind: "edit", setId: "set_abc" },
     { kind: "play", setId: "set_abc", template: "quiz" },
@@ -25,6 +27,10 @@ describe("view routing", () => {
     expect(viewToSearch({ kind: "play", setId: "x1", template: "matching" })).toBe(
       "?set=x1&play=matching",
     );
+  });
+
+  it("goes home for a game it does not know", () => {
+    expect(parse("?pick=duck")).toEqual({ kind: "home" });
   });
 
   it("encodes set ids safely", () => {

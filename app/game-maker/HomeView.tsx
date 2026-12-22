@@ -1,57 +1,60 @@
 "use client";
 
-import Link from "next/link";
-import type { ActivitySet } from "@/lib/activitySets/types";
-import { liveMissing } from "@/lib/live/content";
+import Link from "@/components/SiteLink";
+import { readiness } from "@/lib/library/games";
+import { answeredOf } from "@/lib/library/storage";
+import type { LibrarySet } from "@/lib/library/types";
 import { TEMPLATE_META, missingItems } from "./templates/meta";
 import { viewToSearch, type View } from "./view";
 import styles from "./GameMaker.module.css";
 
 type Props = {
-  sets: ActivitySet[];
+  sets: LibrarySet[];
   hydrated: boolean;
   /** Path of the game maker page (public or inside /app). */
   basePath: string;
+  /** Where a set is written: the question-set page. */
+  editHref(setId: string): string;
   onNavigate(view: View): void;
-  onDelete(set: ActivitySet): void;
 };
 
 /** Where "เล่นต่อ" goes: the last game played if the set still fits it,
- *  else the first game it fits, else the editor to add more items. */
-export function resumeView(set: ActivitySet): View {
+ *  else the first game it fits. Null when every game here still needs more. */
+export function resumeView(set: LibrarySet): View | null {
   const order = set.lastTemplate
     ? [set.lastTemplate, ...TEMPLATE_META.map((t) => t.id).filter((id) => id !== set.lastTemplate)]
     : TEMPLATE_META.map((t) => t.id);
   const playable = order.find((id) => missingItems(id, set) === 0);
-  return playable
-    ? { kind: "play", setId: set.id, template: playable }
-    : { kind: "edit", setId: set.id };
+  return playable ? { kind: "play", setId: set.id, template: playable } : null;
 }
 
-export default function HomeView({ sets, hydrated, basePath, onNavigate, onDelete }: Props) {
+export default function HomeView({ sets, hydrated, basePath, editHref, onNavigate }: Props) {
   return (
     <div className={styles.home}>
       {hydrated && sets.length > 0 && (
         <section aria-labelledby="gm-my-sets">
           <h2 id="gm-my-sets" className={styles.sectionTitle}>
-            เกมของฉัน
+            ชุดคำถามของฉัน
           </h2>
           <ul className={styles.setList}>
-            {sets.map((set) => (
+            {sets.map((set) => {
+              const resume = resumeView(set);
+              const answers = answeredOf(set).length;
+              return (
               <li key={set.id} className={styles.setRow}>
                 <div className={styles.setInfo}>
                   <span className={styles.setName}>{set.name}</span>
-                  <span className={styles.setCount}>{set.items.length} ข้อ</span>
+                  <span className={styles.setCount}>
+                    {set.items.length} ข้อ{answers < set.items.length && ` · มีคำตอบ ${answers}`}
+                  </span>
                 </div>
                 <div className={styles.setActions}>
-                  <button
-                    type="button"
-                    className={styles.btnPrimarySm}
-                    onClick={() => onNavigate(resumeView(set))}
-                  >
-                    เล่นต่อ
-                  </button>
-                  {liveMissing("quiz", set.items) === 0 && (
+                  {resume && (
+                    <button type="button" className={styles.btnPrimarySm} onClick={() => onNavigate(resume)}>
+                      เล่นต่อ
+                    </button>
+                  )}
+                  {readiness("live", set).ready && (
                     <button
                       type="button"
                       className={styles.btnGhost}
@@ -61,38 +64,26 @@ export default function HomeView({ sets, hydrated, basePath, onNavigate, onDelet
                       <span aria-hidden="true">📱</span> เล่นสด
                     </button>
                   )}
-                  <button
-                    type="button"
-                    className={styles.btnGhost}
-                    onClick={() => onNavigate({ kind: "edit", setId: set.id })}
-                  >
+                  <Link href={editHref(set.id)} className={styles.btnGhost} aria-label={`แก้ชุด ${set.name}`}>
                     แก้
-                  </button>
-                  <button
-                    type="button"
-                    className={styles.btnIcon}
-                    aria-label={`ลบชุด ${set.name}`}
-                    onClick={() => onDelete(set)}
-                  >
-                    <span aria-hidden="true">×</span>
-                  </button>
+                  </Link>
                 </div>
               </li>
-            ))}
+              );
+            })}
           </ul>
         </section>
       )}
 
       <section aria-labelledby="gm-pick">
         <h2 id="gm-pick" className={styles.sectionTitle}>
-          {sets.length > 0 ? "สร้างชุดใหม่ เลือกเกม" : "เลือกเกม แล้วกรอกคำของครู"}
+          เลือกเกม
         </h2>
         <ul className={styles.cards}>
           {TEMPLATE_META.map((t) => (
             <li key={t.id}>
               <Link
-                href={`${basePath}${viewToSearch({ kind: "new", template: t.id })}`}
-                prefetch={false}
+                href={`${basePath}${viewToSearch({ kind: "pick", template: t.id })}`}
                 className={styles.card}
                 data-template={t.id}
               >

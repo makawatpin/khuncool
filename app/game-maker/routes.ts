@@ -6,16 +6,20 @@ export type GameMakerRoutes = {
   home: string;
   randomQuestion: string;
   mysteryBoard: string;
+  /** Where sets are written: the game maker itself has no place to type. */
+  questionSets: string;
 };
 
 export const PUBLIC_ROUTES: GameMakerRoutes = {
   home: "/game-maker",
   randomQuestion: "/random-question",
   mysteryBoard: "/mystery-board",
+  questionSets: "/question-sets",
 };
 
 export const APP_ROUTES: GameMakerRoutes = {
   home: "/app/game-maker",
   randomQuestion: "/app/questions",
   mysteryBoard: "/app/mystery",
+  questionSets: "/app/question-sets",
 };

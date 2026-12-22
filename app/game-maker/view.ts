@@ -5,6 +5,9 @@ import { isTemplateId } from "./templates/meta";
  *  browser's Back button and a reload both land where the teacher was. */
 export type View =
   | { kind: "home" }
+  /** Which set to play this game with. */
+  | { kind: "pick"; template: TemplateId }
+  /** Old links to the editor, which now lives on the question-set page. */
   | { kind: "new"; template: TemplateId }
   | { kind: "edit"; setId: string }
   | { kind: "play"; setId: string; template: TemplateId }
@@ -20,6 +23,8 @@ export function parseView(params: URLSearchParams): View {
   }
   const fresh = params.get("new");
   if (isTemplateId(fresh)) return { kind: "new", template: fresh };
+  const pick = params.get("pick");
+  if (isTemplateId(pick)) return { kind: "pick", template: pick };
   return { kind: "home" };
 }
 
@@ -29,6 +34,9 @@ export function viewToSearch(view: View): string {
   switch (view.kind) {
     case "home":
       return "";
+    case "pick":
+      params.set("pick", view.template);
+      break;
     case "new":
       params.set("new", view.template);
       break;

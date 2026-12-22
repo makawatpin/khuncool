@@ -22,20 +22,11 @@ const TEMPLATE_IDS: readonly TemplateId[] = [
   "anagram",
 ];
 
-export const EMPTY_ACTIVITY_SET_STORE: ActivitySetStore = {
-  version: 1,
-  sets: [],
-};
-
 function randomToken(): string {
   if (typeof crypto !== "undefined" && "randomUUID" in crypto) {
     return crypto.randomUUID();
   }
   return `${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
-}
-
-export function createActivitySetId(): string {
-  return `aset_${randomToken()}`;
 }
 
 export function createItemId(): string {
@@ -67,11 +58,6 @@ export function normalizeItems(items: readonly ActivityItem[]): ActivityItem[] {
     result.push(wrong && wrong !== b ? { id: item.id, a, b, wrong } : { id: item.id, a, b });
   }
   return result.slice(0, MAX_ITEMS);
-}
-
-/** Editor rows → stored items: only item fields, keeping an optional `wrong`. */
-export function rowsToItems(rows: readonly ActivityItem[]): ActivityItem[] {
-  return rows.map(({ id, a, b, wrong }) => (wrong === undefined ? { id, a, b } : { id, a, b, wrong }));
 }
 
 function sanitizeItem(value: unknown): ActivityItem | null {
@@ -142,27 +128,4 @@ export function sanitizeActivitySetStore(value: unknown): ActivitySetStore | nul
     .filter((set): set is ActivitySet => set !== null)
     .slice(0, MAX_SETS);
   return { version: 1, sets };
-}
-
-export function loadActivitySetStore(): ActivitySetStore {
-  if (typeof window === "undefined") return EMPTY_ACTIVITY_SET_STORE;
-  try {
-    const raw = window.localStorage.getItem(ACTIVITY_SETS_STORAGE_KEY);
-    if (raw) {
-      const parsed = sanitizeActivitySetStore(JSON.parse(raw));
-      if (parsed) return parsed;
-    }
-  } catch {
-    // Corrupt or blocked storage: start from an empty library.
-  }
-  return EMPTY_ACTIVITY_SET_STORE;
-}
-
-export function saveActivitySetStore(store: ActivitySetStore): void {
-  if (typeof window === "undefined") return;
-  try {
-    window.localStorage.setItem(ACTIVITY_SETS_STORAGE_KEY, JSON.stringify(store));
-  } catch {
-    // Private browsing / quota: in-memory state still works for this session.
-  }
 }

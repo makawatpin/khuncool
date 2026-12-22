@@ -1,0 +1,310 @@
+/* The question-set editor. Buttons, fields and panels come from
+   app/game-maker/GameMaker.module.css, which it was split from. */
+
+/* ---------- editor ---------- */
+
+.editor {
+  container: seteditor / inline-size;
+}
+
+.saveNote {
+  margin: 0;
+  color: var(--color-ink-secondary);
+  font-size: 13.5px;
+  text-align: right;
+}
+
+.headRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px 24px;
+  padding-bottom: 18px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.field {
+  flex: 1 1 280px;
+  max-width: 460px;
+}
+
+.textarea {
+  resize: vertical;
+  line-height: 1.6;
+}
+
+.rowsHead,
+.row {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) minmax(0, 1fr) 44px;
+  align-items: center;
+  column-gap: 10px;
+}
+
+.rowsHead {
+  padding-bottom: 6px;
+  color: var(--color-ink-secondary);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.rowNumHead {
+  text-align: center;
+}
+
+.rowCount {
+  grid-column: 4;
+  justify-self: end;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  row-gap: 4px;
+  animation: rowIn 200ms var(--gm-ease) both;
+}
+
+@keyframes rowIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.rowNum {
+  color: var(--color-ink-secondary);
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.cell {
+  min-width: 0;
+}
+
+/* Wide: the column headings label every row, so the per-cell labels are for
+   screen readers only. Narrow: the cells stack and each shows its label. */
+.cellLabel {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.rowWarn {
+  grid-column: 2 / -1;
+  margin: 0;
+  color: var(--color-warning);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.rowWarn::before {
+  content: "! ";
+  font-weight: 800;
+}
+
+.rowTools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+  padding-left: 42px;
+}
+
+.pasteBox {
+  margin-top: 14px;
+  padding: 16px;
+  border-radius: var(--radius-card);
+  background: var(--color-surface-light);
+  animation: rowIn 200ms var(--gm-ease) both;
+}
+
+.pasteActions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 10px;
+}
+
+.pasteResult {
+  margin: 12px 0 0;
+  padding-left: 42px;
+  color: var(--color-ink-secondary);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.samples {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px dashed var(--color-border-strong);
+}
+
+.sampleList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+@container seteditor (max-width: 620px) {
+  .side {
+    align-items: flex-start;
+  }
+
+  .saveNote {
+    text-align: left;
+  }
+
+  .editor .panel {
+    padding: 16px;
+  }
+
+  .rowsHead {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .rowsHead > :not(.rowCount) {
+    display: none;
+  }
+
+  .row {
+    grid-template-columns: 24px minmax(0, 1fr) 44px;
+    align-items: end;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .rowNum {
+    grid-row: 1 / span 2;
+    align-self: start;
+    padding-top: 30px;
+  }
+
+  .cell {
+    grid-column: 2;
+  }
+
+  .remove {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+    align-self: center;
+  }
+
+  .cellLabel {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    display: block;
+    margin-bottom: 4px;
+    color: var(--color-ink-secondary);
+    font-size: 13.5px;
+    font-weight: 700;
+  }
+
+  .rowWarn {
+    grid-column: 2 / -1;
+  }
+
+  .rowTools,
+  .toolHint,
+  .pasteResult {
+    padding-left: 0;
+  }
+}
+
+.editor .question {
+  display: block;
+  max-height: 160px;
+  resize: none;
+  line-height: 1.5;
+  field-sizing: content;
+}
+
+.pasteHint {
+  margin: 0 0 8px;
+}
+
+.choice {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.choiceCol {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface-card);
+}
+
+.choiceCol ul {
+  flex: 1;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14.5px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.answer {
+  color: var(--color-ink-secondary);
+}
+
+.saveNote[data-failed] {
+  color: var(--color-error);
+  font-weight: 700;
+}
+
+.fileInput {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row,
+  .pasteBox {
+    animation: none;
+  }
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.toolHint {
+  padding-left: 42px;
+}

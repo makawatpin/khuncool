@@ -4,7 +4,9 @@ import Link from "@/components/SiteLink";
 import { usePathname } from "next/navigation";
 import { isAppPath } from "@/components/SiteOnly";
 import { useEffect, useRef, useState } from "react";
-import { useQuestionSets } from "@/lib/questionSets/useQuestionSets";
+import { createItemId } from "@/lib/activitySets/storage";
+import { MAX_LIBRARY_SETS, questionsOf } from "@/lib/library/storage";
+import { useLibrary } from "@/lib/library/useLibrary";
 import { normalizeQuestions } from "@/lib/questionSets/storage";
 import type { QuestionSetSummary } from "@/lib/questionSets/types";
 
@@ -28,7 +30,8 @@ export default function QuestionSetPicker({
   const inApp = isAppPath(usePathname());
   const [open, setOpen] = useState(false);
   const [saved, setSaved] = useState("");
-  const { summaries, hydrated, setActiveSet, createSet } = useQuestionSets();
+  const { store, hydrated, setActiveSet, createSet } = useLibrary();
+  const summaries: QuestionSetSummary[] = store.sets.map((set) => ({ id: set.id, name: set.name, questions: questionsOf(set) }));
   const dialogRef = useRef<HTMLDivElement | null>(null);
 
   // Callers pass raw lines (Mystery Board hands us a split textarea), so an
@@ -56,7 +59,11 @@ export default function QuestionSetPicker({
       day: "numeric",
       month: "short",
     })}`;
-    createSet(name, savable);
+    const id = createSet({ name, items: savable.map((question) => ({ id: createItemId(), a: question, b: "" })) });
+    if (!id) {
+      setSaved(`บันทึกไม่ได้ มีครบ ${MAX_LIBRARY_SETS} ชุดแล้ว ลบชุดที่ไม่ใช้ก่อน`);
+      return;
+    }
     setSaved(`บันทึกแล้ว · ${savable.length} ข้อ`);
     window.setTimeout(() => setSaved(""), 2400);
   };

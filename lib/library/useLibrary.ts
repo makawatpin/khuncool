@@ -33,9 +33,11 @@ export function useLibrary() {
     const local = loadLibrary();
     const next = cloudSources.current ? importLegacy(local, cloudSources.current) : local;
     if (next !== local) saveLibrary(next);
+    setHydrated(true);
+    // Unchanged: keep the same objects, so a game being played does not start over.
+    if (latest.current && JSON.stringify(latest.current) === JSON.stringify(next)) return latest.current;
     latest.current = next;
     setStore(next);
-    setHydrated(true);
     return next;
   }, []);
 

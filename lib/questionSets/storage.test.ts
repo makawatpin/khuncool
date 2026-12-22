@@ -3,7 +3,6 @@ import {
   MAX_QUESTIONS,
   MAX_QUESTION_LENGTH,
   normalizeQuestions,
-  questionsFromText,
   sanitizeQuestionSetStore,
 } from "./storage";
 
@@ -27,16 +26,6 @@ describe("normalizeQuestions", () => {
   it("caps the length of a single question", () => {
     const [only] = normalizeQuestions(["ก".repeat(MAX_QUESTION_LENGTH + 50)]);
     expect(only).toHaveLength(MAX_QUESTION_LENGTH);
-  });
-});
-
-describe("questionsFromText", () => {
-  it("splits one question per line", () => {
-    expect(questionsFromText("หนึ่ง\nสอง\n\nสาม")).toEqual([
-      "หนึ่ง",
-      "สอง",
-      "สาม",
-    ]);
   });
 });
 

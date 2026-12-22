@@ -5,12 +5,9 @@ import {
   MAX_ITEMS,
   MAX_SETS,
   MAX_SIDE_LENGTH,
-  createActivitySetId,
   normalizeItems,
-  rowsToItems,
   sanitizeActivitySetStore,
 } from "./storage";
-import type { ActivityItem } from "./types";
 
 const item = (a: string, b: string, id = `i_${a}_${b}`) => ({ id, a, b });
 
@@ -42,12 +39,6 @@ describe("normalizeItems", () => {
   it("caps the item count", () => {
     const many = Array.from({ length: 250 }, (_, i) => item(`q${i}`, `a${i}`));
     expect(normalizeItems(many)).toHaveLength(MAX_ITEMS);
-  });
-});
-
-describe("createActivitySetId", () => {
-  it("uses the aset_ prefix", () => {
-    expect(createActivitySetId().startsWith("aset_")).toBe(true);
   });
 });
 
@@ -125,15 +116,3 @@ describe("wrong distractor", () => {
   });
 });
 
-describe("rowsToItems", () => {
-  it("keeps wrong when an editor saves its rows", () => {
-    expect(rowsToItems([{ id: "1", a: "q", b: "42", wrong: "48" }, { id: "2", a: "x", b: "y" }])).toEqual([
-      { id: "1", a: "q", b: "42", wrong: "48" },
-      { id: "2", a: "x", b: "y" },
-    ]);
-  });
-  it("drops fields that are not part of an item", () => {
-    const row = { id: "1", a: "q", b: "42", extra: true } as unknown as ActivityItem;
-    expect(rowsToItems([row])).toEqual([{ id: "1", a: "q", b: "42" }]);
-  });
-});
