@@ -15,6 +15,8 @@ const eslintConfig = defineConfig([
     "reference/**",
     ".codex/**",
     "public/games/**/vendor/**",
+    // MediaPipe wasm loaders, copied from node_modules on install.
+    "public/mediapipe/wasm/**",
     // Promo video project: its own package.json and toolchain (Remotion).
     "promo/**",
   ]),
