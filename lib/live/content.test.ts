@@ -133,7 +133,7 @@ describe("parseOpenInput", () => {
     ["quiz count 51", quiz(many(3), 51)],
     ["matching count 2", matching(many(3), 2)],
     ["201 items", quiz(many(201), 5)],
-    ["a 121-character side", quiz([item("ก".repeat(121), "b"), item("c", "d")], 5)],
+    ["a 121-character answer", quiz([item("a", "ก".repeat(121)), item("c", "d")], 5)],
     ["an unknown game", { ...quiz(many(3), 5), game: "duck" }],
     ["items that are not text", { ...quiz(many(3), 5), items: [{ a: 1, b: 2 }] }],
     ["null", null],
@@ -144,4 +144,18 @@ describe("cleanName", () => {
   it("trims and collapses spaces", () => expect(cleanName("  น้อง   ฟ้า ")).toBe("น้อง ฟ้า"));
   it("keeps 20 characters of Thai", () => expect(cleanName("ก".repeat(20))).toBe("ก".repeat(20)));
   it.each(["", "   ", "ก".repeat(21), 5, null])("rejects %s", (v) => expect(cleanName(v)).toBeNull());
+});
+
+describe("question length", () => {
+  const body = (game: "quiz" | "matching", length: number) => ({
+    ...(game === "quiz" ? quiz([item("ก".repeat(length), "ข"), item("b", "c")], 2) : matching([item("ก".repeat(length), "ข"), ...many(3)], 3)),
+  });
+  it("lets a quiz ask up to 300 characters", () => {
+    expect(parseOpenInput(body("quiz", 300))).not.toBeNull();
+    expect(parseOpenInput(body("quiz", 301))).toBeNull();
+  });
+  it("keeps matching cards to 120", () => {
+    expect(parseOpenInput(body("matching", 120))).not.toBeNull();
+    expect(parseOpenInput(body("matching", 121))).toBeNull();
+  });
 });

@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
-import type { ActivitySet } from "@/lib/activitySets/types";
+import type { ActivityItem, ActivitySet } from "@/lib/activitySets/types";
 import { liveMissing } from "@/lib/live/content";
 import {
   COUNT_LIMITS,
@@ -16,6 +16,7 @@ import {
 } from "@/lib/live/types";
 import SeatBadge, { useSeatStatus } from "./SeatBadge";
 import { clampCount, countPresets, defaultCount } from "./liveSetupModel";
+import { gameItems } from "../templates/meta";
 import base from "../GameMaker.module.css";
 import styles from "./Live.module.css";
 
@@ -32,11 +33,16 @@ type Props = {
 
 export default function LiveSetup({ set, busy, onOpen }: Props) {
   const uid = useId();
-  const items = set.items;
+  // Each game's own usable items: questions without an answer cannot be checked.
+  const usable: Record<LiveGame, ActivityItem[]> = {
+    quiz: gameItems("quiz", set),
+    matching: gameItems("matching", set),
+  };
   const [game, setGame] = useState<LiveGame>("quiz");
+  const items = usable[game];
   const [counts, setCounts] = useState<Record<LiveGame, number>>({
-    quiz: defaultCount("quiz", items.length),
-    matching: defaultCount("matching", items.length),
+    quiz: defaultCount("quiz", usable.quiz.length),
+    matching: defaultCount("matching", usable.matching.length),
   });
   const [seconds, setSeconds] = useState<QuizSettings["seconds"]>(20);
   const [minutes, setMinutes] = useState<MatchingSettings["minutes"]>(2);
@@ -69,7 +75,7 @@ export default function LiveSetup({ set, busy, onOpen }: Props) {
         <legend className={base.label}>เลือกเกม</legend>
         <div className={styles.games}>
           {GAMES.map((g) => {
-            const need = liveMissing(g.id, items);
+            const need = liveMissing(g.id, usable[g.id]);
             const off = need > 0;
             return (
               <label key={g.id} className={styles.game} data-off={off || undefined}>

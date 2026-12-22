@@ -34,6 +34,11 @@ describe("missingItems", () => {
     expect(missingItems("quiz", setWith(3, () => "same"))).toBe(1);
   });
 
+  it("does not count questions without an answer", () => {
+    expect(missingItems("matching", setWith(5, () => ""))).toBe(3);
+    expect(missingItems("flashcards", setWith(5, () => ""))).toBe(1);
+  });
+
   it("flashcards and anagram need 1", () => {
     expect(missingItems("flashcards", setWith(0))).toBe(1);
     expect(missingItems("anagram", setWith(0))).toBe(1);

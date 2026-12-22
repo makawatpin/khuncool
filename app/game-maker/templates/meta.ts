@@ -1,4 +1,5 @@
-import type { ActivitySet, TemplateId } from "@/lib/activitySets/types";
+import type { ActivityItem, ActivitySet, TemplateId } from "@/lib/activitySets/types";
+import { isPlayableWord } from "./anagram/anagramModel";
 
 /** Pure template facts, free of React so node tests and view.ts can use them. */
 export type TemplateMeta = {
@@ -50,15 +51,31 @@ export function templateMeta(id: TemplateId): TemplateMeta {
   return TEMPLATE_META.find((t) => t.id === id) ?? TEMPLATE_META[0];
 }
 
+/** A matching card has room for a word or a short phrase, not a whole question. */
+export const MATCHING_MAX_PROMPT = 120;
+
+/**
+ * The items of a set this game can use. A question without an answer is left
+ * out: every game here checks or shows one.
+ */
+export function gameItems(template: TemplateId, set: Pick<ActivitySet, "items">): ActivityItem[] {
+  const answered = set.items.filter((item) => item.b.trim() !== "");
+  if (template === "matching") return answered.filter((item) => item.a.length <= MATCHING_MAX_PROMPT);
+  // Either side will do: the game lets the teacher choose which one to scramble.
+  if (template === "anagram") return answered.filter((item) => isPlayableWord(item.a) || isPlayableWord(item.b));
+  return answered;
+}
+
 /**
  * How many more items a set needs before it can be played as `template`;
  * 0 when playable. Quiz counts distinct answers, because its choices are
  * drawn from them and one answer leaves nothing to choose between.
  */
-export function missingItems(template: TemplateId, set: ActivitySet): number {
+export function missingItems(template: TemplateId, set: Pick<ActivitySet, "items">): number {
+  const items = gameItems(template, set);
   const have =
     template === "quiz"
-      ? new Set(set.items.map((item) => item.b.trim()).filter(Boolean)).size
-      : set.items.length;
+      ? new Set(items.map((item) => item.b.trim())).size
+      : items.length;
   return Math.max(0, templateMeta(template).minItems - have);
 }

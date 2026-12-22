@@ -1,6 +1,7 @@
 /** Turns a teacher's word set into what a room plays. Pure; runs on the server. */
 import type { ActivityItem } from "@/lib/activitySets/types";
-import { MAX_ITEMS, MAX_NAME_LENGTH, MAX_SIDE_LENGTH } from "@/lib/activitySets/storage";
+import { MATCHING_MAX_PROMPT } from "@/app/game-maker/templates/meta";
+import { MAX_ANSWER_LENGTH, MAX_ITEMS, MAX_NAME_LENGTH, MAX_QUESTION_LENGTH } from "@/lib/library/storage";
 import { buildQuestion, normalizeAnswer } from "@/app/game-maker/templates/quiz/quizModel";
 import { makeRounds } from "@/app/game-maker/templates/matching/matchingModel";
 import {
@@ -126,14 +127,14 @@ function wholeBetween(value: unknown, min: number, max: number): value is number
   return typeof value === "number" && Number.isInteger(value) && value >= min && value <= max;
 }
 
-function parseItems(value: unknown): Item[] | null {
+function parseItems(value: unknown, maxPrompt: number): Item[] | null {
   if (!Array.isArray(value) || value.length > MAX_ITEMS) return null;
   const items: Item[] = [];
   for (const raw of value) {
     if (!isRecord(raw) || typeof raw.a !== "string" || typeof raw.b !== "string") return null;
     const a = raw.a.trim();
     const b = raw.b.trim();
-    if (!a || !b || a.length > MAX_SIDE_LENGTH || b.length > MAX_SIDE_LENGTH) return null;
+    if (!a || !b || a.length > maxPrompt || b.length > MAX_ANSWER_LENGTH) return null;
     items.push({ a, b });
   }
   return items;
@@ -142,7 +143,7 @@ function parseItems(value: unknown): Item[] | null {
 /** Validates the body of "เปิดห้อง". Null when anything is out of range. */
 export function parseOpenInput(body: unknown): OpenInput | null {
   if (!isRecord(body) || !isRecord(body.settings)) return null;
-  const items = parseItems(body.items);
+  const items = parseItems(body.items, body.game === "matching" ? MATCHING_MAX_PROMPT : MAX_QUESTION_LENGTH);
   if (!items || typeof body.title !== "string" || !wholeBetween(body.seats, 1, ROOM_MAX)) return null;
   const base = {
     title: body.title.trim().slice(0, MAX_NAME_LENGTH),
