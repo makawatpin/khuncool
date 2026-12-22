@@ -12,7 +12,6 @@ import {
   ROOM_MAX,
   type LiveContent,
   type LiveGame,
-  type LivePair,
   type OpenInput,
 } from "./types";
 

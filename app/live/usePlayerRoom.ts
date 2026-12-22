@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { LiveError, playApi, type Timed } from "@/lib/live/client/api";
 import { clearIdentity, loadIdentity, saveIdentity, type LiveIdentity } from "@/lib/live/client/identity";
+import { retrying } from "@/lib/live/client/retry";
 import { useLiveChannel } from "@/lib/live/client/useLiveChannel";
 import type { PlayerView } from "@/lib/live/views";
 import { joinError } from "./playerModel";
@@ -163,12 +164,11 @@ export function usePlayerRoom(initialCode: string): PlayerRoom {
       if (!me) return null;
       const body = { playNo, attempt: newId(), left, right };
       try {
-        // The same attempt id makes the second try safe: a miss is never counted twice.
-        const result = await playApi.match(me, body).catch((error: unknown) => {
-          if (codeOf(error) !== "offline") throw error;
-          return playApi.match(me, body);
-        });
-        refresh();
+        // The same attempt id makes trying again safe: a miss is never counted twice.
+        const result = await retrying(() => playApi.match(me, body));
+        // The board keeps its own pairs. Reading the room after every tap, on
+        // every phone, is more than the database can serve.
+        if (result.done) refresh();
         return result.correct;
       } catch {
         refresh();

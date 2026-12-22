@@ -19,9 +19,9 @@ import { clampCount, countPresets, defaultCount } from "./liveSetupModel";
 import base from "../GameMaker.module.css";
 import styles from "./Live.module.css";
 
-const GAMES: { id: LiveGame; icon: string; name: string; blurb: string; unit: string; ready: boolean }[] = [
-  { id: "quiz", icon: "🙋", name: "ตอบพร้อมกัน", blurb: "โจทย์ขึ้นจอครู นักเรียนกดตอบบนมือถือ", unit: "ข้อ", ready: true },
-  { id: "matching", icon: "🧩", name: "แข่งจับคู่คำ", blurb: "จับคู่บนมือถือตัวเอง แข่งกับเวลา", unit: "คู่", ready: false },
+const GAMES: { id: LiveGame; icon: string; name: string; blurb: string; unit: string }[] = [
+  { id: "quiz", icon: "🙋", name: "ตอบพร้อมกัน", blurb: "โจทย์ขึ้นจอครู นักเรียนกดตอบบนมือถือ", unit: "ข้อ" },
+  { id: "matching", icon: "🧩", name: "แข่งจับคู่คำ", blurb: "จับคู่บนมือถือตัวเอง แข่งกับเวลา", unit: "คู่" },
 ];
 
 type Props = {
@@ -70,7 +70,7 @@ export default function LiveSetup({ set, busy, onOpen }: Props) {
         <div className={styles.games}>
           {GAMES.map((g) => {
             const need = liveMissing(g.id, items);
-            const off = !g.ready || need > 0;
+            const off = need > 0;
             return (
               <label key={g.id} className={styles.game} data-off={off || undefined}>
                 <input type="radio" name={`${uid}-game`} checked={game === g.id} disabled={off} onChange={() => setGame(g.id)} />
@@ -79,7 +79,7 @@ export default function LiveSetup({ set, busy, onOpen }: Props) {
                 </span>
                 <span>
                   <span className={styles.gameName}>{g.name}</span>
-                  <span className={styles.gameBlurb}>{!g.ready ? "เร็ว ๆ นี้" : need > 0 ? `ต้องมีอีก ${need} ข้อ` : g.blurb}</span>
+                  <span className={styles.gameBlurb}>{need > 0 ? `ต้องมีอีก ${need} ข้อ` : g.blurb}</span>
                 </span>
               </label>
             );

@@ -481,6 +481,48 @@
   color: #b91c1c;
 }
 
+/* ---------- the race ---------- */
+
+.race {
+  padding: var(--kc-pad);
+  border-radius: var(--radius-card-lg);
+  background: rgb(255 255 255 / 0.94);
+}
+
+.countdown {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  font-family: var(--font-fredoka), sans-serif;
+  font-size: min(30cqi, 50cqb);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.bar {
+  flex: 0 0 38%;
+  height: 0.6em;
+  margin-left: auto;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.12);
+}
+
+.bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #15803d;
+  transition: width 0.4s;
+}
+
+.bar + .score {
+  min-width: 3em;
+  margin-left: 0;
+  text-align: right;
+}
+
 /* ---------- scores ---------- */
 
 .top5 {

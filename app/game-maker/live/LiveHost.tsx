@@ -6,6 +6,7 @@ import { useAuth } from "@/lib/auth/AuthProvider";
 import GameShell from "../GameShell";
 import base from "../GameMaker.module.css";
 import LiveLobby from "./LiveLobby";
+import LiveMatchingStage from "./LiveMatchingStage";
 import LiveQuizStage from "./LiveQuizStage";
 import LiveResults from "./LiveResults";
 import LiveSetup from "./LiveSetup";
@@ -42,6 +43,9 @@ export default function LiveHost({ set, onEdit }: { set: ActivitySet; onEdit(): 
         {room.phase === "lobby" && <LiveLobby room={room} names={host.names} busy={busy} onCommand={host.send} />}
         {room.game === "quiz" && (room.phase === "question" || room.phase === "reveal") && (
           <LiveQuizStage room={room} names={host.names} offset={host.offset} busy={busy} onCommand={host.send} />
+        )}
+        {room.phase === "playing" && (
+          <LiveMatchingStage room={room} names={host.names} offset={host.offset} busy={busy} onCommand={host.send} />
         )}
         {room.phase === "finished" && <LiveResults room={room} names={host.names} busy={busy} onCommand={host.send} />}
       </GameShell>

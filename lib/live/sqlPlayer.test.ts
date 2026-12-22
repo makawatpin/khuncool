@@ -6,7 +6,7 @@ import { addPlayers, call, openLiveDb, roomRow, seedRoom } from "@/test/liveDb";
 let db: PGlite;
 beforeAll(async () => {
   db = await openLiveDb();
-});
+}, 60_000);
 beforeEach(() => db.exec("begin"));
 afterEach(() => db.exec("rollback"));
 

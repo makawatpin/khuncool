@@ -57,6 +57,7 @@ class KcSfxEngine {
   private bgmBus: GainNode | null = null;
   private muted = false;
   private bgmOn = true;
+  private effectsOnly = false;
   private bgmTimer: ReturnType<typeof setInterval> | null = null;
   private bgmTheme: BgmTheme = "default";
   private step = 0;
@@ -268,6 +269,11 @@ class KcSfxEngine {
     }
   }
 
+  /** For a page where a whole class taps at once: effects, but no music. Not remembered. */
+  setEffectsOnly(on: boolean) {
+    this.effectsOnly = on;
+  }
+
   isBgm() {
     return this.bgmOn;
   }
@@ -302,7 +308,7 @@ class KcSfxEngine {
     this.started = true;
     this.init();
     this.resume();
-    if (this.bgmOn) this.bgm(true);
+    if (this.bgmOn && !this.effectsOnly) this.bgm(true);
   };
 
   bindAutoUnlock() {

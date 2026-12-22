@@ -23,7 +23,7 @@ export default function LiveResults({ room, names, busy, onCommand }: Props) {
       <TopFive players={room.players} names={names} count={3} />
       {room.misses.length > 0 && (
         <div className={styles.misses}>
-          <h3>{room.game === "quiz" ? "ข้อที่ห้องพลาดเยอะ" : "คู่ที่ห้องพลาดเยอะ"}</h3>
+          <h3>{room.game === "quiz" ? "ข้อที่ห้องพลาดเยอะ" : "คู่ที่จับผิดบ่อย"}</h3>
           <ul>
             {room.misses.map((m) => (
               <li key={m.label}>

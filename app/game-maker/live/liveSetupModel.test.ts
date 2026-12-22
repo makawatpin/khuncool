@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { HostPlayer } from "@/lib/live/views";
-import { clampCount, countPresets, defaultCount, displayNames } from "./liveSetupModel";
+import { clampCount, countPresets, defaultCount, displayNames, raceTotals } from "./liveSetupModel";
 
 describe("how many questions or pairs", () => {
   it("starts at 5 questions and 8 pairs, or the whole of a smaller set", () => {
@@ -33,4 +33,10 @@ describe("names on the teacher's screen", () => {
     const names = displayNames([p("a", 1), p("b", 2), p("c", 3)], { a: "ฟ้า", b: "ฟ้า 2", c: "ฟ้า" });
     expect(new Set(names.values()).size).toBe(3);
   });
+});
+
+it("sums a race over everyone taking part, leaving out phones that left with nothing", () => {
+  const p = (progress: number, online: boolean) => ({ id: "", seat: 1, score: 0, rank: 1, answeredNow: false, progress, online });
+  const room = { players: [p(8, true), p(3, false), p(0, true), p(0, false)], matching: { totalPairs: 8 } };
+  expect(raceTotals(room)).toEqual({ found: 11, total: 24, done: 1, playing: 3 });
 });

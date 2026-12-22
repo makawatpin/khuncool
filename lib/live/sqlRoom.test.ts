@@ -5,7 +5,7 @@ import { addPlayers, call, newOwner, openLiveDb, openRoom, roomRow, seedRoom } f
 let db: PGlite;
 beforeAll(async () => {
   db = await openLiveDb();
-});
+}, 60_000);
 // Each test runs in a transaction that is thrown away.
 beforeEach(() => db.exec("begin"));
 afterEach(() => db.exec("rollback"));

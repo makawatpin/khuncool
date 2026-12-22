@@ -1,6 +1,6 @@
 /** The choices on the "เล่นสด" setup screen, and names for the teacher's screen. Pure. */
 import { COUNT_LIMITS, type LiveGame } from "@/lib/live/types";
-import type { HostPlayer } from "@/lib/live/views";
+import type { HostPlayer, HostView } from "@/lib/live/views";
 
 export function clampCount(game: LiveGame, value: number, itemCount: number): number {
   const { min, max } = COUNT_LIMITS[game];
@@ -34,4 +34,16 @@ export function displayNames(players: readonly HostPlayer[], names: Record<strin
     out.set(p.id, name);
   }
   return out;
+}
+
+/** The whole class in a race. Someone who left counts only when they found something. */
+export function raceTotals(room: Pick<HostView, "players" | "matching">) {
+  const pairs = room.matching?.totalPairs ?? 0;
+  const taking = room.players.filter((p) => p.online || p.progress > 0);
+  return {
+    found: taking.reduce((sum, p) => sum + p.progress, 0),
+    total: taking.length * pairs,
+    done: taking.filter((p) => pairs > 0 && p.progress >= pairs).length,
+    playing: taking.length,
+  };
 }

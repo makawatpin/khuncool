@@ -92,15 +92,25 @@ async function phone(n) {
         await sleep(Math.max(0, s.startedAt - s.serverNow));
         const done = new Set(s.matching.matched.map(([left]) => left));
         for (const round of s.matching.rounds) {
-          const rights = round.right.map((c) => c.id);
+          const found = new Set(s.matching.matched.map(([, right]) => right));
           for (const { id: left } of round.left.filter((c) => !done.has(c.id))) {
-            for (const right of rights) {
-              await sleep(600 + Math.random() * 900);
+            // The phone does not know the answer, so it tries cards until one fits.
+            for (const { id: right } of round.right.filter((c) => !found.has(c.id))) {
+              await sleep(1000 + Math.random() * 1500);
               const r = await send("match", headers, { playNo: s.playNo, attempt: crypto.randomUUID(), left, right });
-              if (r?.correct) break;
+              if (toDrop) {
+                toDrop = false;
+                await sleep(60_000);
+              }
+              if (r?.correct) {
+                found.add(right);
+                break;
+              }
+              if (!r) break;
             }
           }
         }
+        if (done.size < s.matching.total) poked = true;
       }
     }
     await sleep(100);
