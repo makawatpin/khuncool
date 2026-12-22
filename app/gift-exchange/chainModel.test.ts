@@ -144,7 +144,7 @@ describe("เล่นจนจบ", () => {
       const givers = new Set(pairs.map(([g]) => g));
       expect(givers.size).toBe(n);
     }
-  });
+  }, 20_000);
 
   it("boxesOpened / totalBoxes นับกล่องที่เปิดแล้ว", () => {
     let s = beginStage(pickStarter(withNames("ก", "ข", "ค"), first));

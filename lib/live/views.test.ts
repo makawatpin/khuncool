@@ -72,6 +72,13 @@ describe("what a student sees in a quiz", () => {
 describe("what a student sees in matching", () => {
   const boardOf = (id: string) => toPlayerView(raceRoom(), player(id), [player(id)], [], [], NOW).matching!;
 
+  it("never sends which cards belong together", () => {
+    const rounds = [[1, 2, 3].map((i) => ({ ...pair(i), accepts: [`SECRET${i}`] }))];
+    const view = toPlayerView(raceRoom({ content: { game: "matching", rounds } }), player("p1"), [player("p1")], [], [], NOW);
+    expect(view.matching?.total).toBe(3);
+    expect(JSON.stringify(view)).not.toMatch(/accepts|SECRET/);
+  });
+
   it("has every card of every round once", () => {
     const board = boardOf("p1");
     expect(board.total).toBe(7);
