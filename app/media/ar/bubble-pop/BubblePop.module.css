@@ -1,0 +1,132 @@
+/* Bubble game stage. The dark shell, top bar, buttons and podium come from
+   LeanQuiz.module.css; this file is only what floats. Sizes are cq units. */
+
+.above, .bottom { position: relative; z-index: 3; }
+.above { pointer-events: none; }
+.bottom { grid-row: 4; pointer-events: none; }
+.bottom > button { pointer-events: auto; }
+
+/* Covers the whole stage, so its 0..1 coordinates are the camera picture's. */
+.field { position: absolute; inset: 0; overflow: hidden; z-index: 1; }
+
+.clock, .points {
+  padding: 0.8cqh 1.8cqw;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.4);
+  font-variant-numeric: tabular-nums;
+}
+.clock[data-low="true"] { background: #ff5d5d; }
+.points { background: #ffd166; color: #3a2a00; }
+.lead { color: #ffd166; }
+
+.bubble {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 27cqmin; /* 2 × BUBBLE_R in bubbles.ts */
+  height: 27cqmin;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+  touch-action: none;
+  will-change: transform;
+}
+
+/* The transform on .bubble is its position; looks and effects live on the skin. */
+.skin {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border: 0.5cqmin solid rgb(255 255 255 / 0.75);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 30% 24%, rgb(255 255 255 / 0.85) 0 5%, transparent 13%),
+    radial-gradient(circle at 50% 45%, rgb(30 44 110 / 0.86) 0 48%, rgb(92 150 246 / 0.78) 78%, rgb(190 160 255 / 0.85) 100%);
+  box-shadow: 0 1cqmin 4cqmin rgb(0 0 0 / 0.35);
+  transition: opacity 200ms ease;
+}
+/* Fills while a hand rests on it. */
+.skin::after {
+  content: "";
+  position: absolute;
+  inset: -1.4cqmin;
+  border-radius: 50%;
+  background: conic-gradient(#ffd166 calc(var(--hold, 0) * 360deg), transparent 0);
+  mask: radial-gradient(closest-side, transparent calc(100% - 1.4cqmin), #000 0);
+}
+.word {
+  max-width: 88%;
+  font-weight: 800;
+  line-height: 1.15;
+  text-align: center;
+  overflow-wrap: anywhere;
+  text-shadow: 0 0.3cqmin 0.8cqmin rgb(0 0 0 / 0.5);
+}
+
+.bubble[data-state="right"] .skin { background: rgb(28 158 105 / 0.92); border-color: #b9ffe0; box-shadow: 0 0 6cqmin rgb(61 220 151 / 0.8); }
+.bubble[data-state="wrong"] .skin { background: rgb(214 56 56 / 0.92); border-color: #ffc4c4; animation: shake 420ms ease; }
+.bubble[data-state="faded"] .skin { opacity: 0.35; }
+.field[data-phase="playing"] .bubble[data-state="right"] .skin { animation: burst 600ms ease-out forwards; }
+
+.hand {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  place-items: center;
+  width: 9cqmin;
+  height: 9cqmin;
+  border: 0.6cqmin solid #ffd166;
+  border-radius: 50%;
+  background: rgb(255 209 102 / 0.35);
+  font-size: 5cqmin;
+  pointer-events: none;
+  transition: transform 70ms linear;
+}
+.hand[hidden] { display: none; }
+
+.result {
+  position: absolute;
+  left: 50%;
+  top: 56%;
+  translate: -50% -50%;
+  display: grid;
+  gap: 2cqh;
+  width: min(86cqw, 150cqh);
+  padding: 3cqh 3cqw;
+  border-radius: 3cqh;
+  background: rgb(10 12 28 / 0.86);
+  text-align: center;
+  z-index: 3;
+}
+.resultScore { margin: 0; font-size: 6.4cqmin; font-weight: 800; }
+.words { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 1cqmin; margin: 0; font-size: 3.2cqmin; }
+.chip { padding: 0.6cqmin 2cqmin; border-radius: 999px; background: rgb(255 255 255 / 0.16); font-weight: 700; }
+.chip[data-tone="right"] { background: #3ddc97; color: #062b1c; }
+.chip[data-tone="wrong"] { background: #d63838; }
+
+@keyframes shake {
+  0%, 100% { translate: 0 0; }
+  25% { translate: -1.4cqmin 0; }
+  50% { translate: 1.4cqmin 0; }
+  75% { translate: -1cqmin 0; }
+}
+@keyframes burst {
+  30% { scale: 1.18; opacity: 1; }
+  100% { scale: 1.5; opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skin { animation: none !important; }
+}
+
+/* Upright phones: smaller top bar, and the main button clears the corner controls. */
+@container kcstage (aspect-ratio < 1) {
+  header.above { font-size: 2.2cqh; white-space: nowrap; }
+  .bottom { padding-bottom: 7cqh; }
+}

@@ -99,6 +99,6 @@ export function nextQuestion(s: MatchState): MatchState {
   };
 }
 
-export function ranking(s: MatchState): Team[] {
+export function ranking(s: Pick<MatchState, "teams">): Team[] {
   return s.teams.map((t, i) => ({ t, i })).sort((x, y) => y.t.score - x.t.score || x.i - y.i).map(({ t }) => t);
 }

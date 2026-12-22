@@ -22,8 +22,9 @@ describe("Permissions-Policy", () => {
     expect(ar).toContain("microphone=(self)");
     expect(ar).toContain("geolocation=()");
   });
-  it("allows the camera on the teacher app's AR game, not the rest of /app", async () => {
+  it("allows the camera on the teacher app's AR games, not the rest of /app", async () => {
     expect(await policyFor("/app/lean-quiz")).toContain("camera=(self)");
+    expect(await policyFor("/app/bubble-pop")).toContain("camera=(self)");
     expect(await policyFor("/app/:path*")).toBeUndefined();
   });
   it("AR rule comes after the site-wide rule so it wins", async () => {

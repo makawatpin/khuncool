@@ -51,6 +51,7 @@ export const CLASS_TOOLS: AppNavItem[] = [
   { href: "/app/balloon-darts", title: "เกมปาโป่งงานวัด", short: "ปาโป่ง", icon: "🎈", tint: "#FFE4E6" },
   { href: "/app/team-obby", title: "แข่งทีมผ่านด่าน", short: "ผ่านด่าน", icon: "🏃", tint: "#D0FBEF" },
   { href: "/app/lean-quiz", title: "เกม AR เอียงตอบ", short: "เอียงตอบ", icon: "↔️", tint: "#E1E3FD" },
+  { href: "/app/bubble-pop", title: "เกม AR จับฟองคำตอบ", short: "จับฟอง", icon: "🫧", tint: "#E0F7FA" },
 ];
 
 export const ALL_APP_PAGES: AppNavItem[] = [HOME, ...DAILY, ...RECORDS, ...CLASS_TOOLS];
