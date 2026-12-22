@@ -205,3 +205,30 @@ it("keeps the student functions from the public key", async () => {
   await db.exec("set local role anon");
   await expect(db.query("select kc_live_join('123456', 'x')")).rejects.toThrow(/permission denied/);
 });
+
+describe("reading a room's rows", () => {
+  type Rows = { players: { id: string }[]; answers: { player_id: string }[]; matches: { player_id: string }[] };
+  const rows = (r: Room, play: number, only: string | null) => call<Rows>(db, "kc_live_rows($1,$2,$3)", [r.room, play, only]);
+
+  it("gives the teacher everyone's answers of this play", async () => {
+    const { r, p } = await quizRunning();
+    const q = await enter(r);
+    await answer(p, 0, 0);
+    await answer(q, 0, 1);
+    const all = await rows(r, 1, null);
+    expect(all.players).toHaveLength(2);
+    expect(all.answers.map((a) => a.player_id).sort()).toEqual([p.id, q.id].sort());
+    expect(all.matches).toEqual([]);
+    expect((await rows(r, 2, null)).answers).toEqual([]);
+  });
+  it("gives a student only their own answers, and never a token", async () => {
+    const { r, p } = await quizRunning();
+    const q = await enter(r);
+    await answer(p, 0, 0);
+    await answer(q, 0, 1);
+    const own = await rows(r, 1, p.id);
+    expect(own.players).toHaveLength(2);
+    expect(own.answers.map((a) => a.player_id)).toEqual([p.id]);
+    expect(JSON.stringify(own)).not.toContain("token");
+  });
+});

@@ -378,6 +378,27 @@ begin
 end;
 $$;
 
+-- One play's rows as a single value. A plain select through the API stops at
+-- 1000 rows, and 50 phones answering 50 questions make 2500. With p_player,
+-- only that player's answers and pairs; everyone's scores either way, for
+-- the ranking.
+create function public.kc_live_rows(p_room uuid, p_play_no integer, p_player uuid)
+returns jsonb language sql stable set search_path = '' as $$
+  select jsonb_build_object(
+    'players', coalesce((
+      select jsonb_agg(to_jsonb(p) - 'token_hash' - 'room_id')
+      from public.kc_live_players as p where p.room_id = p_room), '[]'::jsonb),
+    'answers', coalesce((
+      select jsonb_agg(to_jsonb(a) - 'room_id')
+      from public.kc_live_answers as a
+      where a.room_id = p_room and a.play_no = p_play_no and (p_player is null or a.player_id = p_player)), '[]'::jsonb),
+    'matches', coalesce((
+      select jsonb_agg(to_jsonb(m) - 'room_id' - 'attempt_id')
+      from public.kc_live_matches as m
+      where m.room_id = p_room and m.play_no = p_play_no and (p_player is null or m.player_id = p_player)), '[]'::jsonb)
+  );
+$$;
+
 -- Used by the Realtime policy below, so it runs as its owner: the browser's
 -- role cannot read the rooms table. Topics are long random strings, so
 -- knowing one is what proves membership.
@@ -417,6 +438,7 @@ revoke all on function
   public.kc_live_open(uuid, text, text, text, jsonb, jsonb, integer, text, text, integer, boolean),
   public.kc_live_command(uuid, uuid, integer, text, uuid),
   public.kc_live_touch_host(uuid),
+  public.kc_live_rows(uuid, integer, uuid),
   public.kc_live_join(text, text),
   public.kc_live_player(uuid, text),
   public.kc_live_answer(uuid, text, integer, integer),
@@ -433,6 +455,7 @@ grant execute on function
   public.kc_live_open(uuid, text, text, text, jsonb, jsonb, integer, text, text, integer, boolean),
   public.kc_live_command(uuid, uuid, integer, text, uuid),
   public.kc_live_touch_host(uuid),
+  public.kc_live_rows(uuid, integer, uuid),
   public.kc_live_join(text, text),
   public.kc_live_player(uuid, text),
   public.kc_live_answer(uuid, text, integer, integer),

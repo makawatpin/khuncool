@@ -34,3 +34,11 @@ describe("Permissions-Policy", () => {
     );
   });
 });
+
+describe("Content-Security-Policy", () => {
+  it("lets live rooms open their Realtime socket", async () => {
+    const rules = (await nextConfig.headers?.()) ?? [];
+    const csp = rules.flatMap((r) => r.headers).find((x) => x.key.startsWith("Content-Security-Policy"))?.value;
+    expect(csp?.split("; ").find((d) => d.startsWith("connect-src"))).toContain("wss://*.supabase.co");
+  });
+});

@@ -35,7 +35,7 @@ const csp = [
   "font-src 'self' data: https://fonts.gstatic.com",
   // Ad creatives come from hosts no list here can keep up with.
   "img-src 'self' data: blob: https:",
-  "connect-src 'self' https://*.supabase.co https://*.google-analytics.com https://*.googletagmanager.com https://*.doubleclick.net https://*.googlesyndication.com",
+  "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.google-analytics.com https://*.googletagmanager.com https://*.doubleclick.net https://*.googlesyndication.com",
   // 'self' covers the law-daily game; the rest are AdSense's ad frames.
   "frame-src 'self' https://*.doubleclick.net https://*.googlesyndication.com https://*.google.com",
   "media-src 'self' blob:",
