@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { LeanQuestion } from "./questions";
-import { DEFAULT_TEAMS, beginCountdown, lockAnswer, nextQuestion, ranking, startMatch } from "./match";
+import { DEFAULT_TEAMS, beginCountdown, lockAnswer, nextQuestion, pauseQuestion, ranking, startMatch } from "./match";
 
 const q = (i: number, correct: "left" | "right" = "right"): LeanQuestion => ({
   id: `q${i}`, prompt: `p${i}`, left: "L", right: "R", correct,
@@ -79,5 +79,19 @@ describe("match", () => {
     s = nextQuestion(lockAnswer(beginCountdown(s), "left")); // team 0 wrong
     s = lockAnswer(beginCountdown(s), "right"); // team 1 right
     expect(ranking(s).map((t) => t.name)).toEqual(["ทีมน้ำเงิน", "ทีมแดง", "ทีมเขียว"]);
+  });
+});
+
+describe("pauseQuestion", () => {
+  it("returns a running countdown to ready and resets grace", () => {
+    const s = pauseQuestion(lockAnswer(counting(), "none"));
+    expect(s.phase).toBe("ready");
+    expect(s.graceUsed).toBe(false);
+  });
+  it("leaves reveal and ready untouched", () => {
+    const r = lockAnswer(counting(), "right");
+    expect(pauseQuestion(r)).toBe(r);
+    const ready = startMatch("teams", qs, teams2);
+    expect(pauseQuestion(ready)).toBe(ready);
   });
 });

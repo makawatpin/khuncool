@@ -81,6 +81,11 @@ export function lockAnswer(s: MatchState, side: Side): MatchState {
   return s;
 }
 
+/** Leaving the game mid-question: a running countdown or grace starts over from ready. */
+export function pauseQuestion(s: MatchState): MatchState {
+  return s.phase === "countdown" || s.phase === "grace" ? { ...s, phase: "ready", graceUsed: false } : s;
+}
+
 export function nextQuestion(s: MatchState): MatchState {
   if (s.phase !== "reveal") return s;
   if (s.index >= s.questions.length - 1) return { ...s, phase: "done" };

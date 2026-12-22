@@ -33,3 +33,28 @@ export function classifySide(screenX: number | null, previous: Side): Side {
   if (screenX > rightEdge) return "right";
   return "center";
 }
+
+/** A lost frame or two (visibility dip) must not drop a student off their side. */
+const DROPOUT_HOLD_MS = 300;
+
+export type SideTrack = { side: Side; lastSeen: number };
+
+/** Per-frame side tracking: hysteresis plus a short hold through dropouts. */
+export function trackSide(prev: SideTrack, screenX: number | null, now: number): SideTrack {
+  if (screenX === null) {
+    return now - prev.lastSeen <= DROPOUT_HOLD_MS ? prev : { side: "none", lastSeen: prev.lastSeen };
+  }
+  return { side: classifySide(screenX, prev.side), lastSeen: now };
+}
+
+/** The teacher's ←/→ pick, and what the camera saw when it was made. */
+export type ManualPick = { side: "left" | "right"; liveAtPick: Side };
+
+/**
+ * The side that counts. A manual pick overrides the camera until the student
+ * visibly moves (the camera's side changes), then the camera decides again.
+ */
+export function effectiveSide(manual: ManualPick | null, live: Side): Side {
+  if (manual && live === manual.liveAtPick) return manual.side;
+  return live;
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bodyScreenX, classifySide } from "./side";
+import { bodyScreenX, classifySide, effectiveSide, trackSide } from "./side";
 
 const lm = (x: number, visibility = 0.9) => Array.from({ length: 33 }, () => ({ x, y: 0.5, visibility }));
 
@@ -24,4 +24,34 @@ describe("classifySide", () => {
   it("leaves left past margin", () => expect(classifySide(0.49, "left")).toBe("center"));
   it("stays right inside margin", () => expect(classifySide(0.53, "right")).toBe("right"));
   it("jumps straight across from left to right", () => expect(classifySide(0.8, "left")).toBe("right"));
+});
+
+describe("trackSide", () => {
+  const start = { side: "none" as const, lastSeen: 0 };
+  it("classifies when the body is seen", () => {
+    expect(trackSide(start, 0.3, 100)).toEqual({ side: "left", lastSeen: 100 });
+  });
+  it("holds the side through a short dropout", () => {
+    const seen = trackSide(start, 0.3, 100);
+    expect(trackSide(seen, null, 350).side).toBe("left");
+  });
+  it("keeps hysteresis after a dropout", () => {
+    let s = trackSide(start, 0.3, 100);
+    s = trackSide(s, null, 200);
+    expect(trackSide(s, 0.46, 300).side).toBe("left");
+  });
+  it("gives up after the hold window", () => {
+    const seen = trackSide(start, 0.3, 100);
+    expect(trackSide(seen, null, 100 + 301).side).toBe("none");
+  });
+});
+
+describe("effectiveSide", () => {
+  it("camera decides without a manual pick", () => expect(effectiveSide(null, "left")).toBe("left"));
+  it("manual pick wins while the student stays where they were", () =>
+    expect(effectiveSide({ side: "right", liveAtPick: "left" }, "left")).toBe("right"));
+  it("manual pick wins without a camera", () =>
+    expect(effectiveSide({ side: "left", liveAtPick: "none" }, "none")).toBe("left"));
+  it("camera takes over again once the student moves", () =>
+    expect(effectiveSide({ side: "right", liveAtPick: "left" }, "center")).toBe("center"));
 });
