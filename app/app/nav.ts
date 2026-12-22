@@ -50,6 +50,7 @@ export const CLASS_TOOLS: AppNavItem[] = [
   { href: "/app/mountain-climb", title: "แข่งปีนเขาสุ่มชื่อ", short: "ปีนเขา", icon: "🧗", tint: "#D0FBEF" },
   { href: "/app/balloon-darts", title: "เกมปาโป่งงานวัด", short: "ปาโป่ง", icon: "🎈", tint: "#FFE4E6" },
   { href: "/app/team-obby", title: "แข่งทีมผ่านด่าน", short: "ผ่านด่าน", icon: "🏃", tint: "#D0FBEF" },
+  { href: "/app/lean-quiz", title: "เกม AR เอียงตอบ", short: "เอียงตอบ", icon: "↔️", tint: "#E1E3FD" },
 ];
 
 export const ALL_APP_PAGES: AppNavItem[] = [HOME, ...DAILY, ...RECORDS, ...CLASS_TOOLS];

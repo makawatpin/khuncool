@@ -84,9 +84,9 @@ const policy = (camera: "()" | "(self)") => [
 const permissionsPolicy = policy("()");
 
 /*
- * The AR games (/media/ar/*) read the front camera for on-device pose
- * detection. Only those pages get `camera=(self)`; everywhere else it stays
- * denied. This rule is listed after the site-wide one: when two rules set
+ * The AR games (/media/ar/* and their teacher-app copy /app/lean-quiz) read
+ * the front camera for on-device pose detection. Only those pages get
+ * `camera=(self)`; everywhere else it stays denied. This rule is listed after the site-wide one: when two rules set
  * the same header, Next sends the later one.
  */
 const arHeaders = [{ key: "Permissions-Policy", value: policy("(self)") }];
@@ -107,6 +107,7 @@ const nextConfig: NextConfig = {
     return [
       { source: "/:path*", headers: securityHeaders },
       { source: "/media/ar/:path*", headers: arHeaders },
+      { source: "/app/lean-quiz", headers: arHeaders },
     ];
   },
 

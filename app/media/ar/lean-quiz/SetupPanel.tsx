@@ -12,7 +12,11 @@ import { DEFAULT_TEAMS, type Countdown, type LeanConfig, type Mode } from "./mat
 
 export type LeanSource = { items: ActivityItem[]; count: QuestionCount };
 
-type Props = { onStart: (config: LeanConfig, source: LeanSource) => void };
+type Props = {
+  onStart: (config: LeanConfig, source: LeanSource) => void;
+  /** Where to edit activity sets: /sets on the public site, the game maker inside /app. */
+  setsHref: string;
+};
 
 const COUNTS: QuestionCount[] = [5, 10, 15, "all"];
 const COUNTDOWNS: Countdown[] = [3, 5, 8];
@@ -23,7 +27,7 @@ const label = "mb-2 block text-[13px] font-bold text-ink-secondary";
 const pill = (on: boolean) =>
   `rounded-pill border px-3.5 py-2 text-[14px] font-semibold ${on ? "border-primary bg-primary text-white" : "border-border bg-white text-ink"}`;
 
-export default function SetupPanel({ onStart }: Props) {
+export default function SetupPanel({ onStart, setsHref }: Props) {
   const { store, hydrated, createSet } = useActivitySets();
   const [tab, setTab] = useState<"sets" | "typed">("sets");
   const [picked, setPicked] = useState<string>(`sample:${SAMPLE_SETS[0].key}`);
@@ -85,7 +89,7 @@ export default function SetupPanel({ onStart }: Props) {
           <div className="grid max-h-[320px] gap-1.5 overflow-auto pr-1">
             {hydrated && store.sets.length === 0 && (
               <p className="m-0 text-[13px] text-ink-muted">
-                ยังไม่มีชุดของคุณ ลองใช้ชุดตัวอย่าง หรือ <Link href="/sets">สร้างชุดกิจกรรม</Link>
+                ยังไม่มีชุดของคุณ ลองใช้ชุดตัวอย่าง หรือ <Link href={setsHref}>สร้างชุดกิจกรรม</Link>
               </p>
             )}
             {store.sets.map((s) => (
@@ -95,7 +99,7 @@ export default function SetupPanel({ onStart }: Props) {
             {SAMPLE_SETS.map((s) => (
               <SetOption key={s.key} value={`sample:${s.key}`} picked={picked} onPick={setPicked} name={s.name} count={s.items.length} />
             ))}
-            <Link href="/sets" className="mt-1 text-[13px]">✏️ แก้ไข / สร้างชุดกิจกรรม</Link>
+            <Link href={setsHref} className="mt-1 text-[13px]">✏️ แก้ไข / สร้างชุดกิจกรรม</Link>
           </div>
         ) : (
           <div className="grid gap-2">

@@ -15,7 +15,8 @@ import styles from "./LeanQuiz.module.css";
 
 type Screen = "setup" | "camera" | "play";
 
-export default function LeanQuizApp() {
+/** `setsHref`: where the setup's "edit sets" links go (the teacher app passes its own route). */
+export default function LeanQuizApp({ setsHref = "/sets" }: { setsHref?: string }) {
   const [screen, setScreen] = useState<Screen>("setup");
   const [config, setConfig] = useState<LeanConfig | null>(null);
   const [source, setSource] = useState<LeanSource | null>(null);
@@ -70,7 +71,7 @@ export default function LeanQuizApp() {
   return (
     <div className="grid gap-3">
       <div hidden={screen !== "setup"}>
-        <SetupPanel onStart={start} />
+        <SetupPanel onStart={start} setsHref={setsHref} />
       </div>
 
       {screen !== "setup" && (

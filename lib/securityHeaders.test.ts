@@ -22,6 +22,10 @@ describe("Permissions-Policy", () => {
     expect(ar).toContain("microphone=(self)");
     expect(ar).toContain("geolocation=()");
   });
+  it("allows the camera on the teacher app's AR game, not the rest of /app", async () => {
+    expect(await policyFor("/app/lean-quiz")).toContain("camera=(self)");
+    expect(await policyFor("/app/:path*")).toBeUndefined();
+  });
   it("AR rule comes after the site-wide rule so it wins", async () => {
     const rules = (await nextConfig.headers?.()) ?? [];
     expect(rules.findIndex((r) => r.source === "/media/ar/:path*")).toBeGreaterThan(
