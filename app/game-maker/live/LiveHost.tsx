@@ -17,7 +17,7 @@ import { useHostRoom } from "./useHostRoom";
 /** The teacher's side of ห้องเกมสด: set up, open, and run one room. */
 export default function LiveHost({ set, onEdit }: { set: ActivitySet; onEdit(): void }) {
   const { user, ready } = useAuth();
-  const { openAccountSheet } = useAccountSheet();
+  const { openSignIn } = useAccountSheet();
   const host = useHostRoom(!!user);
   const { room, existing, busy, error } = host;
 
@@ -33,7 +33,7 @@ export default function LiveHost({ set, onEdit }: { set: ActivitySet; onEdit(): 
       <div className={`${base.panel} ${styles.notice}`}>
         <h2 className={styles.setupTitle}>เข้าสู่ระบบก่อนเปิดห้องสด</h2>
         <p>ครูต้องเข้าสู่ระบบ ส่วนนักเรียนเข้าเล่นได้เลย ไม่ต้องสมัคร</p>
-        <button type="button" className={base.btnPlay} onClick={openAccountSheet}>
+        <button type="button" className={base.btnPlay} onClick={openSignIn}>
           เข้าสู่ระบบ
         </button>
       </div>

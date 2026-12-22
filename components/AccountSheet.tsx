@@ -23,7 +23,11 @@ import {
 
 interface AccountSheetContextValue {
   isOpen: boolean;
+  /** Opens on the sign-up tab. */
   openAccountSheet: () => void;
+  /** Opens on the sign-in tab, for buttons that say เข้าสู่ระบบ. */
+  openSignIn: () => void;
+  firstTab: AccountTab;
   closeAccountSheet: () => void;
 }
 
@@ -34,12 +38,21 @@ const AccountSheetContext = createContext<AccountSheetContextValue | null>(
 export function AccountSheetProvider({ children }: { children: ReactNode }) {
   const [isOpen, setIsOpen] = useState(false);
 
-  const openAccountSheet = useCallback(() => setIsOpen(true), []);
+  const [firstTab, setFirstTab] = useState<AccountTab>("signup");
+
+  const openAccountSheet = useCallback(() => {
+    setFirstTab("signup");
+    setIsOpen(true);
+  }, []);
+  const openSignIn = useCallback(() => {
+    setFirstTab("signin");
+    setIsOpen(true);
+  }, []);
   const closeAccountSheet = useCallback(() => setIsOpen(false), []);
 
   const value = useMemo(
-    () => ({ isOpen, openAccountSheet, closeAccountSheet }),
-    [isOpen, openAccountSheet, closeAccountSheet]
+    () => ({ isOpen, openAccountSheet, openSignIn, firstTab, closeAccountSheet }),
+    [isOpen, openAccountSheet, openSignIn, firstTab, closeAccountSheet]
   );
 
   return (
@@ -67,13 +80,15 @@ type AccountTab = "signin" | "signup" | "reset";
 
 export function AccountForm({
   onSkip,
+  firstTab = "signup",
   className = "",
 }: {
   onSkip?: () => void;
+  firstTab?: AccountTab;
   className?: string;
 }) {
   const { signUp, signIn, signInGoogle, resetPassword } = useAuth();
-  const [tab, setTab] = useState<AccountTab>("signup");
+  const [tab, setTab] = useState<AccountTab>(firstTab);
   const [profile, setProfile] = useState<ProfileValues>(EMPTY_PROFILE);
   const [consent, setConsent] = useState(false);
   const [email, setEmail] = useState("");
@@ -397,7 +412,7 @@ export function AccountForm({
 /* ---------------------------------------------------------------------- */
 
 export function AccountSheetOverlay() {
-  const { isOpen, closeAccountSheet } = useAccountSheet();
+  const { isOpen, firstTab, closeAccountSheet } = useAccountSheet();
 
   if (!isOpen) return null;
 
@@ -418,7 +433,7 @@ export function AccountSheetOverlay() {
         >
           ✕
         </button>
-        <AccountForm onSkip={closeAccountSheet} />
+        <AccountForm onSkip={closeAccountSheet} firstTab={firstTab} />
       </div>
     </div>
   );

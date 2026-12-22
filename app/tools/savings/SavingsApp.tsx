@@ -101,7 +101,8 @@ function fileStamp() {
   return `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}`;
 }
 
-export default function SavingsApp() {
+/** `builtOn` is the day the page was built; see useToday. */
+export default function SavingsApp({ builtOn }: { builtOn: string }) {
   useTrackToolUse("savings");
   const [students, setStudents] = useState<string[]>(DEFAULT_STUDENTS);
   const [txns, setTxns] = useState<Txn[]>([]);
@@ -109,10 +110,10 @@ export default function SavingsApp() {
   const balances = useMemo(() => balancesFor(students, txns), [students, txns]);
   const [room, setRoom] = useState("ป.5/2");
   const [lastTs, setLastTs] = useState(0);
-  const [entryDate, setEntryDate] = useState(() => todayISO());
+  const [entryDate, setEntryDate] = useState(builtOn);
   // Left open past midnight, entries made "today" must not land on yesterday:
   // follow the calendar unless the teacher picked a past date on purpose.
-  const today = useToday();
+  const today = useToday(builtOn);
   const [seenToday, setSeenToday] = useState(today);
   if (seenToday !== today) {
     setSeenToday(today);
@@ -131,7 +132,7 @@ export default function SavingsApp() {
   const [showImport, setShowImport] = useState(false);
   const [showExport, setShowExport] = useState(false);
   const [view, setView] = useState<"day" | "month">("day");
-  const [month, setMonth] = useState(() => todayISO().slice(0, 7));
+  const [month, setMonth] = useState(() => builtOn.slice(0, 7));
   const { printHeader: reportHeader } = useReportHeader();
   const [importText, setImportText] = useState("");
   const [importMsg, setImportMsg] = useState("");
@@ -221,8 +222,9 @@ export default function SavingsApp() {
       inline: "center",
       block: "nearest",
     });
-    chipScrollDone.current = true;
-  }, [entryDate]);
+    // The move from the build day to today is not the teacher's: no animation.
+    if (today === todayISO()) chipScrollDone.current = true;
+  }, [entryDate, today]);
 
   // Online/offline banner + cleanup.
   useEffect(() => {
@@ -283,13 +285,12 @@ export default function SavingsApp() {
     }
   }, [entryDate]);
 
-  const backdating = entryDate !== todayISO();
+  const backdating = entryDate !== today;
 
   const dateChips = useMemo(() => {
     const out: { iso: string; dow: string; day: number; isToday: boolean }[] = [];
     for (let k = 20; k >= 0; k--) {
-      const dt = new Date();
-      dt.setHours(12, 0, 0, 0);
+      const dt = new Date(today + "T12:00:00");
       dt.setDate(dt.getDate() - k);
       const iso = `${dt.getFullYear()}-${pad(dt.getMonth() + 1)}-${pad(dt.getDate())}`;
       const isTodayChip = iso === today;

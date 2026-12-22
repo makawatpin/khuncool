@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "@/components/SiteLink";
 import OpenInAppLink from "@/components/OpenInAppLink";
 import DailyCheckApp from "../_daily-check/DailyCheckApp";
+import { toIsoDate } from "@/lib/dailyCheck/days";
 import ToolLandingContent from "../_components/ToolLandingContent";
 
 const PAGE_URL = "https://www.khuncool.com/tools/attendance";
@@ -133,7 +134,7 @@ export default function AttendancePage() {
 
       {/* Attendance app */}
       <div className="px-4 pb-8 md:px-8 md:pb-10">
-        <DailyCheckApp kind="attendance" />
+        <DailyCheckApp kind="attendance" builtOn={toIsoDate(new Date())} />
       </div>
 
       <ToolLandingContent

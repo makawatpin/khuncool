@@ -81,11 +81,11 @@ function RailGroup({ title, children }: { title: string; children: ReactNode }) 
 
 function useAccount() {
   const { user, ready } = useAuth();
-  const { openAccountSheet } = useAccountSheet();
+  const { openSignIn } = useAccountSheet();
   const displayName =
     (user?.user_metadata?.full_name as string | undefined) || user?.email || "";
   const initial = (displayName || "?").trim().charAt(0).toUpperCase();
-  return { user, ready, displayName, initial, openAccountSheet };
+  return { user, ready, displayName, initial, openSignIn };
 }
 
 function Avatar({ initial, size = 34 }: { initial: string; size?: number }) {
@@ -100,7 +100,7 @@ function Avatar({ initial, size = 34 }: { initial: string; size?: number }) {
 }
 
 function AccountRow({ rail = false }: { rail?: boolean }) {
-  const { user, ready, displayName, initial, openAccountSheet } = useAccount();
+  const { user, ready, displayName, initial, openSignIn } = useAccount();
   if (!ready) return <div className="h-11" />;
   if (rail) {
     return user ? (
@@ -108,14 +108,14 @@ function AccountRow({ rail = false }: { rail?: boolean }) {
         <Avatar initial={initial} />
       </a>
     ) : (
-      <button type="button" onClick={openAccountSheet} className="kc-btn kc-btn-primary w-full px-1 py-2 text-[12px]">
+      <button type="button" onClick={openSignIn} className="kc-btn kc-btn-primary w-full px-1 py-2 text-[12px]">
         เข้าสู่ระบบ
       </button>
     );
   }
   if (!user) {
     return (
-      <button type="button" onClick={openAccountSheet} className="kc-btn kc-btn-primary w-full text-[13.5px]">
+      <button type="button" onClick={openSignIn} className="kc-btn kc-btn-primary w-full text-[13.5px]">
         เข้าสู่ระบบเพื่อซิงก์ทุกเครื่อง
       </button>
     );
@@ -247,7 +247,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
     if (document.querySelector('script[src*="adsbygoogle"]')) window.location.reload();
   }, []);
 
-  const { user, ready, initial, openAccountSheet } = useAccount();
+  const { user, ready, initial, openSignIn } = useAccount();
   const current = ALL_APP_PAGES.find((p) => isActive(pathname, p.href)) ?? HOME;
   const moreActive = [...RECORDS, ...CLASS_TOOLS].some((r) => isActive(pathname, r.href));
 
@@ -313,7 +313,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
             ) : (
               <button
                 type="button"
-                onClick={openAccountSheet}
+                onClick={openSignIn}
                 className="kc-btn kc-btn-primary flex-none whitespace-nowrap rounded-full px-3 py-1.5 text-[12.5px]"
               >
                 เข้าสู่ระบบ

@@ -25,7 +25,7 @@ const PILL =
 
 /** The top of every public page. On phones the main menu is SiteTabBar instead. */
 export default function Header() {
-  const { openAccountSheet } = useAccountSheet();
+  const { openSignIn } = useAccountSheet();
   const { user } = useAuth();
   const pathname = usePathname();
 
@@ -114,7 +114,7 @@ export default function Header() {
           ) : (
             <button
               type="button"
-              onClick={openAccountSheet}
+              onClick={openSignIn}
               // The brand teal, to stand apart from the purple records button beside
               // it. Same look as the duck race's start button.
               className={`ml-auto flex-none gap-1.5 bg-accent ${PILL}`}

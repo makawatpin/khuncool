@@ -323,7 +323,7 @@ export default function TodayBoard() {
   const date = mounted ? latestSchoolDay(today) : null;
   const states = useTodayStates(date);
   const { user, ready } = useAuth();
-  const { openAccountSheet } = useAccountSheet();
+  const { openSignIn } = useAccountSheet();
 
   const weekend = mounted && date !== today;
   const room = states?.attendance?.room || states?.toothbrushing?.room || states?.milk?.room || "";
@@ -388,7 +388,7 @@ export default function TodayBoard() {
           <p className="m-0 min-w-[200px] flex-1 text-[14px] leading-[1.6] text-ink-secondary">
             ตอนนี้ข้อมูลเก็บไว้ในเครื่องนี้เท่านั้น เข้าสู่ระบบ (ฟรี) เพื่อเปิดใช้ต่อจากมือถือหรือคอมเครื่องอื่นได้
           </p>
-          <button type="button" onClick={openAccountSheet} className="kc-btn kc-btn-primary text-[13.5px]">
+          <button type="button" onClick={openSignIn} className="kc-btn kc-btn-primary text-[13.5px]">
             เข้าสู่ระบบ
           </button>
         </div>

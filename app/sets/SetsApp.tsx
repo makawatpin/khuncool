@@ -30,7 +30,7 @@ function formatDate(iso: string) {
 
 export default function SetsApp() {
   const { user, ready } = useAuth();
-  const { openAccountSheet } = useAccountSheet();
+  const { openSignIn } = useAccountSheet();
   const [shares, setShares] = useState<MyShare[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -122,7 +122,7 @@ export default function SetsApp() {
           </p>
           <button
             type="button"
-            onClick={openAccountSheet}
+            onClick={openSignIn}
             className="mt-5 rounded-btn bg-primary px-6 py-3 text-sm font-semibold text-white hover:bg-primary-hover"
           >
             เข้าสู่ระบบ / สมัครฟรี

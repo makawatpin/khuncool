@@ -82,7 +82,8 @@ function defaultStatus(): CheckStatus | null {
   return null;
 }
 
-export default function DailyCheckApp({ kind }: { kind: DailyCheckKind }) {
+/** `builtOn` is the day the page was built; see useToday. */
+export default function DailyCheckApp({ kind, builtOn }: { kind: DailyCheckKind; builtOn: string }) {
   const config = DAILY_CHECKS[kind];
   // Inside the teacher web app, cross-links stay in the app.
   const inApp = isAppPath(usePathname());
@@ -92,12 +93,12 @@ export default function DailyCheckApp({ kind }: { kind: DailyCheckKind }) {
   const [students, setStudents] = useState<string[]>(DEFAULT_STUDENTS);
   const [days, setDays] = useState<CheckDays>({});
   const [holidays, setHolidays] = useState<string[]>([]);
-  const [date, setDate] = useState(() => latestSchoolDay(toIsoDate(new Date())));
+  const [date, setDate] = useState(() => latestSchoolDay(builtOn));
   const [view, setView] = useState<"day" | "month">("day");
-  const [month, setMonth] = useState(() => toIsoDate(new Date()).slice(0, 7));
+  const [month, setMonth] = useState(() => builtOn.slice(0, 7));
   // When the page stays open past midnight, a teacher looking at "today"
   // (or this month) moves on with the calendar; a day picked on purpose stays.
-  const today = useToday();
+  const today = useToday(builtOn);
   const [seenToday, setSeenToday] = useState(today);
   if (seenToday !== today) {
     setSeenToday(today);

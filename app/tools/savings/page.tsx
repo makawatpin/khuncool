@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "@/components/SiteLink";
 import OpenInAppLink from "@/components/OpenInAppLink";
 import SavingsApp from "./SavingsApp";
+import { toIsoDate } from "@/lib/dailyCheck/days";
 import ToolLandingContent from "../_components/ToolLandingContent";
 
 const PAGE_URL = "https://www.khuncool.com/tools/savings";
@@ -137,7 +138,7 @@ export default function SavingsPage() {
 
       {/* Savings app */}
       <div className="px-4 pb-8 md:px-8 md:pb-10">
-        <SavingsApp />
+        <SavingsApp builtOn={toIsoDate(new Date())} />
       </div>
 
       <ToolLandingContent
