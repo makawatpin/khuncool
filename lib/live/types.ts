@@ -42,3 +42,6 @@ export const COUNT_LIMITS: Record<LiveGame, { min: number; max: number; start: n
   matching: { min: 3, max: 20, start: 8 },
 };
 export const PAIRS_PER_ROUND = 4;
+
+/** Answer tiles carry a letter as well as a colour, the same on both screens. */
+export const LETTERS = ["ก", "ข", "ค", "ง"] as const;

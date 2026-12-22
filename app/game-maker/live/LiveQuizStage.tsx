@@ -1,0 +1,72 @@
+"use client";
+
+import { useServerNow } from "@/lib/live/client/useServerNow";
+import { LETTERS } from "@/lib/live/types";
+import type { HostView } from "@/lib/live/views";
+import { fitFontSize } from "../fitText";
+import TopFive from "./TopFive";
+import styles from "./Live.module.css";
+import { useAutoAdvance } from "./useAutoAdvance";
+
+type Props = {
+  room: HostView;
+  names: Map<string, string>;
+  offset: number;
+  busy: boolean;
+  onCommand(command: string): void;
+};
+
+export default function LiveQuizStage({ room, names, offset, busy, onCommand }: Props) {
+  const open = room.phase === "question";
+  const now = useServerNow(offset, open);
+  useAutoAdvance(room, now, busy, onCommand);
+
+  const q = room.question;
+  if (!q) return null;
+  const left = Math.max(0, Math.ceil(((room.deadline ?? now) - now) / 1000));
+  const online = room.players.filter((p) => p.online).length;
+  const last = q.index + 1 >= q.total;
+
+  return (
+    <div className={styles.quiz}>
+      <div className={styles.quizMain}>
+        <div className={styles.prompt}>
+          <p style={{ ["--q-fs" as string]: fitFontSize(q.prompt, { max: 9, min: 3.4 }) }}>{q.prompt}</p>
+        </div>
+        <ul className={styles.tiles}>
+          {q.choices.map((choice, i) => (
+            <li key={i} className={styles.tile} data-state={open ? undefined : i === q.correctIndex ? "right" : "dim"}>
+              <span className={styles.letter}>{LETTERS[i]}</span>
+              <span style={{ ["--q-fs" as string]: fitFontSize(choice, { max: 4.4, min: 2 }) }} className={styles.tileText}>
+                {!open && i === q.correctIndex && <span aria-label="คำตอบที่ถูก">✓ </span>}
+                {choice}
+              </span>
+              {q.counts && <span className={styles.tally}>{q.counts[i]} คน</span>}
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div className={styles.side}>
+        <p className={styles.step}>
+          ข้อ {q.index + 1}/{q.total}
+        </p>
+        {open ? (
+          <>
+            <p className={styles.clock} data-low={left <= 5 || undefined} role="timer" aria-label={`เหลือ ${left} วินาที`}>
+              {left}
+            </p>
+            <p className={styles.answered} role="status">
+              ตอบแล้ว {q.answered}/{Math.max(online, q.answered)}
+            </p>
+          </>
+        ) : (
+          <TopFive players={room.players} names={names} />
+        )}
+        <button type="button" className={styles.primary} disabled={busy} onClick={() => onCommand(open ? "reveal" : "next")}>
+          {open ? "เฉลย" : last ? "ดูผล" : "ข้อต่อไป"}
+        </button>
+      </div>
+    </div>
+  );
+}

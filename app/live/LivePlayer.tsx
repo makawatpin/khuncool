@@ -1,7 +1,10 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import AnswerPad from "./AnswerPad";
+import FinalCard from "./FinalCard";
 import JoinForm from "./JoinForm";
+import RevealCard from "./RevealCard";
 import WaitingRoom from "./WaitingRoom";
 import styles from "./Live.module.css";
 import { joinError, screenFor } from "./playerModel";
@@ -26,7 +29,8 @@ function Loading() {
 
 function Room({ code }: { code: string }) {
   const room = usePlayerRoom(code);
-  const screen = screenFor(room.view, room.failure);
+  const { view } = room;
+  const screen = screenFor(view, room.failure);
 
   const join = async (typed: string, name: string) => {
     const problem = await room.join(typed, name);
@@ -48,6 +52,10 @@ function Room({ code }: { code: string }) {
     );
   } else if (room.loading) body = <Loading />;
   else if (screen === "join") body = <JoinForm initialCode={code} onJoin={join} />;
+  else if (view?.question && (screen === "question" || screen === "sent")) {
+    body = <AnswerPad key={`${view.playNo}:${view.question.index}`} view={view} offset={room.offset} onAnswer={room.answer} />;
+  } else if (view && screen === "reveal") body = <RevealCard view={view} />;
+  else if (view && screen === "finished") body = <FinalCard view={view} name={room.name} />;
   else body = <WaitingRoom name={room.name} />;
 
   return (

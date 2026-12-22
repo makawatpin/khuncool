@@ -328,6 +328,244 @@
   outline-offset: 2px;
 }
 
+/* ---------- the quiz ---------- */
+
+.quiz {
+  display: flex;
+  gap: var(--kc-pad);
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  font-family: var(--font-anuphan), sans-serif;
+}
+
+.quizMain {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--kc-gap);
+}
+
+.prompt {
+  flex: 1 1 40%;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  padding: var(--kc-pad);
+  overflow: hidden;
+  border-radius: var(--radius-card-lg);
+  background: rgb(255 255 255 / 0.94);
+}
+
+.prompt p {
+  margin: 0;
+  max-width: 100%;
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+  font-size: min(calc(var(--q-fs) * 1cqi), calc(var(--q-fs) * 1.7cqb));
+}
+
+.tiles {
+  flex: 1 1 60%;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-auto-rows: minmax(0, 1fr);
+  gap: var(--kc-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Same four colours, in the same order, as the phones (app/live). */
+.tile {
+  --tile: #dc2626;
+  display: flex;
+  align-items: center;
+  gap: var(--kc-gap);
+  min-width: 0;
+  padding: calc(var(--kc-pad) * 0.6) var(--kc-pad);
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  background: var(--tile);
+  color: #fff;
+  text-align: left;
+}
+
+.tile:nth-child(2) {
+  --tile: #2563eb;
+}
+
+.tile:nth-child(3) {
+  --tile: #b45309;
+}
+
+.tile:nth-child(4) {
+  --tile: #15803d;
+}
+
+.tile[data-state="right"] {
+  outline: 6px solid #facc15;
+}
+
+.tile[data-state="dim"] {
+  background: #f1f5f9;
+  color: var(--color-ink);
+}
+
+.letter {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2em;
+  height: 2em;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--tile);
+  font-size: var(--kc-fs-head);
+  font-weight: 700;
+}
+
+.tileText {
+  flex: 1;
+  min-width: 0;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  font-size: min(calc(var(--q-fs) * 1cqi), calc(var(--q-fs) * 1.8cqb));
+}
+
+.tally {
+  flex: none;
+  font-size: var(--kc-fs-head);
+  font-weight: 700;
+}
+
+.side {
+  flex: 0 0 26%;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--kc-gap);
+  padding: var(--kc-pad);
+  border-radius: var(--radius-card-lg);
+  background: rgb(255 255 255 / 0.94);
+}
+
+.side p {
+  margin: 0;
+}
+
+.step,
+.answered {
+  font-size: var(--kc-fs-head);
+  font-weight: 600;
+}
+
+.clock {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-fredoka), sans-serif;
+  font-size: min(11cqi, 24cqb);
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.clock[data-low] {
+  color: #b91c1c;
+}
+
+/* ---------- scores ---------- */
+
+.top5 {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.top5 li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0.3em 0.7em;
+  border-radius: var(--radius-btn);
+  background: #eef0ff;
+  font-size: var(--kc-fs-head);
+  text-align: left;
+}
+
+.top5 li[data-rank="1"] {
+  background: #fde68a;
+}
+
+.rank,
+.score {
+  flex: none;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.score {
+  margin-left: auto;
+}
+
+.results {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kc-gap);
+  width: min(100%, 78cqi);
+  max-height: 100%;
+  min-height: 0;
+  padding: var(--kc-pad);
+  overflow-y: auto;
+  border-radius: var(--radius-card-lg);
+  background: rgb(255 255 255 / 0.94);
+  font-family: var(--font-anuphan), sans-serif;
+}
+
+.results .top5 {
+  flex: none;
+  overflow: visible;
+}
+
+.results .actions {
+  justify-content: center;
+}
+
+.misses {
+  text-align: left;
+  font-size: var(--kc-fs-body);
+}
+
+.misses h3 {
+  margin: 0 0 4px;
+  font-size: var(--kc-fs-head);
+}
+
+.misses ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.misses li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
 /* Upright phone: the two halves stack. */
 @container kcstage (aspect-ratio < 1) {
   .lobby {
@@ -344,5 +582,22 @@
 
   .code {
     font-size: 13cqi;
+  }
+
+  .quiz {
+    flex-direction: column;
+  }
+
+  .side {
+    flex: 0 0 auto;
+    max-height: 45%;
+  }
+
+  .clock {
+    font-size: 14cqi;
+  }
+
+  .results {
+    width: 100%;
   }
 }

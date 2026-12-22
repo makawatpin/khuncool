@@ -6,6 +6,8 @@ import { useAuth } from "@/lib/auth/AuthProvider";
 import GameShell from "../GameShell";
 import base from "../GameMaker.module.css";
 import LiveLobby from "./LiveLobby";
+import LiveQuizStage from "./LiveQuizStage";
+import LiveResults from "./LiveResults";
 import LiveSetup from "./LiveSetup";
 import styles from "./Live.module.css";
 import { useHostRoom } from "./useHostRoom";
@@ -38,6 +40,10 @@ export default function LiveHost({ set, onEdit }: { set: ActivitySet; onEdit(): 
     body = (
       <GameShell title={room.title || "ห้องเกมสด"} icon="📱" theme={room.game}>
         {room.phase === "lobby" && <LiveLobby room={room} names={host.names} busy={busy} onCommand={host.send} />}
+        {room.game === "quiz" && (room.phase === "question" || room.phase === "reveal") && (
+          <LiveQuizStage room={room} names={host.names} offset={host.offset} busy={busy} onCommand={host.send} />
+        )}
+        {room.phase === "finished" && <LiveResults room={room} names={host.names} busy={busy} onCommand={host.send} />}
       </GameShell>
     );
   } else if (existing) {
@@ -67,6 +73,18 @@ export default function LiveHost({ set, onEdit }: { set: ActivitySet; onEdit(): 
         <button type="button" className={base.btnBack} onClick={onEdit}>
           <span aria-hidden="true">‹</span> แก้ชุดนี้
         </button>
+        {room && room.phase !== "lobby" && room.phase !== "finished" && (
+          <button
+            type="button"
+            className={base.btnGhost}
+            disabled={busy}
+            onClick={() => {
+              if (window.confirm("ปิดห้องตอนนี้เลยไหม เกมยังไม่จบ คะแนนจะหายไป")) void host.send("close");
+            }}
+          >
+            ปิดห้อง
+          </button>
+        )}
         {room && !host.live && <p className={styles.slow}>เชื่อมต่อแบบสำรอง หน้าจออัปเดตทุก 3 วินาที</p>}
       </div>
       {error && (
