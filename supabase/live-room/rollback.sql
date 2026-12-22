@@ -4,6 +4,7 @@ select cron.unschedule(jobid) from cron.job where jobname = 'kc-live-purge';
 begin;
 drop policy if exists "listen to open live rooms" on realtime.messages;
 drop function if exists
+  public.kc_live_look(uuid, text), public.kc_live_tap(uuid, text, integer, uuid, text, text),
   public.kc_live_purge(), public.kc_live_topic_open(text), public.kc_live_rows(uuid, integer, uuid),
   public.kc_live_match(uuid, text, integer, uuid, text, text, boolean, integer),
   public.kc_live_answer(uuid, text, integer, integer), public.kc_live_player(uuid, text),

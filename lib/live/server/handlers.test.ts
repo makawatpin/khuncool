@@ -47,6 +47,10 @@ function deps(over: Partial<LiveStore> = {}, more: Partial<LiveDeps> = {}): Live
       return { room: current, player };
     },
     answer: log("answer", { ok: true, host_topic: "T-host" }),
+    look: async (args) => {
+      calls.push({ name: "look", args });
+      return { room: current, player, players: [player], answers: [], matches: [] as MatchRow[] };
+    },
     match: log("match", { correct: true, score: 100, done: false, host_topic: "T-host" }),
     rows: async () => ({ players: [player], answers: [], matches: [] as MatchRow[] }),
     ...over,
@@ -215,20 +219,21 @@ describe("playing", () => {
     expect(r).toEqual({ status: 200, body: { ok: true } });
     expect(sent).toEqual([{ topic: "T-host", event: "changed", payload: {} }]);
   });
-  it("compares the cards on the server", async () => {
-    current = race();
-    const send = (left: string, right: string) => h.match(post({ playNo: 1, attempt: ATTEMPT, left, right }, phone), deps());
-    await send("l1", "r1");
-    await send("l1", "r2");
-    const args = calls.filter((c) => c.name === "match").map((c) => c.args as { correct: boolean; total: number });
-    expect(args.map((a) => a.correct)).toEqual([true, false]);
-    expect(args[0].total).toBe(3);
+  it("passes a tap on in one call, with the token hashed", async () => {
+    const r = await h.match(post({ playNo: 1, attempt: ATTEMPT, left: "l1", right: "r1" }, phone), deps());
+    expect(r.status).toBe(200);
+    expect(calls).toEqual([
+      { name: "match", args: { player: PLAYER, tokenHash: expect.stringMatching(/^[0-9a-f]{64}$/), playNo: 1, attempt: ATTEMPT, left: "l1", right: "r1" } },
+    ]);
   });
-  it("refuses cards of different rounds without counting a miss", async () => {
-    current = race();
-    const r = await h.match(post({ playNo: 1, attempt: ATTEMPT, left: "l1", right: "r3" }, phone), deps());
+  it("answers 400 to cards that do not belong together at all", async () => {
+    const r = await h.match(post({ playNo: 1, attempt: ATTEMPT, left: "l1", right: "r3" }, phone), deps({ match: async () => ({ error: "invalid" }) }));
     expect(r.status).toBe(400);
-    expect(calls.some((c) => c.name === "match")).toBe(false);
+  });
+  it("reads a phone's screen in one call", async () => {
+    const r = await h.getState(new Request("http://x/api", { headers: phone }), deps());
+    expect(r.status).toBe(200);
+    expect(calls.map((c) => c.name)).toEqual(["look"]);
   });
   it("tells the teacher about a finished board, not about every pair", async () => {
     current = race();
@@ -243,7 +248,7 @@ describe("playing", () => {
     expect(sent).toEqual([{ topic: "T-host", event: "name", payload: { playerId: PLAYER, name: "ฟ้า" } }]);
   });
   it.each([["removed", 403], ["bad_token", 401], ["closed", 410]])("maps %s to %i", async (error, status) => {
-    const d = deps({ player: async () => ({ error }) });
+    const d = deps({ look: async () => ({ error }) });
     expect((await h.getState(new Request("http://x", { headers: phone }), d)).status).toBe(status);
   });
 });

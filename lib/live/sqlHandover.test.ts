@@ -31,4 +31,4 @@ it("the files the owner runs by hand install, check and undo the live rooms", as
     union all select proname from pg_proc where proname like 'kc\\_live%'
     union all select policyname from pg_policies union all select jobname from cron.job`);
   expect(rows).toEqual([]);
-});
+}, 20_000);

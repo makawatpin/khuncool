@@ -7,8 +7,9 @@ export type QuizSettings = { count: number; seconds: 10 | 20 | 30 };
 export type MatchingSettings = { count: number; minutes: 1 | 2 | 3 | 5 };
 
 export type LiveQuestion = { prompt: string; choices: string[]; correctIndex: number };
-/** One word pair. `left` and `right` are random card ids, so the ids alone never give a pair away. */
-export type LivePair = { left: string; right: string; a: string; b: string };
+/** One word pair. `left` and `right` are random card ids, so the ids alone never give a pair away.
+ *  `accepts` lists every right card that counts as correct for `left`; it stays on the server. */
+export type LivePair = { left: string; right: string; a: string; b: string; accepts?: string[] };
 
 export type LiveContent =
   | { game: "quiz"; questions: LiveQuestion[] }

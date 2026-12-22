@@ -206,6 +206,11 @@ it("keeps the student functions from the public key", async () => {
   await expect(db.query("select kc_live_join('123456', 'x')")).rejects.toThrow(/permission denied/);
 });
 
+it("keeps the one-call functions from the public key", async () => {
+  await db.exec("set local role anon");
+  await expect(db.query("select kc_live_look(gen_random_uuid(), 'x')")).rejects.toThrow(/permission denied/);
+});
+
 describe("reading a room's rows", () => {
   type Rows = { players: { id: string }[]; answers: { player_id: string }[]; matches: { player_id: string }[] };
   const rows = (r: Room, play: number, only: string | null) => call<Rows>(db, "kc_live_rows($1,$2,$3)", [r.room, play, only]);
@@ -230,5 +235,61 @@ describe("reading a room's rows", () => {
     expect(own.players).toHaveLength(2);
     expect(own.answers.map((a) => a.player_id)).toEqual([p.id]);
     expect(JSON.stringify(own)).not.toContain("token");
+  });
+});
+
+describe("one call per phone request", () => {
+  const see = (p: Player, hash = p.hash) => call(db, "kc_live_look($1,$2)", [p.id, hash]);
+  const tap = (p: Player, left: string, right: string, attempt = randomUUID(), hash = p.hash) =>
+    call(db, "kc_live_tap($1,$2,$3,$4,$5,$6)", [p.id, hash, 1, attempt, left, right]);
+
+  it("looks up the player and the rows together", async () => {
+    const { r, p } = await quizRunning();
+    const q = await enter(r);
+    await answer(p, 0, 0);
+    await answer(q, 0, 1);
+    const seen = await see(p);
+    const who = await look(p);
+    expect(seen.room).toEqual(who.room);
+    expect((seen.player as { id: string }).id).toBe(p.id);
+    expect(seen.players).toHaveLength(2);
+    expect((seen.answers as { player_id: string }[]).map((a) => a.player_id)).toEqual([p.id]);
+    expect(seen.matches).toEqual([]);
+  });
+  it("passes on why a player may not look", async () => {
+    const { r, p } = await quizRunning();
+    expect(await see(p, "wrong")).toEqual({ error: "bad_token" });
+    await command(r, "close");
+    expect(await see(p)).toEqual({ error: "closed" });
+  });
+  it("judges a tap by the pair's accepted cards", async () => {
+    const { p } = await raceRunning();
+    expect(await tap(p, "l1", "r2")).toMatchObject({ correct: false, score: 0 });
+    expect(await tap(p, "l1", "r1")).toMatchObject({ correct: true, score: 100, done: false });
+    expect(await tap(p, "l2", "r2")).toMatchObject({ correct: true, score: 200, done: true });
+  });
+  it("lets equal meanings swap", async () => {
+    const { r, p } = await raceRunning();
+    await db.query("update kc_live_rooms set content = jsonb_set(jsonb_set(content, '{rounds,0,0,accepts}', '[\"r1\",\"r2\"]'), '{rounds,0,1,accepts}', '[\"r1\",\"r2\"]') where id = $1", [r.room]);
+    expect(await tap(p, "l1", "r2")).toMatchObject({ correct: true });
+    expect(await tap(p, "l2", "r1")).toMatchObject({ correct: true, done: true });
+  });
+  it("counts a tap sent twice once", async () => {
+    const { p } = await raceRunning();
+    const attempt = randomUUID();
+    await tap(p, "l1", "r1", attempt);
+    expect(await tap(p, "l1", "r1", attempt)).toMatchObject({ correct: true, score: 100 });
+  });
+  it("refuses cards that are not a left and a right of one round, without a penalty", async () => {
+    const { p } = await raceRunning();
+    await tap(p, "l1", "r1");
+    for (const [left, right] of [["l2", "nope"], ["l2", "l1"], ["r2", "l2"]]) expect(await tap(p, left, right)).toEqual({ error: "invalid" });
+    expect((await player(p)).score).toBe(100);
+  });
+  it("refuses a wrong token, and a tap in a quiz", async () => {
+    const { p } = await raceRunning();
+    expect(await tap(p, "l1", "r1", randomUUID(), "wrong")).toEqual({ error: "bad_token" });
+    const quiz = await quizRunning();
+    expect(await tap(quiz.p, "l1", "r1")).toEqual({ error: "bad_phase" });
   });
 });

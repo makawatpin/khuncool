@@ -1,9 +1,9 @@
 import "server-only";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { seatStatus } from "../capacity";
-import { buildContent, checkPair, cleanName, parseOpenInput } from "../content";
+import { buildContent, cleanName, parseOpenInput } from "../content";
 import { LIVE_CAPACITY, ROOM_MAX, type LiveContent, type LiveGame, type LivePhase, type OpenInput } from "../types";
-import { toHostView, toPlayerView, type AnswerRow, type HostView, type MatchRow, type PlayerRow, type RoomRow } from "../views";
+import { toHostView, toPlayerView, type AnswerRow, type HostView, type MatchRow, type PlayerRow, type PlayerView, type RoomRow } from "../views";
 
 /*
  * What each /api/live route does, with the database, Realtime and the clock
@@ -15,6 +15,7 @@ import { toHostView, toPlayerView, type AnswerRow, type HostView, type MatchRow,
 
 export type Failure = { error: string; left?: number };
 type OrFailure<T> = Promise<T | Failure>;
+type Rows = { players: PlayerRow[]; answers: AnswerRow[]; matches: MatchRow[] };
 
 export type LiveStore = {
   usedSeats(): Promise<number>;
@@ -43,10 +44,10 @@ export type LiveStore = {
     attempt: string;
     left: string;
     right: string;
-    correct: boolean;
-    total: number;
   }): OrFailure<{ correct: boolean; score: number; done: boolean; host_topic: string }>;
-  rows(args: { room: string; playNo: number; player: string | null }): Promise<{ players: PlayerRow[]; answers: AnswerRow[]; matches: MatchRow[] }>;
+  /** `player` and that player's `rows` in one call, for a phone's screen. */
+  look(args: { player: string; tokenHash: string }): OrFailure<{ room: RoomRow; player: PlayerRow } & Rows>;
+  rows(args: { room: string; playNo: number; player: string | null }): Promise<Rows>;
 };
 export type Broadcast = (topic: string, event: "changed" | "name" | "names-please", payload: Record<string, unknown>) => Promise<void>;
 export type LiveDeps = {
@@ -121,9 +122,9 @@ async function hostView(room: RoomRow, deps: LiveDeps): Promise<HostView> {
   return toHostView(room, players, answers, matches, deps.now());
 }
 
-async function playerView(room: RoomRow, me: PlayerRow, deps: LiveDeps) {
-  const { players, answers, matches } = await deps.store.rows({ room: room.id, playNo: room.play_no, player: me.id });
-  return toPlayerView(room, me, players, answers, matches, deps.now());
+async function lookAt(me: { player: string; tokenHash: string }, deps: LiveDeps): Promise<PlayerView | Failure> {
+  const seen = await deps.store.look(me);
+  return failed(seen) ? seen : toPlayerView(seen.room, seen.player, seen.players, seen.answers, seen.matches, deps.now());
 }
 
 /* ---------------------------------------------------------------- teacher */
@@ -215,16 +216,15 @@ export async function join(request: Request, deps: LiveDeps): Promise<Reply> {
   const joined = await deps.store.join({ code: body.code, tokenHash: hash(token) });
   if (failed(joined)) return fail(joined.error);
   await tell(deps, joined.host_topic, "name", { playerId: joined.player_id, name });
-  const who = await deps.store.player({ player: joined.player_id, tokenHash: hash(token) });
-  if (failed(who)) return fail(who.error);
-  return ok({ playerId: joined.player_id, token, state: await playerView(who.room, who.player, deps) });
+  const state = await lookAt({ player: joined.player_id, tokenHash: hash(token) }, deps);
+  return failed(state) ? fail(state.error) : ok({ playerId: joined.player_id, token, state });
 }
 
 export async function getState(request: Request, deps: LiveDeps): Promise<Reply> {
   const me = phone(request);
   if (!me) return fail("bad_token");
-  const who = await deps.store.player(me);
-  return failed(who) ? fail(who.error) : ok(await playerView(who.room, who.player, deps));
+  const state = await lookAt(me, deps);
+  return failed(state) ? fail(state.error) : ok(state);
 }
 
 export async function answer(request: Request, deps: LiveDeps): Promise<Reply> {
@@ -243,21 +243,7 @@ export async function match(request: Request, deps: LiveDeps): Promise<Reply> {
   if (!me) return fail("bad_token");
   const body = await readJson(request);
   if (!body || !isIndex(body.playNo) || !isUuid(body.attempt) || !isCardId(body.left) || !isCardId(body.right)) return fail("invalid");
-  const who = await deps.store.player(me);
-  if (failed(who)) return fail(who.error);
-  if (who.room.content.game !== "matching") return fail("bad_phase");
-  const { rounds } = who.room.content;
-  const correct = checkPair(rounds, body.left, body.right);
-  if (correct === null) return fail("invalid");
-  const result = await deps.store.match({
-    ...me,
-    playNo: body.playNo,
-    attempt: body.attempt,
-    left: body.left,
-    right: body.right,
-    correct,
-    total: rounds.flat().length,
-  });
+  const result = await deps.store.match({ ...me, playNo: body.playNo, attempt: body.attempt, left: body.left, right: body.right });
   if (failed(result)) return fail(result.error);
   // The teacher's screen reads progress every second; only a finished board is worth a message.
   if (result.done) await tell(deps, result.host_topic, "changed", {});

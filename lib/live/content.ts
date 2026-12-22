@@ -90,21 +90,12 @@ export function buildContent(input: OpenInput, rng: () => number): LiveContent |
 
   const nextId = cardIds(rng);
   const picked = uniquePrompts(order).slice(0, input.settings.count);
-  const rounds = makeRounds(picked, PAIRS_PER_ROUND, rng).map((round) =>
-    round.map((item) => ({ left: nextId(), right: nextId(), a: item.a, b: item.b })),
-  );
+  const rounds = makeRounds(picked, PAIRS_PER_ROUND, rng).map((round) => {
+    const pairs = round.map((item) => ({ left: nextId(), right: nextId(), a: item.a, b: item.b }));
+    // Two words with one meaning may take each other's card.
+    return pairs.map((pair) => ({ ...pair, accepts: pairs.filter((other) => sameAnswer(other, pair)).map((other) => other.right) }));
+  });
   return { game: "matching", rounds };
-}
-
-/** Whether two cards go together. Null when they are not a left and a right card of one round. */
-export function checkPair(rounds: LivePair[][], left: string, right: string): boolean | null {
-  for (const round of rounds) {
-    const x = round.find((pair) => pair.left === left);
-    const y = round.find((pair) => pair.right === right);
-    if (x && y) return x === y || sameAnswer(x, y) || samePrompt(x, y);
-    if (x || y) return null;
-  }
-  return null;
 }
 
 /** A student's display name, or null when blank, too long or not text. */

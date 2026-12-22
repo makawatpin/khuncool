@@ -4,7 +4,7 @@ import { NextResponse } from "next/server";
 import { createServiceRoleClient } from "@/lib/supabase/serviceClient";
 import type { Broadcast, LiveDeps, LiveStore, Reply } from "./handlers";
 
-/** The database functions of 20261222100000_create_kc_live.sql. */
+/** The database functions of 20261222100000_create_kc_live.sql and 20261222110000_kc_live_fewer_calls.sql. */
 function createLiveStore(): LiveStore {
   const supabase = createServiceRoleClient();
   const rpc = async <T>(name: string, args: Record<string, unknown> = {}): Promise<T> => {
@@ -33,18 +33,17 @@ function createLiveStore(): LiveStore {
     touchHost: (owner) => rpc("kc_live_touch_host", { p_owner: owner }),
     join: (a) => rpc("kc_live_join", { p_code: a.code, p_token_hash: a.tokenHash }),
     player: (a) => rpc("kc_live_player", { p_player: a.player, p_token_hash: a.tokenHash }),
+    look: (a) => rpc("kc_live_look", { p_player: a.player, p_token_hash: a.tokenHash }),
     answer: (a) =>
       rpc("kc_live_answer", { p_player: a.player, p_token_hash: a.tokenHash, p_question: a.question, p_choice: a.choice }),
     match: (a) =>
-      rpc("kc_live_match", {
+      rpc("kc_live_tap", {
         p_player: a.player,
         p_token_hash: a.tokenHash,
         p_play_no: a.playNo,
         p_attempt: a.attempt,
         p_left: a.left,
         p_right: a.right,
-        p_correct: a.correct,
-        p_total: a.total,
       }),
     rows: (a) => rpc("kc_live_rows", { p_room: a.room, p_play_no: a.playNo, p_player: a.player }),
   };

@@ -5,7 +5,7 @@ import { PGlite } from "@electric-sql/pglite";
 
 /*
  * A real Postgres running inside the test process, with the live-room
- * migration applied. Only what Supabase itself provides is stubbed: its
+ * migrations applied. Only what Supabase itself provides is stubbed: its
  * roles, auth.users, and the realtime table and helper the policy refers to.
  */
 const SUPABASE_STUBS = `
@@ -24,12 +24,14 @@ const SUPABASE_STUBS = `
     as $$ select nullif(current_setting('realtime.topic', true), '') $$;
 `;
 
-const MIGRATION = path.resolve(import.meta.dirname, "../supabase/migrations/20261222100000_create_kc_live.sql");
+const MIGRATIONS = ["20261222100000_create_kc_live.sql", "20261222110000_kc_live_fewer_calls.sql"].map((file) =>
+  path.resolve(import.meta.dirname, "../supabase/migrations", file),
+);
 
 export async function openLiveDb(): Promise<PGlite> {
   const db = new PGlite();
   await db.exec(SUPABASE_STUBS);
-  await db.exec(readFileSync(MIGRATION, "utf8"));
+  for (const file of MIGRATIONS) await db.exec(readFileSync(file, "utf8"));
   return db;
 }
 

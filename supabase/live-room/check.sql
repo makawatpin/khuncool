@@ -9,7 +9,7 @@ r(role) as (values ('anon'), ('authenticated'))
 select '1 ตารางครบ 4' as item,
   case when (select count(*) from t where to_regclass('public.' || name) is not null) = 4 then 'ผ่าน' else 'ไม่ผ่าน' end as result
 union all
-select '2 ฟังก์ชันครบ 14', case when (select count(*) from f) = 14 then 'ผ่าน' else 'ไม่ผ่าน' end
+select '2 ฟังก์ชันครบ 16', case when (select count(*) from f) = 16 then 'ผ่าน' else 'ไม่ผ่าน' end
 union all
 select '3 ตารางเปิด RLS ครบ', case when (
   select count(*) from pg_class c join pg_namespace n on n.oid = c.relnamespace

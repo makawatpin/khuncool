@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildContent, checkPair, cleanName, liveMissing, parseOpenInput } from "./content";
+import { buildContent, cleanName, liveMissing, parseOpenInput } from "./content";
 import type { LiveContent, OpenInput } from "./types";
 
 type Item = { a: string; b: string };
@@ -61,22 +61,15 @@ describe("matching content", () => {
   });
 });
 
-describe("checkPair", () => {
-  const made = [
-    [
-      { left: "l1", right: "r1", a: "big", b: "ใหญ่" },
-      { left: "l2", right: "r2", a: "large", b: "ใหญ่" },
-      { left: "l3", right: "r3", a: "small", b: "เล็ก" },
-    ],
-    [{ left: "l4", right: "r4", a: "huge", b: "ใหญ่" }],
-  ];
-  it("accepts the item's own card", () => expect(checkPair(made, "l3", "r3")).toBe(true));
-  it("accepts swapped cards with equal meanings", () => expect(checkPair(made, "l1", "r2")).toBe(true));
-  it("rejects a wrong meaning", () => expect(checkPair(made, "l1", "r3")).toBe(false));
-  it("is null across rounds", () => expect(checkPair(made, "l1", "r4")).toBeNull());
-  it("is null for unknown or same-side cards", () => {
-    expect(checkPair(made, "l1", "nope")).toBeNull();
-    expect(checkPair(made, "l1", "l2")).toBeNull();
+describe("which cards a pair accepts", () => {
+  const made = rounds(buildContent(matching([item("big", "ใหญ่"), item("large", "ใหญ่ "), item("small", "เล็ก"), item("tiny", "จิ๋ว")], 4), Math.random)).flat();
+  const of = (a: string) => made.find((p) => p.a === a)!;
+  it("takes only its own card when the meaning is unique", () => expect(of("small").accepts).toEqual([of("small").right]));
+  it("takes either card of two equal meanings", () =>
+    expect([...of("big").accepts!].sort()).toEqual([of("big").right, of("large").right].sort()));
+  it("never accepts a card of another round", () => {
+    const same = rounds(buildContent(matching(many(8).map((x) => item(x.a, "เหมือนกัน")), 8), Math.random));
+    for (const round of same) for (const pair of round) expect(pair.accepts!.every((id) => round.some((p) => p.right === id))).toBe(true);
   });
 });
 
