@@ -176,7 +176,7 @@ export default function QuestionSetPicker({
                 จัดการชุดคำถามทั้งหมด
               </Link>
               <p className="mt-2 text-center text-[11px] leading-relaxed text-ink-faint">
-                📝 ชุดคำถามใช้ได้ทั้งสุ่มคำถามหน้าชั้นและกระดานป้ายปริศนา
+                📝 ใช้ได้กับสุ่มคำถาม ป้ายปริศนา ปาโป่ง และแข่งทีมผ่านด่าน
               </p>
             </div>
           </div>

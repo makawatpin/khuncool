@@ -126,7 +126,7 @@ export default function QuestionSetsApp({ embedded = false }: { embedded?: boole
             ชุดคำถามของฉัน
           </h1>
           <p className="mt-1 max-w-2xl text-sm leading-relaxed text-ink-secondary">
-            เก็บคำถามไว้เป็นชุด แล้วเรียกใช้กับสุ่มคำถามหน้าชั้นและกระดานป้ายปริศนาได้ทันที
+            เก็บคำถามไว้เป็นชุด แล้วเรียกใช้กับสุ่มคำถาม ป้ายปริศนา ปาโป่ง และแข่งทีมผ่านด่านได้ทันที
           </p>
         </div>
         <button
@@ -298,6 +298,8 @@ export default function QuestionSetsApp({ embedded = false }: { embedded?: boole
           {[
             ["🎯 สุ่มคำถามหน้าชั้น", embedded ? "/app/questions" : "/random-question"],
             ["🎁 กระดานป้ายปริศนา", embedded ? "/app/mystery" : "/mystery-board"],
+            ["🎈 ปาโป่งงานวัด", embedded ? "/app/balloon-darts" : "/balloon-darts"],
+            ["🏃 แข่งทีมผ่านด่าน", embedded ? "/app/team-obby" : "/team-obby"],
           ].map(([label, href]) => (
             <Link
               key={href}
@@ -308,17 +310,17 @@ export default function QuestionSetsApp({ embedded = false }: { embedded?: boole
             </Link>
           ))}
         </div>
-        <p className="mt-3 text-sm leading-relaxed text-ink-secondary">
-          อยากเล่นเป็นเกมจับคู่หรือตอบคำถาม →{" "}
-          {embedded ? (
-            // Inside the app the game maker has its own /app page, so stay in the shell.
-            <Link href="/app/game-maker" className="font-semibold text-primary">สร้างเกมจากคำศัพท์ของครู</Link>
-          ) : (
-            <Link href="/game-maker" className="font-semibold text-primary">สร้างเกมจากคำศัพท์ของครู</Link>
-          )}
-        </p>
+        <div className="mt-4 rounded-card bg-surface-light px-4 py-3 text-sm leading-relaxed text-ink-secondary">
+          <strong className="text-ink">อยากให้เกมตรวจคำตอบให้เอง?</strong>{" "}
+          ชุดคำถามมีแต่คำถาม ครูเป็นคนฟังแล้วตัดสินเอง ถ้ามีคำตอบคู่กัน เช่น cat กับ แมว ให้ทำเป็นชุดกิจกรรมแทน
+          ใช้ได้กับเกมจับคู่ ตอบคำถาม บัตรคำ เรียงตัวอักษร แข่งทีมผ่านด่าน และเกม AR{" "}
+          {/* Inside the app the game maker has its own /app page, so stay in the shell. */}
+          <Link href={embedded ? "/app/game-maker" : "/game-maker"} className="font-semibold text-primary">
+            สร้างชุดกิจกรรม →
+          </Link>
+        </div>
         <p className="mt-3 text-xs leading-relaxed text-ink-muted">
-          เปิดเครื่องมือแล้วกดปุ่ม “📝 ชุดคำถาม” เพื่อเลือกชุดที่จะใช้ ·{" "}
+          เปิดเครื่องมือแล้วกดปุ่ม “📝 ชุดคำถาม” เพื่อเลือกชุดที่จะใช้ (แข่งทีมผ่านด่านเลือกในช่อง “คำถาม”) ·{" "}
           {embedded ? (
             // Leaves the app for a public page: a full load, see components/SiteOnly.tsx.
             <a href="/sets" className="font-semibold text-primary">ดูลิงก์ที่เคยแชร์ →</a>

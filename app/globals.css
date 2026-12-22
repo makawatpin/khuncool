@@ -1330,6 +1330,17 @@
   overflow-wrap: anywhere;
   margin-bottom: clamp(14px, 2.4vw, 26px);
 }
+/* Questions run longer than prizes: smaller type keeps the button on the stage. */
+.darts-ticket-text.is-long { font-size: clamp(18px, 3.2vw, 40px); line-height: 1.35; }
+.darts-ticket-text.is-xlong { font-size: clamp(14px, 1.9vw, 26px); line-height: 1.4; max-height: 9.8em; overflow-y: auto; }
+/* A phone's stage is about 180px tall: trim the card and let the question scroll. */
+@media (max-width: 640px) {
+  .darts-ticket:has(.is-long, .is-xlong) .darts-ticket-head { padding-block: 4px; }
+  .darts-ticket:has(.is-long, .is-xlong) .darts-ticket-body { padding: 8px 18px 12px; }
+  .darts-ticket-text:is(.is-long, .is-xlong) { max-height: 70px; margin-bottom: 8px; overflow-y: auto; }
+  .darts-ticket-text.is-long { font-size: 16px; }
+  .darts-ticket-text:is(.is-long, .is-xlong) + .darts-ticket-btn { padding-block: 5px; }
+}
 .darts-ticket-btn {
   border: 0;
   border-radius: 999px;

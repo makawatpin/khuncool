@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTrackToolUse } from "@/lib/trackToolEvent";
 import { useToolFullscreen } from "@/components/useToolFullscreen";
 import ClassroomRosterPicker from "@/components/ClassroomRosterPicker";
+import QuestionSetPicker from "@/components/QuestionSetPicker";
 import { useReportRaceBusy } from "@/components/support/RaceStateProvider";
 import {
   DEFAULT_PRIZES,
@@ -12,6 +13,7 @@ import {
   MIN_BALLOONS,
   buildBoard,
   parseItems,
+  shuffle,
   rollNumberItems,
   type Balloon,
 } from "./board";
@@ -293,6 +295,19 @@ export default function BalloonDartsApp() {
     setBoardKey((k) => k + 1);
     showToast(`ใช้รายชื่อห้อง ${roster.name}`);
   };
+  const pickQuestions = (set: { name: string; questions: string[] }) => {
+    if (!set.questions.length) return;
+    const fits = set.questions.length <= MAX_BALLOONS;
+    // A set can hold more than the board: draw at random so later questions get a turn.
+    const questions = fits ? set.questions : shuffle(set.questions).slice(0, MAX_BALLOONS);
+    applyItems(questions.join("\n"));
+    if (questions.length < MIN_BALLOONS) {
+      showToast(`ชุดนี้มี ${questions.length} ข้อ ต้องมีอย่างน้อย ${MIN_BALLOONS} ข้อ`);
+      return;
+    }
+    setBoardKey((k) => k + 1);
+    showToast(fits ? `ใช้ชุดคำถาม ${set.name}` : `สุ่มมา ${MAX_BALLOONS} ข้อจากชุด ${set.name}`);
+  };
   const fillRoll = () => {
     const from = parseInt(rollFrom, 10);
     const to = parseInt(rollTo, 10);
@@ -429,7 +444,13 @@ export default function BalloonDartsApp() {
                   {revealed.item.gold ? "🌟 ลูกโป่งทอง!" : "🎈 ปังแล้ว! ในลูกโป่งคือ"}
                 </div>
                 <div className="darts-ticket-body">
-                  <div className="darts-ticket-text">{revealed.item.text}</div>
+                  <div
+                    className={`darts-ticket-text ${
+                      revealed.item.text.length > 90 ? "is-xlong" : revealed.item.text.length > 32 ? "is-long" : ""
+                    }`}
+                  >
+                    {revealed.item.text}
+                  </div>
                   <button type="button" className="darts-ticket-btn" onClick={closeReveal} autoFocus>
                     {allDone ? "ดูสรุปผล" : "ปาลูกต่อไป"}
                   </button>
@@ -528,6 +549,11 @@ export default function BalloonDartsApp() {
                   🎁 ของรางวัลตัวอย่าง
                 </button>
                 <ClassroomRosterPicker onSelect={pickRoster} className={linkBtn} />
+                <QuestionSetPicker
+                  onSelect={pickQuestions}
+                  currentQuestions={itemsText === DEFAULT_PRIZES.join("\n") ? [] : items.map((i) => i.text)}
+                  className={linkBtn}
+                />
               </div>
             </div>
             <textarea
