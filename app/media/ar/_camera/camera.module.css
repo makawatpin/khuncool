@@ -1,0 +1,65 @@
+/* Camera check overlay. Sized from the .kc-stage container (cq units only). */
+
+.check {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  z-index: 3;
+}
+
+.silhouette {
+  position: absolute;
+  left: 50%;
+  top: 8cqh;
+  width: 26cqh;
+  height: 84cqh;
+  transform: translateX(-50%);
+  border: 0.5cqh dashed rgb(255 255 255 / 0.7);
+  border-radius: 13cqh 13cqh 4cqh 4cqh;
+  transition: border-color 200ms ease;
+}
+.silhouette[data-hint="ok"] { border-color: #3ddc97; border-style: solid; }
+
+.panel {
+  position: relative;
+  display: grid;
+  gap: 1.6cqh;
+  justify-items: center;
+  max-width: 70cqw;
+  padding: 3.5cqh 4cqw;
+  border-radius: 2.5cqh;
+  background: rgb(14 16 32 / 0.78);
+  color: #fff;
+  text-align: center;
+  backdrop-filter: blur(6px);
+}
+
+.title { margin: 0; font-size: 5cqh; }
+.line, .hint, .problem { margin: 0; font-size: 3.4cqh; line-height: 1.5; }
+.hint { font-weight: 700; font-size: 4.4cqh; }
+.hint[data-hint="ok"] { color: #3ddc97; }
+.hint[data-hint="tooClose"], .hint[data-hint="nobody"] { color: #ffd166; }
+.problem { color: #ffb3b3; }
+
+.primary, .secondary {
+  border: 0;
+  border-radius: 999px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.primary {
+  padding: 1.6cqh 4cqw;
+  font-size: 3.8cqh;
+  background: var(--color-primary);
+  color: #fff;
+}
+.primary:disabled { opacity: 0.5; cursor: default; }
+.secondary {
+  padding: 1cqh 2.4cqw;
+  font-size: 2.8cqh;
+  background: rgb(255 255 255 / 0.14);
+  color: #fff;
+}
+.privacy { margin: 0; font-size: 2.4cqh; opacity: 0.8; }

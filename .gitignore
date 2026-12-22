@@ -69,3 +69,6 @@ next-env.d.ts
 /promo/public/footage/
 /promo/public/music/
 /promo/public/sfx/
+
+# MediaPipe wasm, copied from node_modules on install (scripts/copy-mediapipe.mjs)
+/public/mediapipe/wasm/
