@@ -1,7 +1,7 @@
 /* Lean quiz stage. Everything sizes from the .kc-stage container (cq units). */
 
 .shell {
-  position: relative;
+  /* Position and size come from .kc-stage-body (absolute, inset 0); don't override them. */
   overflow: hidden;
   background: radial-gradient(120% 120% at 50% 0%, #20244a 0%, #0c0e1f 70%);
   color: #fff;
@@ -62,6 +62,7 @@
   padding: 1.6cqh 3cqw;
   border-radius: 2.4cqh;
   background: rgb(10 12 28 / 0.72);
+  color: #fff; /* site h2 colour is dark ink */
   text-align: center;
   line-height: 1.25;
   text-wrap: balance;
@@ -217,7 +218,7 @@
   z-index: 2;
   background: rgb(10 12 28 / 0.6);
 }
-.summaryTitle { margin: 0; font-size: 7cqh; }
+.summaryTitle { margin: 0; font-size: 7cqh; color: #fff; }
 .podium { margin: 0; padding: 0; list-style: none; display: grid; gap: 1.4cqh; min-width: 50cqw; }
 .podiumRow {
   display: flex;

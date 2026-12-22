@@ -35,7 +35,7 @@
   backdrop-filter: blur(6px);
 }
 
-.title { margin: 0; font-size: 5cqh; }
+.title { margin: 0; font-size: 5cqh; color: #fff; }
 .line, .hint, .problem { margin: 0; font-size: 3.4cqh; line-height: 1.5; }
 .hint { font-weight: 700; font-size: 4.4cqh; }
 .hint[data-hint="ok"] { color: #3ddc97; }
