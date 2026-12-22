@@ -28,6 +28,7 @@ import "@fontsource/ibm-plex-mono/latin-500.css";
 import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import SiteAnalytics from "@/components/SiteAnalytics";
 import SiteOnly from "@/components/SiteOnly";
 import {
   AccountSheetProvider,
@@ -52,7 +53,6 @@ export const viewport: Viewport = {
   interactiveWidget: "resizes-visual",
 };
 
-const GA_ID = process.env.NEXT_PUBLIC_GA_ID;
 const GSC_VERIFICATION = process.env.NEXT_PUBLIC_GSC_VERIFICATION;
 
 export const metadata: Metadata = {
@@ -73,28 +73,8 @@ export default function RootLayout({
       lang="th"
       className="h-full antialiased"
     >
-      <head>
-        {/* GA4. Absent unless NEXT_PUBLIC_GA_ID is set, so local runs and
-            previews stay out of the reporting. Client-side navigations are
-            counted by GA4's enhanced measurement (History events) rather than
-            a router listener here. */}
-        {GA_ID && (
-          <>
-            <Script
-              async
-              src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`}
-              strategy="afterInteractive"
-            />
-            <Script id="ga4-init" strategy="afterInteractive">
-              {`window.dataLayer = window.dataLayer || [];
-function gtag(){dataLayer.push(arguments);}
-gtag('js', new Date());
-gtag('config', '${GA_ID}');`}
-            </Script>
-          </>
-        )}
-      </head>
       <body className="min-h-full flex flex-col">
+        <SiteAnalytics />
         {/* Skip past the site navigation.
             ------------------------------
             Measured on the games: reaching a game's own start button took 27
@@ -121,8 +101,8 @@ gtag('config', '${GA_ID}');`}
           <AccountSheetProvider>
             <SupportSheetProvider>
               {/* AdSense, header and footer belong to the public site only:
-                  the teacher web app under /app has its own shell and no ads
-                  (see components/SiteOnly.tsx). */}
+                  the teacher web app under /app has its own shell and no ads,
+                  and neither do the live rooms under /live (see components/SiteOnly.tsx). */}
               <SiteOnly>
                 <Script
                   async
