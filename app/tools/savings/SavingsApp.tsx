@@ -1162,11 +1162,13 @@ export default function SavingsApp() {
         </button>
       </div>
 
-      <SaveScopeNote variant="mobile" />
+      <div className="lg:hidden">
+        <SaveScopeNote variant="mobile" />
+      </div>
 
       {/* Mobile summary card */}
       <div
-        className="mb-3.5 rounded-2xl p-4 text-white md:hidden"
+        className="mb-3.5 rounded-2xl p-4 text-white lg:hidden"
         style={{ background: "linear-gradient(135deg,#7A3D0B,#E0A400)" }}
       >
         <div className="text-[12.5px] text-[#FBE7C6]">ยอดออมรวมทั้งห้อง</div>
@@ -1227,7 +1229,7 @@ export default function SavingsApp() {
         </div>
       </div>
 
-      <div className="md:grid md:grid-cols-[1fr_320px] md:items-start md:gap-7">
+      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start lg:gap-7">
         <div>
           {/* Desktop header row: date, room, import/export, history, help, fullscreen */}
           <div className="mb-3.5 hidden flex-wrap items-center gap-2 md:flex">
@@ -1376,12 +1378,12 @@ export default function SavingsApp() {
               </div>
               <div className="text-[14.5px] font-bold">ยังไม่มีรายชื่อนักเรียน</div>
               <div className="mt-1.5 text-xs leading-[1.65] text-[#8A5A1A] md:mt-[7px] md:text-[13.5px]">
-                <span className="md:hidden">
+                <span className="lg:hidden">
                   เพิ่มชื่อ หรือวางรายชื่อทั้งห้องด้านล่าง
                   <br />
                   แล้วเริ่มบันทึกการออมได้เลย
                 </span>
-                <span className="hidden md:inline">
+                <span className="hidden lg:inline">
                   เพิ่มชื่อ หรือวางรายชื่อทั้งห้องที่กล่องทางขวา
                   <br />
                   แล้วเริ่มบันทึกการออมได้เลย
@@ -1457,7 +1459,7 @@ export default function SavingsApp() {
         </div>
 
         {/* Sidebar (desktop) */}
-        <div className="hidden md:block">
+        <div className="hidden lg:block">
           <div
             className="mb-3.5 rounded-[18px] p-[22px] text-white"
             style={{ background: "linear-gradient(135deg,#7A3D0B,#E0A400)" }}
@@ -1538,7 +1540,7 @@ export default function SavingsApp() {
       </div>
 
       {/* Manage names (mobile) */}
-      <div className="mt-3.5 rounded-2xl border border-[#E5E8EE] bg-surface-light p-[15px] md:hidden">
+      <div className="mt-3.5 rounded-2xl border border-[#E5E8EE] bg-surface-light p-[15px] lg:hidden">
         <div className="mb-2.5 flex items-center justify-between">
           <span className="text-sm font-bold">รายชื่อนักเรียน ({total})</span>
           <span

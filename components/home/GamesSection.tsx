@@ -1,21 +1,32 @@
 import Image from "next/image";
 import Link from "@/components/SiteLink";
-import { GAMES } from "./data";
+import { GAMES, SUBJECT_LINKS } from "./data";
 
 /** Learning games: a swipeable row on phones, a grid from tablet up. */
 export default function GamesSection() {
   return (
-    <section className="pb-1 pt-6 md:px-6 md:pt-[34px] lg:px-8 lg:pt-11">
-      <div className="mb-3 flex items-baseline justify-between px-4 md:mb-4 md:px-0 lg:mb-[18px]">
-        <h2 className="m-0 text-[19px] font-bold md:text-[21px] lg:text-2xl">
+    <section className="pb-1 pt-3 md:px-6 md:pt-4 lg:px-8 lg:pt-5">
+      <div className="mb-1.5 flex items-center justify-between px-4 md:mb-2.5 md:px-0 lg:mb-[18px]">
+        <h2 className="m-0 text-white text-[19px] font-bold md:text-[21px] lg:text-2xl">
           เกมการเรียนรู้ เปิดเล่นได้เลย
         </h2>
         <Link
           href="/media"
-          className="flex-none text-[12.5px] font-semibold text-primary md:text-[13.5px] lg:text-sm"
+          className="flex min-h-11 flex-none items-center text-[13.5px] font-semibold text-[#D9DCFF] md:text-[13.5px] lg:text-sm"
         >
           ทั้งหมด ›
         </Link>
+      </div>
+      <div className="mb-3 grid grid-cols-3 gap-2 px-4 md:mb-4 md:grid-cols-6 md:gap-3.5 md:px-0">
+        {SUBJECT_LINKS.map((l) => (
+          <Link
+            key={l.href}
+            href={l.href}
+            className="flex min-h-11 items-center justify-center whitespace-nowrap rounded-[10px] bg-white px-1 text-[14px] font-semibold text-primary-hover no-underline hover:bg-[#EFF0FE] md:text-[15px]"
+          >
+            {l.label}
+          </Link>
+        ))}
       </div>
       <div className="flex snap-x gap-2.5 overflow-x-auto px-4 pb-2 [scrollbar-width:none] md:grid md:grid-cols-3 md:gap-3.5 md:overflow-visible md:px-0 md:pb-0 lg:grid-cols-6 lg:gap-3.5 [&::-webkit-scrollbar]:hidden">
         {GAMES.map((g) => (

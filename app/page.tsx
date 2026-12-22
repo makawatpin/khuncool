@@ -1,17 +1,15 @@
 import type { Metadata } from "next";
 import CookieConsent from "@/components/CookieConsent";
 import OfflineIndicator from "@/components/OfflineIndicator";
+import Zone from "@/components/home/Zone";
 import HeroSection from "@/components/home/HeroSection";
-import ArticlesSection from "@/components/home/ArticlesSection";
-import PopularToolsSection from "@/components/home/PopularToolsSection";
+import TasksSection from "@/components/home/TasksSection";
 import SupportStrip from "@/components/support/SupportStrip";
 import SeasonalSpotlight from "@/components/home/SeasonalSpotlight";
-import MomentsSection from "@/components/home/MomentsSection";
 import GamesSection from "@/components/home/GamesSection";
+import ArticlesSection from "@/components/home/ArticlesSection";
 import AdSlot from "@/components/home/AdSlot";
 import AffiliateProductsSection from "@/components/home/AffiliateProductsSection";
-import AppsSection from "@/components/home/AppsSection";
-import SeoHubSection from "@/components/home/SeoHubSection";
 
 // The seasonal spotlight is chosen by date at render time, so the otherwise
 // static page is rebuilt hourly to roll over at midnight.
@@ -79,25 +77,38 @@ const jsonLd = {
 
 export default function Home() {
   return (
-    <main className="flex-1 w-full max-w-[1160px] mx-auto bg-white">
+    <main className="w-full flex-1 bg-white">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      <HeroSection />
-      <PopularToolsSection />
-      <div className="px-4 pb-2 md:px-6 lg:px-8">
-        <SupportStrip />
-      </div>
-      <SeasonalSpotlight />
-      <MomentsSection />
-      <GamesSection />
-      <ArticlesSection />
-      <AppsSection />
-      <AdSlot />
-      <AffiliateProductsSection />
-      <SeoHubSection />
+      <Zone tint="hero" hillsInto="tasks">
+        <HeroSection />
+      </Zone>
+      <Zone tint="tasks" hillsInto="games">
+        <TasksSection />
+      </Zone>
+      <Zone tint="games">
+        <GamesSection />
+      </Zone>
+      <SeasonalSpotlight hillsInto="articles" />
+      <Zone tint="articles">
+        <ArticlesSection />
+      </Zone>
+      <Zone tint="plain">
+        <div className="px-4 md:px-6 lg:px-8">
+          <SupportStrip />
+        </div>
+        <AdSlot />
+      </Zone>
+      <Zone tint="shop">
+        <AffiliateProductsSection />
+      </Zone>
+      <p className="mx-auto my-0 max-w-[1160px] px-4 pb-8 pt-7 text-[14px] leading-[1.8] text-ink-secondary md:px-6 md:text-[15px] lg:px-8">
+        khuncool รวมเครื่องมือครูและสื่อการสอนออนไลน์สำหรับครูไทย ทั้งวงล้อสุ่มชื่อ เกมเป็ดสุ่มชื่อ สุ่มแบ่งกลุ่ม
+        จับเวลา เช็กชื่อ และเกมตามวิชาสำหรับนักเรียน เปิดบนเว็บแล้วฉายขึ้นจอหน้าชั้นได้ทันที ใช้ฟรี ไม่ต้องติดตั้ง
+      </p>
 
       <CookieConsent />
       <OfflineIndicator />

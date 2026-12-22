@@ -22,7 +22,7 @@ export default function AdSlot() {
           <span className="mb-2 rounded-full border border-sky-200 bg-white/90 px-2.5 py-1 text-[10px] font-semibold tracking-wide text-sky-700 shadow-sm md:text-[11px]">
             แนะนำจาก KhunCool
           </span>
-          <h2 className="text-lg font-extrabold leading-tight text-ink md:text-2xl lg:text-[28px]">
+          <h2 className="text-lg font-bold leading-tight text-ink md:text-2xl lg:text-[28px]">
             เปลี่ยนห้องเรียนให้สนุกขึ้น
           </h2>
           <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-ink-muted md:text-sm lg:text-[15px]">

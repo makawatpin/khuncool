@@ -306,6 +306,16 @@ export default function TimerApp() {
     setSs(pad2(sec % 60));
   }, []);
 
+  // "/timer#5" (the home page's minute buttons) opens with that preset set. A
+  // hash, not a query, so search engines still see one page.
+  useEffect(() => {
+    const t = window.setTimeout(() => {
+      const preset = PRESETS.find((p) => window.location.hash === `#${p.sec / 60}`);
+      if (preset) setPreset(preset.sec);
+    }, 0);
+    return () => window.clearTimeout(t);
+  }, [setPreset]);
+
   const applyCustom = useCallback(() => {
     const m = Math.max(0, Math.min(99, parseInt(mm || "0", 10) || 0));
     const s = Math.max(0, Math.min(59, parseInt(ss || "0", 10) || 0));

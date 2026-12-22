@@ -6,16 +6,13 @@ const TRUST = ["ฟรีทุกเครื่องมือ", "ไม่ต
 export default function HeroSection() {
   return (
     <section
-      className="px-4 pb-6 pt-[22px] md:px-6 md:pb-8 md:pt-[34px] lg:grid lg:grid-cols-[1fr_1.05fr] lg:items-center lg:gap-10 lg:px-8 lg:pb-11 lg:pt-12"
-      style={{
-        background: "radial-gradient(120% 90% at 100% 0%, #E7E8FD, #fff 70%)",
-      }}
+      className="px-4 pb-3 pt-[22px] md:px-6 md:pb-4 md:pt-[34px] lg:grid lg:grid-cols-[1fr_1.05fr] lg:items-center lg:gap-10 lg:px-8 lg:pb-5 lg:pt-10"
     >
       <div>
         {/* One h1: the search phrase stays in it as the small first line, the
             large line is the promise. */}
         <h1 className="m-0 mb-2.5 font-anuphan font-bold md:mb-3">
-          <span className="mb-1.5 block text-[13px] font-semibold leading-snug text-primary md:text-sm lg:mb-2.5 lg:text-[15px]">
+          <span className="mb-1.5 block text-[13px] font-semibold leading-snug text-primary-hover md:text-sm lg:mb-2.5 lg:text-[15px]">
             เครื่องมือครูและสื่อการสอนออนไลน์ฟรี สำหรับครูไทย
           </span>
           <span className="block text-[28px] leading-[1.22] tracking-[-.01em] md:text-[38px] md:leading-[1.16] md:tracking-[-.02em] lg:text-[46px] lg:leading-[1.14]">

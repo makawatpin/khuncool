@@ -5,13 +5,18 @@ import Link from "@/components/SiteLink";
 import { usePathname } from "next/navigation";
 import { useAccountSheet } from "./AccountSheet";
 import SiteNavLink from "./SiteNavLink";
-import { SITE_NAV, isListPage, sectionOf } from "./siteNav";
+import { SITE_NAV, isListPage, sectionOf, type SiteNavItem } from "./siteNav";
 import { useAuth } from "@/lib/auth/AuthProvider";
 import { ALL_ARTICLES } from "@/app/articles/data";
 
 const LATEST_ARTICLE = [...ALL_ARTICLES].sort((a, b) =>
   a.dateISO < b.dateISO ? 1 : -1,
 )[0];
+
+// Class records are daily work in an app of their own, so on wide screens they
+// get a button at the end; the other items open lists of pages.
+const isButton = (item: SiteNavItem) => item.id === "records";
+const HEADER_NAV = [...SITE_NAV.filter((i) => !isButton(i)), ...SITE_NAV.filter(isButton)];
 
 /** The top of every public page. On phones the main menu is SiteTabBar instead. */
 export default function Header() {
@@ -31,8 +36,8 @@ export default function Header() {
       {/* Newest article, one still line. Only where people browse: above a
           tool or a game it pulls the eye of the whole class. */}
       {isListPage(pathname) && (
-        <div className="flex items-center gap-2 bg-brand px-3.5 py-1.5 text-[12.5px] text-white">
-          <div className="mx-auto flex w-full max-w-[1160px] items-center gap-2">
+        <div className="flex items-center gap-2 bg-brand px-4 py-1.5 md:px-6 lg:px-0 text-[12.5px] text-white">
+          <div className="mx-auto flex w-full max-w-[1160px] items-center gap-2 lg:px-8">
             <Link
               href="/articles"
               className="flex-none rounded-md bg-white/20 px-1.5 py-0.5 text-[10.5px] font-semibold text-white no-underline hover:opacity-90"
@@ -57,8 +62,8 @@ export default function Header() {
       )}
 
       {/* sticky header */}
-      <header className="sticky top-0 z-20 border-b border-border bg-white/[.92] px-3.5 py-2 backdrop-blur-md">
-        <div className="mx-auto flex max-w-[1160px] items-center gap-2.5">
+      <header className="sticky top-0 z-20 border-b border-border bg-white/[.92] px-4 py-2 backdrop-blur-md md:px-6 lg:px-0">
+        <div className="mx-auto flex max-w-[1160px] items-center gap-2.5 lg:px-8">
           <Link href="/" className="flex min-h-11 items-center gap-1.5">
             <Image
               src="/assets/khuncool-logo.webp"
@@ -72,16 +77,18 @@ export default function Header() {
             </span>
           </Link>
 
-          <nav aria-label="เมนูหลัก" className="hidden items-center gap-0.5 md:flex lg:gap-1.5 lg:pl-4">
-            {SITE_NAV.map((item) => {
+          <nav aria-label="เมนูหลัก" className="hidden flex-1 items-center gap-0.5 md:flex lg:gap-1.5 lg:pl-4">
+            {HEADER_NAV.map((item) => {
               const active = section === item.id;
               return (
                 <SiteNavLink
                   key={item.id}
                   item={item}
                   active={active}
-                  className={`flex min-h-11 items-center whitespace-nowrap rounded-lg px-2.5 text-[15px] no-underline hover:bg-surface-light hover:text-primary lg:px-3 ${
-                    active ? "font-bold text-primary-hover" : "font-medium text-ink-secondary"
+                  className={`flex min-h-11 items-center whitespace-nowrap no-underline ${
+                    isButton(item)
+                      ? `ml-auto rounded-pill px-4 text-base font-bold text-white shadow-[0_8px_18px_-8px_rgba(92,94,230,.6)] hover:brightness-105 active:translate-y-px ${active ? "bg-primary-hover" : "bg-primary"}`
+                      : `rounded-lg px-2 text-[15px] hover:bg-surface-light hover:text-primary lg:px-3 ${active ? "font-bold text-primary-hover" : "font-medium text-ink-secondary"}`
                   }`}
                 >
                   {item.title}
@@ -103,8 +110,14 @@ export default function Header() {
             <button
               type="button"
               onClick={openAccountSheet}
-              className="ml-auto min-h-11 flex-none rounded-pill border border-border-strong bg-surface-card px-4 text-[14px] font-semibold text-ink hover:border-primary/50 hover:text-primary"
+              // The brand teal, to stand apart from the purple records button beside
+              // it. Same look as the duck race's start button.
+              className="ml-auto flex min-h-11 flex-none items-center gap-1.5 whitespace-nowrap rounded-pill bg-accent px-4 text-base font-bold text-white shadow-[0_8px_18px_-8px_rgba(20,183,154,.6)] hover:brightness-105 active:translate-y-px"
             >
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <circle cx="12" cy="8" r="4" />
+                <path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5" />
+              </svg>
               เข้าสู่ระบบ
             </button>
           )}

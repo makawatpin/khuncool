@@ -12,6 +12,10 @@ type Props = {
   disabled?: boolean;
   buttonLabel?: string;
   className?: string;
+  /** What choosing a class does, under the dialog's title. */
+  note?: string;
+  /** Told the active class once it is read, and again when it changes. */
+  onActive?: (active: ClassroomRoster | null) => void;
 };
 
 export default function ClassroomRosterPicker({
@@ -19,12 +23,19 @@ export default function ClassroomRosterPicker({
   disabled = false,
   buttonLabel = "📚 ห้องเรียน",
   className = "",
+  note = "รายชื่อที่เลือกจะแทนรายชื่อชั่วคราวในเครื่องมือนี้",
+  onActive,
 }: Props) {
   // Inside the teacher web app (/app), cross-links stay in the app.
   const inApp = isAppPath(usePathname());
   const [open, setOpen] = useState(false);
-  const { rosters, hydrated, setActiveClassroom } = useClassrooms();
+  const { store, rosters, hydrated, setActiveClassroom } = useClassrooms();
   const dialogRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    onActive?.(rosters.find((r) => r.id === store.activeClassroomId) ?? rosters[0] ?? null);
+  }, [hydrated, rosters, store.activeClassroomId, onActive]);
 
   useEffect(() => {
     if (!open) return;
@@ -77,7 +88,7 @@ export default function ClassroomRosterPicker({
                   เลือกห้องเรียน
                 </h2>
                 <p className="mt-1 text-xs leading-relaxed text-ink-muted">
-                  รายชื่อที่เลือกจะแทนรายชื่อชั่วคราวในเครื่องมือนี้
+                  {note}
                 </p>
               </div>
               <button

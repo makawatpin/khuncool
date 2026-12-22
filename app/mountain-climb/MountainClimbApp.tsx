@@ -7,7 +7,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useTrackToolUse } from "@/lib/trackToolEvent";
 import { useToolFullscreen } from "@/components/useToolFullscreen";
 import ClassroomRosterPicker from "@/components/ClassroomRosterPicker";
-import { loadActiveRosterNames } from "@/lib/classrooms/storage";
+import { TOOL_NAMES_KEYS, loadToolNames } from "@/lib/classrooms/toolNames";
 import { ROLL_MAX, ROLL_MIN, buildRollNumbers, clampRoll } from "@/app/duck-race/rollNumbers";
 import { useReportRaceBusy } from "@/components/support/RaceStateProvider";
 import { buildScene, drawBackdrop, drawCliff, drawGround, laneX, wallHalf, type Scene } from "./scene";
@@ -28,7 +28,7 @@ import { OUTLINE, drawChibi, limb, mitten, shade, type Mood } from "./climber";
  * fullscreen overlay) so both games look and behave alike on a projector.
  */
 
-const NAMES_KEY = "khuncool.climb.names";
+const NAMES_KEY = TOOL_NAMES_KEYS.mountainClimb;
 const HEIGHT_KEY = "khuncool.climb.height";
 const GRAPHICS_KEY = "khuncool.climb.graphics";
 
@@ -83,19 +83,6 @@ function easeOut(t: number) {
 }
 function easeInOut(t: number) {
   return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-}
-
-function loadInitialNames(): string[] {
-  if (typeof window === "undefined") return SAMPLE_NAMES;
-  try {
-    const own = JSON.parse(window.localStorage.getItem(NAMES_KEY) || "null");
-    if (Array.isArray(own) && own.length) return own;
-  } catch {
-    /* ignore */
-  }
-  const roster = loadActiveRosterNames();
-  if (roster.length) return roster;
-  return [...SAMPLE_NAMES];
 }
 
 function loadInitialHeight(): number {
@@ -260,7 +247,7 @@ export default function MountainClimbApp() {
   // ---- persistence ----
   useEffect(() => {
     const restoreTimer = window.setTimeout(() => {
-      setNames(loadInitialNames());
+      setNames(loadToolNames(NAMES_KEY, SAMPLE_NAMES));
       setHeight(loadInitialHeight());
       try {
         const saved = JSON.parse(window.localStorage.getItem(GRAPHICS_KEY) || "null");

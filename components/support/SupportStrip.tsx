@@ -75,7 +75,7 @@ export default function SupportStrip() {
         <button
           type="button"
           onClick={openSupportSheet}
-          className="flex-none whitespace-nowrap rounded-pill bg-white px-[15px] py-2 font-anuphan text-[13px] font-semibold text-[#3F41C9] shadow-[0_6px_16px_-6px_rgba(12,13,56,.55)] transition-colors hover:bg-[#ECECFB] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          className="min-h-11 flex-none whitespace-nowrap rounded-pill bg-white px-[15px] font-anuphan text-[13px] font-semibold text-[#3F41C9] shadow-[0_6px_16px_-6px_rgba(12,13,56,.55)] transition-colors hover:bg-[#ECECFB] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
         >
           เลี้ยงกาแฟ
         </button>

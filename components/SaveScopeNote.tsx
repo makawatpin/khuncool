@@ -5,7 +5,7 @@ import { useAccountSheet } from "./AccountSheet";
 
 const SIZES = {
   mobile: {
-    wrap: "rounded-[10px] mb-3.5 flex items-center gap-1.5 border px-[11px] py-2.5 md:hidden",
+    wrap: "rounded-[10px] mb-3.5 flex items-center gap-1.5 border px-[11px] py-2.5",
     icon: "flex-none text-[13px]",
     text: "flex-1 text-[11px] leading-[1.45]",
   },

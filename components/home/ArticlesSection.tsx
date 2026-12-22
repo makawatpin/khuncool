@@ -12,15 +12,15 @@ export default function ArticlesSection() {
   return (
     <section
       id="articles"
-      className="px-4 pb-1 pt-6 md:px-6 md:pt-[34px] lg:px-8 lg:pt-11"
+      className="px-4 pb-1 pt-3 md:px-6 md:pt-4 lg:px-8 lg:pt-5"
     >
-      <div className="mb-3 flex items-baseline justify-between md:mb-4 lg:mb-[18px]">
+      <div className="mb-1.5 flex items-center justify-between md:mb-2.5 lg:mb-[18px]">
         <h2 className="m-0 whitespace-nowrap text-[19px] font-bold md:text-[21px] lg:text-2xl">
           ไอเดียสำหรับครู
         </h2>
         <Link
           href="/articles"
-          className="text-[12.5px] font-semibold text-primary md:text-[13.5px] lg:text-sm"
+          className="flex min-h-11 items-center text-[13.5px] font-semibold text-primary-hover md:text-[13.5px] lg:text-sm"
         >
           บทความทั้งหมด ›
         </Link>

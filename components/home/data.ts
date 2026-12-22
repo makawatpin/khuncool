@@ -1,80 +1,74 @@
 // Static content for the home page sections.
 
-// Order follows Google Search Console clicks for the 28 days to 10 Nov 2026
-// (duck race 363, group maker 17, homeroom 17, noise meter 7). Re-check the
-// report before reordering.
-export const POPULAR_TOOLS = [
+/** The jobs teachers come for, with the buttons that start each one. The first
+ *  tool leads because it is opened most (Google Search Console, 28 days to
+ *  10 Nov 2026: duck race 363 clicks, the next tool 17). */
+export const TASKS = [
   {
-    title: "เกมเป็ดสุ่มชื่อ",
+    id: "pick",
+    href: "/duck-race",
+    title: "สุ่มชื่อ",
     sub: "สุ่มแบบมีลุ้นทั้งห้อง",
     cover: "/assets/tool-covers/duck-race.webp",
-    href: "/duck-race",
+    links: [
+      { label: "แข่งเป็ด", href: "/duck-race" },
+      { label: "วงล้อ", href: "/random-name-picker" },
+      { label: "ปีนเขา", href: "/mountain-climb" },
+      { label: "ปาโป่ง", href: "/balloon-darts" },
+    ],
   },
   {
-    title: "สุ่มแบ่งกลุ่ม",
+    id: "group",
+    href: "/group-maker",
+    title: "แบ่งกลุ่ม",
     sub: "แบ่งเท่ากันในคลิกเดียว",
     cover: "/assets/tool-covers/group-maker.webp",
-    href: "/group-maker",
+    links: [
+      { label: "แบ่งกลุ่มเลย", href: "/group-maker" },
+      { label: "กระดานคะแนนกลุ่ม", href: "/group-scoreboard" },
+    ],
   },
   {
-    title: "บันทึกโฮมรูม",
-    sub: "ตั้งหัวข้อเอง พิมพ์แบบฟอร์มได้",
-    cover: "/assets/homeroom-cover.webp",
-    href: "/tools/homeroom",
+    // "/timer#5" opens the timer at 5 minutes; keep to the timer's presets.
+    id: "timer",
+    href: "/timer#5",
+    title: "จับเวลา",
+    sub: "เลือกเวลาแล้วกดเริ่ม",
+    cover: "/assets/tool-covers/timer.webp",
+    links: [
+      { label: "1 นาที", href: "/timer#1" },
+      { label: "3 นาที", href: "/timer#3" },
+      { label: "5 นาที", href: "/timer#5" },
+      { label: "10 นาที", href: "/timer#10" },
+    ],
   },
   {
-    title: "เครื่องวัดเสียงในห้อง",
-    sub: "คุมเสียงแบบไม่ต้องดุ",
-    cover: "/assets/tool-covers/noise-meter.webp",
-    href: "/classroom-noise-meter",
+    id: "attendance",
+    href: "/tools/attendance",
+    title: "เช็กชื่อ",
+    sub: "มา สาย ลา ขาด รายวัน",
+    cover: "/assets/attendance-cover.webp",
+    links: [
+      { label: "เช็กชื่อวันนี้", href: "/tools/attendance" },
+      { label: "บันทึกโฮมรูม", href: "/tools/homeroom" },
+    ],
   },
 ];
 
-/** "What are you about to do?" tiles: each goes straight to three tools. */
-export const MOMENTS = [
-  {
-    icon: "🎲",
-    title: "สุ่มและเล่นเกม",
-    bg: "bg-[#E1E3FD]",
-    links: [
-      { label: "วงล้อสุ่มชื่อ", href: "/random-name-picker" },
-      { label: "เกมเป็ดสุ่มชื่อ", href: "/duck-race" },
-      { label: "เกมแข่งปีนเขา", href: "/mountain-climb" },
-      { label: "เกมปาโป่ง", href: "/balloon-darts" },
-      { label: "เกมแข่งทีมผ่านด่าน", href: "/team-obby" },
-      { label: "สุ่มคำถาม", href: "/random-question" },
-    ],
-  },
-  {
-    icon: "🏫",
-    title: "คุมห้องเรียน",
-    bg: "bg-[#D0FBEF]",
-    links: [
-      { label: "ตัวจับเวลา", href: "/timer" },
-      { label: "กระดานคะแนนกลุ่ม", href: "/group-scoreboard" },
-      { label: "เครื่องวัดเสียง", href: "/classroom-noise-meter" },
-    ],
-  },
-  {
-    icon: "📚",
-    title: "หาสื่อการสอน",
-    bg: "bg-[#FFEAD5]",
-    links: [
-      { label: "ภาษาอังกฤษ", href: "/media/english" },
-      { label: "คณิตศาสตร์", href: "/media/mathematics" },
-      { label: "สื่อทุกวิชา", href: "/media" },
-    ],
-  },
-  {
-    icon: "📋",
-    title: "งานเอกสารครู",
-    bg: "bg-[#FFF4D6]",
-    links: [
-      { label: "เช็กชื่อนักเรียน", href: "/tools/attendance" },
-      { label: "บันทึกโฮมรูม", href: "/tools/homeroom" },
-      { label: "ออมเงินนักเรียน", href: "/tools/savings" },
-    ],
-  },
+export const MORE_TOOLS = [
+  { label: "วัดเสียงในห้อง", href: "/classroom-noise-meter" },
+  { label: "สุ่มคำถาม", href: "/random-question" },
+  { label: "แข่งทีมผ่านด่าน", href: "/team-obby" },
+  { label: "ออมเงินนักเรียน", href: "/tools/savings" },
+];
+
+export const SUBJECT_LINKS = [
+  { label: "ภาษาไทย", href: "/media/thai" },
+  { label: "คณิตศาสตร์", href: "/media/mathematics" },
+  { label: "วิทยาศาสตร์", href: "/media/science" },
+  { label: "ภาษาอังกฤษ", href: "/media/english" },
+  { label: "สังคมศึกษา", href: "/media/social-studies" },
+  { label: "คอมพิวเตอร์", href: "/media/computer" },
 ];
 
 export const GAMES = [
@@ -128,50 +122,5 @@ export const PRODUCTS = [
     price: "฿324",
     cover: "/assets/tumbler-2.webp",
     href: "https://s.shopee.co.th/20uBElffiQ",
-  },
-];
-
-export const APPS = [
-  {
-    icon: "📋",
-    title: "บันทึกโฮมรูม",
-    sub: "ตั้งหัวข้อเอง พิมพ์แบบฟอร์มได้",
-    bg: "bg-[#E1E3FD]",
-    href: "/tools/homeroom",
-  },
-  {
-    icon: "✅",
-    title: "เช็กชื่อนักเรียน",
-    sub: "บันทึกการมาเรียน สรุปสถิติ",
-    bg: "bg-[#D0FBEF]",
-    href: "/tools/attendance",
-  },
-  {
-    icon: "💰",
-    title: "ออมเงินนักเรียน",
-    sub: "บันทึกเงินออมรายคน รายห้อง",
-    bg: "bg-[#FFEAD5]",
-    href: "/tools/savings",
-  },
-  {
-    icon: "🪥",
-    title: "บันทึกการแปรงฟัน",
-    sub: "บันทึกรายวัน พิมพ์ตารางรายเดือน",
-    bg: "bg-[#E0F7FA]",
-    href: "/tools/toothbrushing",
-  },
-  {
-    icon: "🥛",
-    title: "บันทึกการดื่มนม",
-    sub: "บันทึกรายวัน พิมพ์ตารางรายเดือน",
-    bg: "bg-[#FFF4D6]",
-    href: "/tools/milk",
-  },
-  {
-    icon: "🔀",
-    title: "สุ่มแบ่งกลุ่ม",
-    sub: "แบ่งกลุ่มเท่า ๆ กันอัตโนมัติ",
-    bg: "bg-[#E1E3FD]",
-    href: "/group-maker",
   },
 ];

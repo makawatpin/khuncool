@@ -4,10 +4,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useTrackToolUse } from "@/lib/trackToolEvent";
 import ToolFullscreenFrame from "@/components/ToolFullscreenFrame";
 import ClassroomRosterPicker from "@/components/ClassroomRosterPicker";
-import { loadActiveRosterNames } from "@/lib/classrooms/storage";
+import { TOOL_NAMES_KEYS, loadToolNames } from "@/lib/classrooms/toolNames";
 import stageStyles from "@/components/ToolPresentationLayouts.module.css";
 
-const NAMES_KEY = "khuncool.groupmaker.names";
+const NAMES_KEY = TOOL_NAMES_KEYS.groupMaker;
 
 const SAMPLE_NAMES = [
   "น้องปลา",
@@ -42,19 +42,6 @@ type Group = {
   countLabel: string;
 };
 
-function loadInitialNames(): string[] {
-  if (typeof window === "undefined") return SAMPLE_NAMES;
-  try {
-    const own = JSON.parse(window.localStorage.getItem(NAMES_KEY) || "null");
-    if (Array.isArray(own) && own.length) return own;
-  } catch {
-    /* ignore */
-  }
-  const roster = loadActiveRosterNames();
-  if (roster.length) return roster;
-  return [...SAMPLE_NAMES];
-}
-
 export default function GroupsApp() {
   useTrackToolUse("group-maker");
   const [names, setNames] = useState<string[]>(SAMPLE_NAMES);
@@ -72,7 +59,7 @@ export default function GroupsApp() {
   // Load persisted roster on mount.
   useEffect(() => {
     const restoreTimer = window.setTimeout(() => {
-      setNames(loadInitialNames());
+      setNames(loadToolNames(NAMES_KEY, SAMPLE_NAMES));
       setHydrated(true);
     }, 0);
     return () => window.clearTimeout(restoreTimer);

@@ -1217,8 +1217,8 @@ export default function HomeroomApp() {
         </div>
       )}
 
-      {/* ============ MOBILE ============ */}
-      <div className="md:hidden">
+      {/* ============ PHONE AND UPRIGHT TABLET ============ */}
+      <div className="lg:hidden">
         {mobileView === "settings" ? (
           <>
             <div className="mb-3.5 flex items-center gap-2">
@@ -1457,10 +1457,10 @@ export default function HomeroomApp() {
       </div>
 
       {/* ============ DESKTOP ============ */}
-      <div className="hidden md:block">
+      <div className="hidden lg:block">
         <SaveScopeNote variant="sidebar" />
       </div>
-      <div className="mb-3.5 hidden items-center justify-between gap-2 md:flex">
+      <div className="mb-3.5 hidden items-center justify-between gap-2 lg:flex">
         <div className="min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap text-[11.5px] text-[#A9B0BE]">
           {headerSub}
         </div>
@@ -1494,7 +1494,7 @@ export default function HomeroomApp() {
           </button>
         </div>
       </div>
-      <div className="hidden md:grid md:grid-cols-[296px_minmax(0,1fr)] md:items-start md:gap-5">
+      <div className="hidden lg:grid lg:grid-cols-[296px_minmax(0,1fr)] lg:items-start lg:gap-5">
         <div className="flex flex-col gap-[18px]">
           {settingsCards}
         </div>
@@ -1509,7 +1509,7 @@ export default function HomeroomApp() {
             ].map((s) => (
               <div key={s.label} style={{ background: s.bg }} className="rounded-[14px] p-[14px_16px]">
                 <div className="text-[26px] font-bold leading-[1.1]">{s.value}</div>
-                <div className="whitespace-nowrap text-xs text-[#5A6273]">{s.label}</div>
+                <div className="text-xs text-[#5A6273]">{s.label}</div>
               </div>
             ))}
           </div>

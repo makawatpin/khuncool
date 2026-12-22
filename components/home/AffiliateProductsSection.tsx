@@ -3,8 +3,8 @@ import { PRODUCTS } from "./data";
 
 export default function AffiliateProductsSection() {
   return (
-    <section className="px-4 pb-1 pt-6 md:px-6 md:pt-[34px] lg:px-8 lg:pt-11">
-      <h2 className="m-0 mb-2.5 whitespace-nowrap text-[17px] font-bold md:text-[19px] lg:text-xl">
+    <section className="px-4 pb-1 pt-3 md:px-6 md:pt-4 lg:px-8 lg:pt-5">
+      <h2 className="m-0 mb-1.5 flex min-h-11 items-center whitespace-nowrap text-[19px] font-bold md:mb-2.5 md:text-[21px] lg:mb-[18px] lg:text-2xl">
         รีวิว & แนะนำสินค้า<span className="hidden md:inline">สำหรับครู</span>
       </h2>
       <div className="mb-3.5 flex items-start gap-2 rounded-card-sm border border-[#FCE4CC] bg-[#FFF6ED] px-3 py-2.5 md:mb-4 lg:mb-[18px] lg:max-w-[760px]">
@@ -28,7 +28,7 @@ export default function AffiliateProductsSection() {
           </span>
         </p>
       </div>
-      <div className="grid grid-cols-2 gap-2.5 md:grid-cols-3 md:gap-3.5 lg:grid-cols-6 lg:gap-3">
+      <div className="grid grid-cols-2 gap-2.5 md:grid-cols-3 md:gap-3.5 lg:grid-cols-6">
         {PRODUCTS.map((p) => (
           <a
             key={p.href}
@@ -64,7 +64,7 @@ export default function AffiliateProductsSection() {
               <div className="mb-2 text-[15px] font-bold text-[#C2500B] md:text-base">
                 {p.price}
               </div>
-              <span className="block w-full rounded-card-sm bg-[#F97316] py-2 text-center text-[11px] font-semibold text-white md:text-[11.5px]">
+              <span className="block w-full rounded-card-sm bg-[#C2500B] py-2 text-center text-[11px] font-semibold text-white md:text-[11.5px]">
                 เช็กราคา<span className="hidden md:inline"> Shopee</span>
               </span>
             </div>

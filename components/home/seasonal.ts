@@ -1,6 +1,6 @@
 // The home page's seasonal spotlight: one banner that changes with the
 // calendar. Add an entry here to schedule a new one; outside every window the
-// page shows DEFAULT_SPOTLIGHT.
+// page shows no banner.
 
 export type Spotlight = {
   /** Small pill above the title, e.g. "ช่วงนี้ · ลอยกระทง". */
@@ -59,15 +59,6 @@ export const SEASONAL: Scheduled[] = [
   },
 ];
 
-export const DEFAULT_SPOTLIGHT: Spotlight = {
-  kicker: "⭐ เครื่องมือแนะนำ",
-  title: "วงล้อสุ่มชื่อนักเรียน",
-  text: "ใส่รายชื่อทั้งห้องแล้วหมุนเลือกคนตอบ กันชื่อซ้ำได้ ไม่ต้องติดตั้ง",
-  cta: "เปิดวงล้อสุ่ม",
-  href: "/random-name-picker",
-  image: "/assets/tool-covers/random-name-wheel.webp",
-};
-
 /** Today's month-day in Thailand, whatever timezone the server runs in. */
 function bangkokMonthDay(now: Date): string {
   const parts = new Intl.DateTimeFormat("en-CA", {
@@ -79,10 +70,10 @@ function bangkokMonthDay(now: Date): string {
   return `${get("month")}-${get("day")}`;
 }
 
-export function pickSpotlight(now: Date): Spotlight {
+export function pickSpotlight(now: Date): Spotlight | null {
   const today = bangkokMonthDay(now);
   const hit = SEASONAL.find(({ from, to }) =>
     from <= to ? today >= from && today <= to : today >= from || today <= to,
   );
-  return hit ?? DEFAULT_SPOTLIGHT;
+  return hit ?? null;
 }

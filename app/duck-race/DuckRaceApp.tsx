@@ -7,11 +7,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useTrackToolUse } from "@/lib/trackToolEvent";
 import { useToolFullscreen } from "@/components/useToolFullscreen";
 import ClassroomRosterPicker from "@/components/ClassroomRosterPicker";
-import { loadActiveRosterNames } from "@/lib/classrooms/storage";
+import { TOOL_NAMES_KEYS, loadToolNames } from "@/lib/classrooms/toolNames";
 import { ROLL_MAX, ROLL_MIN, buildRollNumbers, clampRoll } from "./rollNumbers";
 import { useReportRaceBusy } from "@/components/support/RaceStateProvider";
 
-const NAMES_KEY = "khuncool.duckrace.names";
+const NAMES_KEY = TOOL_NAMES_KEYS.duckRace;
 const TRACK_KEY = "khuncool.duckrace.trackLen";
 const GRAPHICS_KEY = "khuncool.duckrace.graphics";
 
@@ -60,19 +60,6 @@ function escHtml(s: string) {
     (c) =>
       ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c] as string,
   );
-}
-
-function loadInitialNames(): string[] {
-  if (typeof window === "undefined") return SAMPLE_NAMES;
-  try {
-    const own = JSON.parse(window.localStorage.getItem(NAMES_KEY) || "null");
-    if (Array.isArray(own) && own.length) return own;
-  } catch {
-    /* ignore */
-  }
-  const roster = loadActiveRosterNames();
-  if (roster.length) return roster;
-  return [...SAMPLE_NAMES];
 }
 
 function loadInitialTrackLen(): number {
@@ -230,7 +217,7 @@ export default function DuckRaceApp() {
   // ---- persistence ----
   useEffect(() => {
     const restoreTimer = window.setTimeout(() => {
-      setNames(loadInitialNames());
+      setNames(loadToolNames(NAMES_KEY, SAMPLE_NAMES));
       setTrackLen(loadInitialTrackLen());
       setHydrated(true);
     }, 0);

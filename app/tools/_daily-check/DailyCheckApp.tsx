@@ -862,7 +862,9 @@ export default function DailyCheckApp({ kind }: { kind: DailyCheckKind }) {
         </button>
       </div>
 
-      <SaveScopeNote variant="mobile" />
+      <div className="md:hidden">
+        <SaveScopeNote variant="mobile" />
+      </div>
 
       {view === "month" ? (
         <MonthView

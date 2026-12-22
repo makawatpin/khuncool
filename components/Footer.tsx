@@ -20,8 +20,8 @@ export default function Footer() {
   if (pathname?.startsWith("/admin")) return null;
 
   return (
-    <footer className="mt-auto border-t border-border bg-surface-light px-4 pb-[30px] pt-6">
-      <div className="mx-auto max-w-[1160px]">
+    <footer className="mt-auto border-t border-border bg-surface-light px-4 pb-[30px] pt-6 md:px-6 lg:px-0">
+      <div className="mx-auto max-w-[1160px] lg:px-8">
         <div className="mb-3.5 flex items-center gap-2">
           <Image
             src="/assets/khuncool-logo.webp"

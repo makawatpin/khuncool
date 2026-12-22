@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { attendanceForPeriod, notInClassOn } from "./attendanceToday";
+import { attendanceForPeriod, notInClassOn, rollCallToday } from "./attendanceToday";
 
 const at = (y: number, m: number, d: number, h = 9) => new Date(y, m - 1, d, h).getTime();
 
@@ -67,5 +67,21 @@ describe("attendanceForPeriod", () => {
 
   it("is null without attendance data", () => {
     expect(attendanceForPeriod(null, "2026-11-01", "2027-04-30")).toBeNull();
+  });
+});
+
+describe("rollCallToday", () => {
+  // 2026-11-02 is a Monday.
+  const raw = JSON.stringify({ students: ["ก", "ข"], room: "ป.5/2", days: { "2026-11-02": { ก: "present" } } });
+
+  it("counts who is marked today", () => {
+    expect(rollCallToday(raw, "2026-11-02")).toEqual({ room: "ป.5/2", marked: 1, total: 2 });
+    expect(rollCallToday(raw, "2026-11-03")).toEqual({ room: "ป.5/2", marked: 0, total: 2 });
+  });
+
+  it("says nothing on a weekend, or before the first recorded day", () => {
+    expect(rollCallToday(raw, "2026-11-07")).toBeNull();
+    expect(rollCallToday(JSON.stringify({ students: ["ก"], room: "ป.5/2", days: {} }), "2026-11-02")).toBeNull();
+    expect(rollCallToday(null, "2026-11-02")).toBeNull();
   });
 });

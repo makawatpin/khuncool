@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_SPOTLIGHT, SEASONAL, pickSpotlight } from "./seasonal";
+import { SEASONAL, pickSpotlight } from "./seasonal";
 
-const at = (iso: string) => pickSpotlight(new Date(iso)).href;
+const at = (iso: string) => pickSpotlight(new Date(iso))?.href;
 
 describe("pickSpotlight", () => {
   it("shows Loy Krathong through November", () => {
@@ -24,11 +24,11 @@ describe("pickSpotlight", () => {
   it("handles the window that crosses New Year", () => {
     expect(at("2026-12-28T05:00:00Z")).toBe("/gift-exchange");
     expect(at("2027-01-03T05:00:00Z")).toBe("/gift-exchange");
-    expect(at("2027-01-06T05:00:00Z")).toBe(DEFAULT_SPOTLIGHT.href);
+    expect(at("2027-01-06T05:00:00Z")).toBeUndefined();
   });
 
-  it("falls back outside every window", () => {
-    expect(at("2027-06-15T05:00:00Z")).toBe(DEFAULT_SPOTLIGHT.href);
+  it("shows nothing outside every window", () => {
+    expect(at("2027-06-15T05:00:00Z")).toBeUndefined();
   });
 
   it("never has two windows covering the same day", () => {

@@ -17,6 +17,18 @@ export function notInClassOn(raw: string | null, date: string): string[] {
   return state.students.filter((n) => day[n] === "absent" || day[n] === "leave");
 }
 
+/**
+ * How far today's roll call got, for the home page. Null when the teacher has
+ * never recorded a day (the app also saves its sample class) or it is a weekend.
+ */
+export function rollCallToday(raw: string | null, today: string): { room: string; marked: number; total: number } | null {
+  if (!raw || isWeekend(today)) return null;
+  const state = parseCheckState(raw, today, ATTENDANCE_KEYS);
+  if (!state || !Object.keys(state.days).length) return null;
+  const day = state.days[today] ?? {};
+  return { room: state.room, marked: state.students.filter((n) => day[n]).length, total: state.students.length };
+}
+
 export interface PeriodAttendance {
   room: string;
   from: string;

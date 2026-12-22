@@ -8,8 +8,8 @@ export type SiteSection = "teach" | "games" | "records" | "mine" | "articles";
 export type SiteNavItem = { id: SiteSection; title: string; href: string };
 
 export const SITE_NAV: readonly SiteNavItem[] = [
-  { id: "teach", title: "สอนหน้าชั้น", href: "/tools" },
-  { id: "games", title: "เกมตามวิชา", href: "/media" },
+  { id: "teach", title: "เครื่องมือครู", href: "/tools" },
+  { id: "games", title: "สื่อการสอน", href: "/media" },
   { id: "records", title: "งานประจำชั้น", href: "/app" },
   { id: "mine", title: "ห้องของฉัน", href: "/classrooms" },
   { id: "articles", title: "บทความ", href: "/articles" },
