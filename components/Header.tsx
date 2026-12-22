@@ -12,6 +12,7 @@ import { MEDIA as MEDIA_COMPUTER } from "@/app/media/computer/data";
 import { MEDIA as MEDIA_ENGLISH } from "@/app/media/english/data";
 import { MEDIA as MEDIA_SOCIAL_STUDIES } from "@/app/media/social-studies/data";
 import { SUBJECT_CONTENT } from "@/app/media/subjectContent";
+import { AR_MEDIA } from "@/app/media/ar/data";
 
 const LATEST_ARTICLE = [...ALL_ARTICLES].sort((a, b) =>
   a.dateISO < b.dateISO ? 1 : -1,
@@ -140,6 +141,11 @@ const MEDIA_SUBMENU: MediaSubjectGroup[] = [
     subject: "สังคมศึกษา",
     subjectHref: "/media/social-studies",
     games: MEDIA_SOCIAL_STUDIES.map((m) => ({ title: m.title, href: m.href })),
+  },
+  {
+    subject: "เกม AR",
+    subjectHref: "/media/ar",
+    games: AR_MEDIA.flatMap((m) => (m.href ? [{ title: m.title, href: m.href }] : [])),
   },
 ];
 

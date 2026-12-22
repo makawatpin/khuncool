@@ -287,6 +287,21 @@ export default function MediaPage() {
         </div>
       </div>
 
+      {/* AR games: not a subject, so a banner of its own */}
+      <div className="px-4 pb-6 md:px-8 md:pb-[34px]">
+        <Link
+          href="/media/ar"
+          className="flex items-center gap-3 rounded-2xl border border-border bg-[linear-gradient(135deg,#20244a,#5c5ee6)] p-4 text-white no-underline hover:opacity-95 md:gap-4 md:p-5"
+        >
+          <div className="flex h-[46px] w-[46px] flex-none items-center justify-center rounded-2xl bg-white/15 text-[22px] md:h-[54px] md:w-[54px] md:text-[26px]">📷</div>
+          <div className="min-w-0 flex-1">
+            <h2 className="m-0 mb-0.5 text-[16px] text-white md:text-lg">เกม AR ใช้กล้องจับท่า <span className="ml-1 rounded-pill bg-white/20 px-2 py-0.5 align-middle text-[11px]">ใหม่</span></h2>
+            <p className="m-0 text-[12.5px] text-white/85 md:text-[13.5px]">นักเรียนตอบคำถามด้วยการขยับตัวหน้ากล้องไอแพด มือถือ หรือโน้ตบุ๊ก ฉายหน้าชั้นได้ทันที</p>
+          </div>
+          <span className="flex-none text-[13px] font-semibold">เปิด ›</span>
+        </Link>
+      </div>
+
       {/* E-E-A-T / author */}
       <div className="px-4 py-[22px] md:flex md:gap-10 md:px-8 md:py-[28px]">
         <div className="mb-6 md:mb-0 md:flex-1">

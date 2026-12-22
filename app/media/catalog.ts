@@ -10,6 +10,7 @@ import { MEDIA as COMPUTER_MEDIA } from "./computer/data";
 import { MEDIA as SOCIAL_MEDIA } from "./social-studies/data";
 import { SUBJECT_CONTENT } from "./subjectContent";
 import { ENGLISH_DATE_MODIFIED } from "./english/seo";
+import { AR_ROUTES } from "./ar/data";
 
 export type SubjectSlug =
   | "english"
@@ -97,6 +98,7 @@ export const MEDIA_ROUTES: string[] = [
     SUBJECT_INFO[slug].href,
     ...SUBJECT_MEDIA[slug].map((item) => item.href).filter((href): href is string => Boolean(href)),
   ]),
+  ...AR_ROUTES,
 ];
 
 const THAI_MONTHS = ["ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."];
