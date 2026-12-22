@@ -43,7 +43,7 @@ export default function LiveQuizStage({ room, names, offset, busy, onCommand }: 
     <div className={styles.quiz}>
       <div className={styles.quizMain}>
         <div className={styles.prompt} data-long={isLongPrompt(q.prompt) || undefined}>
-          <p style={{ ["--q-fs" as string]: fitPromptSize(q.prompt, { max: 9, min: 3.4 }) }}>{q.prompt}</p>
+          <p style={{ ["--q-fs" as string]: fitPromptSize(q.prompt, { max: 9, min: 3.4, line: 62 }) }}>{q.prompt}</p>
         </div>
         <ul className={styles.tiles}>
           {q.choices.map((choice, i) => (

@@ -27,7 +27,7 @@ export default function GameMakerApp({ routes = PUBLIC_ROUTES }: { routes?: Game
   const router = useRouter();
   const params = useSearchParams();
   const view = parseView(new URLSearchParams(params.toString()));
-  const { store, hydrated, updateSet, updateTemplateConfig } = useLibrary();
+  const { store, hydrated, checking, updateSet, updateTemplateConfig } = useLibrary();
 
   /** Settings changed while playing a sample. Gone with the page, like the sample. */
   const [sampleConfig, setSampleConfig] = useState<Record<string, Record<string, unknown>>>({});
@@ -101,7 +101,7 @@ export default function GameMakerApp({ routes = PUBLIC_ROUTES }: { routes?: Game
   if (setId && !set) {
     return (
       <div className={styles.app}>
-        {hydrated || isSampleId(setId) ? (
+        {(hydrated && !checking) || isSampleId(setId) ? (
           <div className={styles.notFound} role="alert">
             <p>ไม่พบชุดนี้ในเครื่องนี้ อาจถูกลบไปแล้ว หรือบันทึกไว้ในเครื่องอื่น</p>
             <button type="button" className={styles.btnPlay} onClick={() => navigate({ kind: "home" })}>

@@ -77,7 +77,7 @@ export default function SourcePicker({ source, setsHref, title, help, placeholde
               💾 บันทึกเป็นชุดกิจกรรม
             </button>
           </div>
-          {source.savedNote && <p className="m-0 text-[13px] text-success" role="status">{source.savedNote}</p>}
+          {source.savedNote && <p className={`m-0 text-[13px] ${source.savedNote.ok ? "text-success" : "text-error"}`} role="status">{source.savedNote.text}</p>}
         </div>
       )}
     </section>

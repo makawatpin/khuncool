@@ -8,14 +8,14 @@ import { useLibrary } from "./useLibrary";
 /* The real hooks against a pretend account, one browser at a time. */
 
 const cloud = vi.hoisted(() => ({
-  user: { id: "u1" },
+  user: { id: "u1" } as null | { id: string },
   row: null as null | { data: Record<string, unknown>; updated_at: string },
   delay: 50,
   failReads: 0,
   writes: 0,
 }));
 
-vi.mock("@/lib/auth/AuthProvider", () => ({ useAuth: () => ({ user: cloud.user }) }));
+vi.mock("@/lib/auth/AuthProvider", () => ({ useAuth: () => ({ ready: true, user: cloud.user }) }));
 vi.mock("@/lib/supabase/client", () => ({
   getSupabase: async () => ({
     from: () => ({
@@ -85,7 +85,7 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"], now: T0 + 86_400_000 });
   slots = new Map();
   confirm = vi.fn(() => true);
-  Object.assign(cloud, { row: null, delay: 50, failReads: 0, writes: 0 });
+  Object.assign(cloud, { user: { id: "u1" }, row: null, delay: 50, failReads: 0, writes: 0 });
   vi.stubGlobal("window", globalThis);
   vi.stubGlobal("document", { activeElement: null, addEventListener() {}, removeEventListener() {} });
   vi.stubGlobal("HTMLIFrameElement", class {});
@@ -195,4 +195,31 @@ it("opening a page writes nothing to the account", async () => {
   await open();
   await pass(3000);
   expect(cloud.writes).toBe(0);
+});
+
+it("a new device waits for the account before saying there are no sets", async () => {
+  cloud.row = account(lib("c1"));
+  cloud.delay = 1000;
+  await open();
+  await pass(100);
+  expect([api.hydrated, api.checking]).toEqual([false, true]);
+  await pass(1200);
+  expect([api.hydrated, api.checking, idsOf(api.store)]).toEqual([true, false, ["c1"]]);
+});
+
+it("sets already here show at once, and a stuck connection stops the wait", async () => {
+  slots.set(LIBRARY_STORAGE_KEY, JSON.stringify(lib("c1")));
+  cloud.delay = 60_000;
+  await open();
+  await pass(100);
+  expect([api.hydrated, api.checking]).toEqual([true, true]);
+  await pass(8200);
+  expect(api.checking).toBe(false);
+});
+
+it("a guest never waits", async () => {
+  cloud.user = null;
+  await open();
+  await pass(100);
+  expect([api.hydrated, api.checking]).toEqual([true, false]);
 });

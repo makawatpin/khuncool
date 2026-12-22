@@ -30,7 +30,7 @@ export default function QuestionSetPicker({
   const inApp = isAppPath(usePathname());
   const [open, setOpen] = useState(false);
   const [saved, setSaved] = useState("");
-  const { store, hydrated, setActiveSet, createSet } = useLibrary();
+  const { store, hydrated, saveFailed, setActiveSet, createSet } = useLibrary();
   const summaries: QuestionSetSummary[] = store.sets.map((set) => ({ id: set.id, name: set.name, questions: questionsOf(set) }));
   const dialogRef = useRef<HTMLDivElement | null>(null);
 
@@ -170,9 +170,12 @@ export default function QuestionSetPicker({
                   ? `บันทึกคำถามในหน้านี้เป็นชุดใหม่ (${savable.length} ข้อ)`
                   : "ยังไม่มีคำถามในหน้านี้ให้บันทึก"}
               </button>
-              {saved && (
-                <p className="m-0 mt-2 text-center text-xs font-semibold text-success">
-                  {saved}
+              {(saved || saveFailed) && (
+                <p
+                  role="status"
+                  className={`m-0 mt-2 text-center text-xs font-semibold ${saveFailed || !saved.startsWith("บันทึกแล้ว") ? "text-error" : "text-success"}`}
+                >
+                  {saveFailed ? "บันทึกไม่ได้ พื้นที่เบราว์เซอร์อาจเต็ม" : saved}
                 </p>
               )}
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addSet, patchSet, removeSet, setActive, setTemplateConfig, swapSides } from "./reducers";
+import { addSet, canSwap, patchSet, removeSet, setActive, setTemplateConfig, swapSides } from "./reducers";
 import { EMPTY_LIBRARY, MAX_LIBRARY_SETS } from "./storage";
 import type { LibraryStore } from "./types";
 
@@ -71,4 +71,9 @@ it("keeps `imported` when a set is removed and moves on from the active one", ()
   const next = removeSet(store, first.id, 50);
   expect(next.imported).toEqual({ old: first.id });
   expect(next.activeSetId).toBe(second.id);
+});
+
+it("refuses to swap while a row has an answer but no question", () => {
+  expect(canSwap([{ id: "1", a: "apple", b: "แอปเปิล" }, { id: "2", a: "", b: "กล้วย" }])).toBe(false);
+  expect(canSwap([{ id: "1", a: "apple", b: "แอปเปิล" }])).toBe(true);
 });

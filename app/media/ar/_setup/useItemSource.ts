@@ -11,7 +11,7 @@ export type SetSample = { key: string; name: string; items: Array<{ a: string; b
 
 /** Where an AR game's questions come from: the teacher's sets, samples, or typed lines. */
 export function useItemSource(samples: SetSample[], defaultName: string) {
-  const { store, hydrated, createSet } = useLibrary();
+  const { store, hydrated, saveFailed, createSet } = useLibrary();
   // The games check answers over a camera picture: only short, answered questions fit.
   const sets = useMemo(
     () =>
@@ -23,8 +23,8 @@ export function useItemSource(samples: SetSample[], defaultName: string) {
   const [tab, setTab] = useState<"sets" | "typed">("sets");
   const [choice, setChoice] = useState("");
   const [typed, setTypedText] = useState("");
-  const [saveName, setSaveName] = useState(defaultName);
-  const [savedNote, setSavedNote] = useState("");
+  const [saveName, setName] = useState(defaultName);
+  const [savedNote, setSavedNote] = useState<"" | "saved" | "full">("");
 
   const parsed = useMemo(() => parsePaste(typed), [typed]);
   const typedItems = useMemo<ActivityItem[]>(
@@ -49,15 +49,28 @@ export function useItemSource(samples: SetSample[], defaultName: string) {
     setSavedNote("");
   };
 
+  const setSaveName = (name: string) => {
+    setName(name);
+    setSavedNote("");
+  };
+
   const saveTyped = () => {
     const id = createSet({ name: saveName, items: typedItems.map((item) => ({ ...item, id: createItemId() })) });
-    setSavedNote(id ? `บันทึก “${saveName}” ในชุดคำถามแล้ว` : "บันทึกไม่ได้ ชุดคำถามเต็มแล้ว");
+    setSavedNote(id ? "saved" : "full");
   };
+
+  const note = !savedNote
+    ? null
+    : savedNote === "full"
+      ? { ok: false, text: "บันทึกไม่ได้ ชุดคำถามเต็มแล้ว" }
+      : saveFailed
+        ? { ok: false, text: "บันทึกไม่ได้ พื้นที่เบราว์เซอร์อาจเต็ม" }
+        : { ok: true, text: `บันทึก “${saveName}” ในชุดคำถามแล้ว` };
 
   return {
     samples, sets, hydrated, items,
     tab, setTab, picked, pick: setChoice,
-    typed, setTyped, parsed, saveName, setSaveName, saveTyped, savedNote,
+    typed, setTyped, parsed, saveName, setSaveName, saveTyped, savedNote: note,
   };
 }
 

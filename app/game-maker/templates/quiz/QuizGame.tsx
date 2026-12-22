@@ -140,7 +140,7 @@ export default function QuizGame({ set, onProgress, onFinish }: GameProps) {
             <div className={styles.promptArea} data-long={isLongPrompt(q.prompt) || undefined}>
               <p
                 className={styles.prompt}
-                style={{ ["--q-fs" as string]: fitPromptSize(q.prompt, { max: 11, min: 4.2 }) }}
+                style={{ ["--q-fs" as string]: fitPromptSize(q.prompt, { max: 11, min: 4.2, line: 85 }) }}
               >
                 {q.prompt}
               </p>

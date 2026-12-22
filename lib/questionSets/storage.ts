@@ -2,7 +2,6 @@ import type { QuestionSet, QuestionSetStore } from "./types";
 
 export const QUESTION_SETS_STORAGE_KEY = "khuncool.questionsets.v1";
 
-export const MAX_SETS = 50;
 export const MAX_QUESTIONS = 200;
 export const MAX_QUESTION_LENGTH = 300;
 
@@ -51,8 +50,7 @@ export function sanitizeQuestionSetStore(value: unknown): QuestionSetStore | nul
   if (candidate.version !== 1 || !Array.isArray(candidate.sets)) return null;
   const sets = candidate.sets
     .map(sanitizeSet)
-    .filter((set): set is QuestionSet => set !== null)
-    .slice(0, MAX_SETS);
+    .filter((set): set is QuestionSet => set !== null);
   const activeSetId = sets.some((set) => set.id === candidate.activeSetId)
     ? candidate.activeSetId!
     : sets[0]?.id ?? null;

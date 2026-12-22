@@ -36,10 +36,13 @@ export default function QuestionSetsApp({ embedded = false }: { embedded?: boole
   const view = parseSetsView(new URLSearchParams(params.toString()));
   const { user, ready } = useAuth();
   const library = useLibrary();
-  const { store, hydrated, saveFailed } = library;
+  const { store, hydrated, checking, saveFailed } = library;
   // Until the address says ?set=, this is what keeps a new set on screen.
   const [createdId, setCreatedId] = useState<string | null>(null);
   const [createError, setCreateError] = useState<string | null>(null);
+
+  // The set beside the list. Kept, so choosing one in another tab does not switch this page.
+  const [shownId, setShownId] = useState<string | null>(null);
 
   const routes = embedded ? APP_ROUTES : PUBLIC_ROUTES;
   const then = view.kind === "list" ? null : view.then;
@@ -57,7 +60,9 @@ export default function QuestionSetsApp({ embedded = false }: { embedded?: boole
           ? resolveSet(store, createdId)
           : null
         : // On a wide screen the list shows with the last set used beside it.
-          ((store.activeSetId ? resolveSet(store, store.activeSetId) : null) ?? store.sets[0] ?? null);
+          ((shownId ? resolveSet(store, shownId) : null) ??
+          (store.activeSetId ? resolveSet(store, store.activeSetId) : null) ?? store.sets[0] ?? null);
+  if (hydrated && set && set.id !== shownId) setShownId(set.id);
   const missing = view.kind === "edit" && hydrated && !set;
 
   const startNew = () => {
@@ -147,7 +152,7 @@ export default function QuestionSetsApp({ embedded = false }: { embedded?: boole
 
       <SyncStatus status={library.cloudStatus} />
 
-      {!hydrated ? (
+      {!hydrated || (missing && checking) ? (
         <p className={gm.loading} role="status">
           กำลังเปิดชุดคำถาม…
         </p>

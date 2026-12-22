@@ -88,11 +88,11 @@ export function removeSet(store: LibraryStore, id: string, now: number): Library
 }
 
 /**
- * Whether the columns can change places without losing text: a blank answer
- * would leave a row with no question, and a long question does not fit as an answer.
+ * Whether the columns can change places without losing text: a row with only
+ * one side filled would be dropped, before or after, and a long question does not fit as an answer.
  */
 export function canSwap(items: readonly LibraryItem[]): boolean {
-  return items.every((item) => item.b.trim() !== "" && item.a.trim().length <= MAX_ANSWER_LENGTH);
+  return items.every((item) => item.a.trim() !== "" && item.b.trim() !== "" && item.a.trim().length <= MAX_ANSWER_LENGTH);
 }
 
 export function swapSides(store: LibraryStore, id: string, now: number): LibraryStore {

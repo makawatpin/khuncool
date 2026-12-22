@@ -156,7 +156,7 @@ export default function SetEditor({
   const items = normalizeItems(rows);
   const dupes = duplicateOf(rows);
   const answered = items.some((item) => item.b);
-  const swappable = canSwap(items);
+  const swappable = canSwap(rows.filter((row) => !isBlank(row)));
 
   /** Saves the rows; the first question turns a draft into a stored set. */
   function persist(nextRows: Row[]) {
@@ -480,7 +480,9 @@ export default function SetEditor({
           <p id={`${uid}-swap`} className={`${base.hint} ${styles.toolHint}`}>
             {items.some((item) => !item.b)
               ? "ใส่คำตอบให้ครบก่อน จึงจะสลับได้"
-              : `มีคำถามยาวเกิน ${MAX_ANSWER_LENGTH} ตัวอักษร จึงสลับไปเป็นคำตอบไม่ได้`}
+              : rows.some((row) => !row.a.trim() && row.b.trim())
+                ? "มีคำตอบที่ยังไม่มีคำถาม ใส่คำถามก่อน จึงจะสลับได้"
+                : `มีคำถามยาวเกิน ${MAX_ANSWER_LENGTH} ตัวอักษร จึงสลับไปเป็นคำตอบไม่ได้`}
           </p>
         )}
 

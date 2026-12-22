@@ -57,3 +57,19 @@ describe("fitPromptSize", () => {
     }
   });
 });
+
+describe("fitPromptSize on a card of known width", () => {
+  const card = { max: 11, min: 4.2, line: 85 };
+
+  it("keeps a short question on one line, where two would not fit", () => {
+    for (const n of [16, 20, 24, 30]) {
+      const size = fitPromptSize("x".repeat(n), card);
+      expect(n * size * 0.6).toBeLessThanOrEqual(85.5);
+      expect(size).toBeGreaterThanOrEqual(card.min);
+    }
+  });
+
+  it("leaves a single word at full size", () => {
+    expect(fitPromptSize("cat", card)).toBe(11);
+  });
+});

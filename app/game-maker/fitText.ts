@@ -26,6 +26,9 @@ export function fitFontSize(text: string, opts: { max: number; min: number }): n
   return Math.min(max, Math.max(min, Math.round(size * 100) / 100));
 }
 
+/** A grapheme's average width, as a share of the font size. */
+const GLYPH_WIDTH = 0.6;
+
 /** The most graphemes that still fit a prompt card at the floor size. */
 const LONG_FROM = 60;
 
@@ -34,10 +37,17 @@ export const isLongPrompt = (text: string): boolean => graphemeCount(text.trim()
 
 /**
  * `fitFontSize` for a question of up to 300 characters. Past the floor size
- * the text keeps shrinking so the area it covers stays the same.
+ * the text keeps shrinking so the area it covers stays the same. `line` is the
+ * card's inner width in `cqi`, for a card too low for two lines of large text.
  */
-export function fitPromptSize(text: string, opts: { max: number; min: number }): number {
+export function fitPromptSize(text: string, opts: { max: number; min: number; line?: number }): number {
   const n = graphemeCount(text.trim());
-  if (n <= LONG_FROM) return fitFontSize(text, opts);
+  if (n <= LONG_FROM) {
+    const size = fitFontSize(text, opts);
+    if (!opts.line || !n) return size;
+    // The largest size at which the whole question is still one line.
+    const oneLine = Math.floor((opts.line / (n * GLYPH_WIDTH)) * 100) / 100;
+    return Math.min(size, Math.max(opts.min, oneLine));
+  }
   return Math.round(opts.min * Math.sqrt(LONG_FROM / n) * 100) / 100;
 }

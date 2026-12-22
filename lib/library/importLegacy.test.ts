@@ -111,6 +111,11 @@ describe("Mystery Board questions", () => {
   });
 });
 
+it("reads every set of an old library, however many", () => {
+  const raw = { version: 1, sets: Array.from({ length: 60 }, (_, i) => ({ id: `qset_${i}`, name: "n", questions: ["x"], updatedAt: 1 })) };
+  expect(parseLegacy(raw, null).questions[0].sets).toHaveLength(60);
+});
+
 it("reads raw values, skipping junk", () => {
   expect(parseLegacy(5, null)).toEqual({ questions: [], activities: [] });
   expect(parseLegacy(q("qset_1", ["x"]), a("aset_1", [["c", "d"]])).questions[0].sets[0].id).toBe("qset_1");

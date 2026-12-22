@@ -12,6 +12,9 @@ import { mergeLibraries } from "./merge";
 import { EMPTY_LIBRARY, LIBRARY_STORAGE_KEY, sanitizeLibrary, saveLibrary } from "./storage";
 import type { LibraryStore } from "./types";
 
+/** How long a page waits for the account before it says there are no sets. */
+const ACCOUNT_WAIT_MS = 8000;
+
 /** For the sync: this device's copy and the account's, as stored. An unreadable one adds nothing. */
 const mergeCopies = (mine: unknown, theirs: unknown, preferMine: boolean) =>
   mergeLibraries(sanitizeLibrary(mine) ?? EMPTY_LIBRARY, sanitizeLibrary(theirs) ?? EMPTY_LIBRARY, preferMine);
@@ -21,12 +24,16 @@ const mergeCopies = (mine: unknown, theirs: unknown, preferMine: boolean) =>
  * and choosing a set are not edits, so neither writes to the account.
  */
 export function useLibrary() {
-  const { user } = useAuth();
+  const { user, ready } = useAuth();
   const userId = user?.id ?? null;
   const [store, setStore] = useState<LibraryStore>(EMPTY_LIBRARY);
   const [hydrated, setHydrated] = useState(false);
   const [edited, setEdited] = useState(false);
   const [saveFailed, setSaveFailed] = useState(false);
+  // Whose sets have been looked for in the account: in the library, and in the two older ones.
+  const [pulledFor, setPulledFor] = useState<string | null>(null);
+  const [legacyFor, setLegacyFor] = useState<string | null>(null);
+  const [waited, setWaited] = useState(false);
   // The newest store, so two edits in one tick build on each other. Null until read.
   const latest = useRef<LibraryStore | null>(null);
   // Old sets found in the account, applied again after each read from this device.
@@ -72,9 +79,12 @@ export function useLibrary() {
     if (!userId) return;
     let cancelled = false;
     void fetchLegacyCloud(userId).then((sources) => {
-      if (cancelled || !sources) return;
-      cloudSources.current = sources;
-      read();
+      if (cancelled) return;
+      if (sources) {
+        cloudSources.current = sources;
+        read();
+      }
+      setLegacyFor(userId);
     });
     return () => {
       cancelled = true;
@@ -94,6 +104,21 @@ export function useLibrary() {
     }, 0);
     return () => window.clearTimeout(timer);
   }, [hydrated, cloudStatus]);
+
+  // After the read that a finished pull sets off, so its sets are already on screen.
+  useEffect(() => {
+    if (!userId || (cloudStatus !== "synced" && cloudStatus !== "error")) return;
+    const timer = window.setTimeout(() => setPulledFor(userId), 0);
+    return () => window.clearTimeout(timer);
+  }, [userId, cloudStatus, pulled]);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setWaited(true), ACCOUNT_WAIT_MS);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  /** The account may still hold sets this device has not shown yet. */
+  const checking = !waited && (!ready || (userId !== null && (pulledFor !== userId || legacyFor !== userId)));
 
   const apply = useCallback(
     (change: (current: LibraryStore) => LibraryStore, isEdit = true) => {
@@ -135,7 +160,9 @@ export function useLibrary() {
 
   return {
     store,
-    hydrated,
+    /** Ready to show: sets are here, or it is certain that there are none. */
+    hydrated: hydrated && (store.sets.length > 0 || !checking),
+    checking,
     saveFailed,
     cloudStatus,
     createSet,
